@@ -135,6 +135,8 @@ def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
     amort_keys: set[tuple[str, str, float]] = set()
     repay_keys: set[tuple[str, str, float]] = set()
+    # Sell NKD lots (date, ticker, price, qty) → list of nkd*qty (duplicates kept).
+    sell_nkd: dict[tuple[str, str, float, float], list[float]] = defaultdict(list)
     by_event: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         event = r["Event"]
@@ -160,12 +162,22 @@ def index_csv(rows: list[dict]) -> dict:
         if event == "REPAYMENT" and sym:
             repay_keys.add((d, sym, price))
             repay_keys.add((d, sym, money(price * qty) if price and qty else qty))
+        if event == "SELL" and sym:
+            nkd = money(r.get("NKD"))
+            if nkd:
+                sell_nkd[(d, sym, price, qty)].append(money(nkd * qty))
     return {
         "notes": notes,
         "amort_keys": amort_keys,
         "repay_keys": repay_keys,
+        "sell_nkd": sell_nkd,
         "by_event": by_event,
     }
+
+
+def is_face_maturity(ticker: str, price: float, commission: float, asset: dict[str, str]) -> bool:
+    """Bond redemption at par often arrives as Sell @ 1000 with zero commission."""
+    return is_bond(ticker, asset) and abs(price - 1000.0) < 1e-9 and commission == 0
 
 
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
@@ -461,6 +473,9 @@ def build_rows(
 
     # --- Sells / full bond repayment / default ---
     sell_keys: set[tuple[str, str, float]] = set()
+    sell_nkd_pool: dict[tuple[str, str, float, float], list[float]] = {
+        k: list(v) for k, v in csv_idx["sell_nkd"].items()
+    }
     for t in by_type.get("Sell", []):
         ticker = t.get("ticker") or ""
         date = parse_api_date(t["date"])
@@ -470,9 +485,16 @@ def build_rows(
         comm = money(t.get("commission"))
         gross = money(price * qty)
         note = note_for(csv_idx, d, ticker, price, qty)
+        nkd_key = (d, ticker, price, qty)
+        nkd = 0.0
+        pool = sell_nkd_pool.get(nkd_key)
+        if pool:
+            nkd = pool.pop(0)
+        proceeds = money(gross + nkd)
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
             or REDM_RE.search(note or "")
+            or is_face_maturity(ticker, price, comm, asset)
             or (price == 0 and is_bond(ticker, asset))
         )
 
@@ -498,10 +520,10 @@ def build_rows(
             )
             continue
 
-        if gross <= 0:
+        if proceeds <= 0:
             continue
 
-        if is_repay:
+        if is_repay and price > 0:
             add_group(
                 date,
                 0,
@@ -513,7 +535,7 @@ def build_rows(
                         "cat": CAT_REDEEM,
                         "debit": None,
                         "credit": ACCOUNT,
-                        "amount": gross,
+                        "amount": proceeds,
                         "amount_in": None,
                         "payee": payee_for(ticker, spr_names, dzen_payee, hname),
                         "comment": note or f"{ticker}. Погашение {qty:g} шт. × {price:.2f}",
@@ -549,7 +571,7 @@ def build_rows(
                 "cat": CAT_ASSET,
                 "debit": None,
                 "credit": ACCOUNT,
-                "amount": gross,
+                "amount": proceeds,
                 "amount_in": None,
                 "payee": ticker,
                 "comment": ticker,
