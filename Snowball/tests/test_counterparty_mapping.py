@@ -1,0 +1,113 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from cifra_to_dzen import (  # noqa: E402
+    COUNTERPARTY_MAP,
+    bind_payee,
+    match_directory,
+    payee_for,
+    resolve_counterparty,
+)
+
+
+def test_map_tickers_and_bond_titles():
+    assert COUNTERPARTY_MAP["ALRS"] == "АЛРОСА ALRS"
+    assert COUNTERPARTY_MAP["Gazprom GAZP"] == "Газпром GAZP"
+    assert COUNTERPARTY_MAP["SBMX ETF MOEX Total Return"] == "SBMX"
+    assert COUNTERPARTY_MAP["ЯНДЕКС YDEX"] == "Яндекс YDEX"
+    assert COUNTERPARTY_MAP["RU000A109098"].startswith("RU000A109098 Позитив")
+    assert COUNTERPARTY_MAP["ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5"].startswith("ОФЗ 26233")
+    assert "GMKN" not in COUNTERPARTY_MAP
+
+
+def test_resolve_uses_directory_when_present():
+    spr = ["АЛРОСА ALRS", "МТС MTSS", "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"]
+    name, is_new = resolve_counterparty("ALRS", spr, ticker="ALRS")
+    assert name == "АЛРОСА ALRS"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5",
+        spr,
+        ticker="SU26233RMFS5",
+    )
+    assert name == "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
+    assert is_new is False
+
+
+def test_resolve_marks_missing_mapped_name_as_new():
+    spr = ["АЛРОСА ALRS"]
+    name, is_new = resolve_counterparty("ETLN", spr, ticker="ETLN")
+    assert name == "Эталон ETLN"
+    assert is_new is True
+
+    name, is_new = resolve_counterparty("FFR", spr)
+    assert name == "Freedom Finance Cifra"
+    assert is_new is True
+
+
+def test_bare_isin_maps_like_long_bond_name():
+    spr: list[str] = []
+    long_name, long_new = resolve_counterparty(
+        "Группа Позитив 001Р-01 RU000A109098",
+        spr,
+        ticker="RU000A109098",
+    )
+    bare_name, bare_new = resolve_counterparty("RU000A109098", spr, ticker="RU000A109098")
+    assert long_name == bare_name
+    assert long_new and bare_new
+    assert "Позитив" in long_name
+
+
+def test_match_directory_prefers_strong_token_not_yandex_go():
+    spr = ["Яндекс Go", "Яндекс Лавка", "Яндекс YDEX"]
+    assert match_directory("Яндекс YDEX", spr) == "Яндекс YDEX"
+    # No YDEX entry → do not steal «Яндекс Go» via weak «Яндекс» token.
+    assert match_directory("Яндекс YDEX", ["Яндекс Go", "Яндекс Лавка"]) is None
+
+
+def test_payee_for_holdings_english_then_map():
+    spr: list[str] = []
+    new: set[str] = set()
+    hname = {"GAZP": "Gazprom", "SGZH": "Segezha Group", "SBMX": "SBMX ETF MOEX Total Return"}
+    assert payee_for("GAZP", spr, {}, hname, new) == "Газпром GAZP"
+    assert payee_for("SGZH", spr, {}, hname, new) == "Сегежа SGZH"
+    assert payee_for("SBMX", spr, {}, hname, new) == "SBMX"
+    assert new == {"Газпром GAZP", "Сегежа SGZH", "SBMX"}
+
+
+def test_bind_payee_ffr_and_gmkn_unchanged():
+    spr = ["Норильский никель GMKN"]
+    new: set[str] = set()
+    assert bind_payee("FFR", spr, new) == "Freedom Finance Cifra"
+    assert "Freedom Finance Cifra" in new
+
+    # GMKN: no map entry; prefer existing directory hit.
+    name, is_new = resolve_counterparty(
+        "Mining and Metallurgical Company Norilsk Nickel GMKN",
+        spr,
+        ticker="GMKN",
+    )
+    assert name == "Норильский никель GMKN"
+    assert is_new is False
+
+
+def test_mrkp_long_english_name():
+    ops = "Interregional Distribution Grid Company of Center and Volga Region, MRKP"
+    name, is_new = resolve_counterparty(ops, [], ticker="MRKP")
+    assert name == "Россети Центр и Приволжье MRKP"
+    assert is_new is True
+
+
+if __name__ == "__main__":
+    test_map_tickers_and_bond_titles()
+    test_resolve_uses_directory_when_present()
+    test_resolve_marks_missing_mapped_name_as_new()
+    test_bare_isin_maps_like_long_bond_name()
+    test_match_directory_prefers_strong_token_not_yandex_go()
+    test_payee_for_holdings_english_then_map()
+    test_bind_payee_ffr_and_gmkn_unchanged()
+    test_mrkp_long_english_name()
+    print("ok")

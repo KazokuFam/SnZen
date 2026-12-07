@@ -27,8 +27,67 @@ from datetime import datetime
 from pathlib import Path
 
 import openpyxl
+from openpyxl.styles import PatternFill
 
 ACCOUNT = "И_Цифра"
+YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+
+# Ops / export name → desired Dzen «Контрагент». Exact key match (ticker, holdings
+# "Name TICKER", bond title, or bare ISIN). GMKN left unmapped (user did not specify).
+COUNTERPARTY_MAP: dict[str, str] = {
+    "ALRS": "АЛРОСА ALRS",
+    "ETLN": "Эталон ETLN",
+    "Etalon Group PLC ETLN": "Эталон ETLN",
+    "FFR": "Freedom Finance Cifra",
+    "GAZP": "Газпром GAZP",
+    "Gazprom GAZP": "Газпром GAZP",
+    "Interregional Distribution Grid Company of Center and Volga Region, MRKP": (
+        "Россети Центр и Приволжье MRKP"
+    ),
+    "KZOS": "Казаньоргсинтез KZOS KZOSP",
+    "MTSS": "МТС MTSS",
+    "NMTP": "НМТП NMTP",
+    "RASP": "Распадская RASP",
+    "Raspadskaya RASP": "Распадская RASP",
+    "SBMX ETF MOEX Total Return": "SBMX",
+    "SGZH": "Сегежа SGZH",
+    "Segezha Group SGZH": "Сегежа SGZH",
+    "WUSH": "ВУШ WUSH",
+    "YDEX": "Яндекс YDEX",
+    "ЯНДЕКС YDEX": "Яндекс YDEX",
+    "ВЭБ.РФ ПБО-002Р-59ПО RU000A10FAP5": (
+        "RU000A10FAP5 ВЭБ.РФ купон 36,82 до 17.06.2028 4 в год"
+    ),
+    "ГМК Нор.никель БО-001P-01 RU000A100VQ6": "RU000A100VQ6",
+    "Группа Позитив 001Р-01 RU000A109098": (
+        "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год"
+    ),
+    "ГруппаЧеркизово БО-001Р-07 RU000A1094F2": "RU000A1094F2",
+    "Концерн Покровский 001P-01 RU000A102S23": "RU000A102S23",
+    "МВ ФИНАНС 001Р-02 RU000A103HT3": "RU000A103HT3",
+    "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
+    "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
+    "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
+    "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5": (
+        "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
+    ),
+    "ОФЗ-ПД 26241 17/11/32 SU26241RMFS8": (
+        "ОФЗ 26241 купон 47,37 до 17.11.2032 2 в год"
+    ),
+    "ОФЗ-ПД 26244 15/03/34 SU26244RMFS2": (
+        "ОФЗ 26244 купон 56,1 до 15.03.2034 2 в год"
+    ),
+    "ОФЗ-ПК 29021 27/11/30 SU29021RMFS1": "SU29021RMFS1",
+    "РЕСО-Лизинг ООО БО-П-19 RU000A103F68": "RU000A103F68",
+    "Роял Капитал БО-П06 RU000A104CE4": "RU000A104CE4",
+    "РусГидро БО-002Р-01 RU000A10A349": "RU000A10A349",
+    "Сбербанк 001Р-SBER15 RU000A101C89": "RU000A101C89",
+    "Уралкуз 001Р-01 RU000A10C6M3": "RU000A10C6M3",
+    # Bare ISINs seen in ops when holdings/title is missing:
+    "RU000A109098": "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год",
+    "RU000A1094F2": "RU000A1094F2",
+    "RU000A10AA02": "RU000A10AA02",
+}
 EXTERNAL_CASH = "Tinkoff"
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
@@ -231,14 +290,10 @@ def other_tokens(name: str, ticker: str) -> list[str]:
     return bad
 
 
-def payee_for(
-    ticker: str,
-    spr_names: list[str],
-    dzen_payee: dict[str, Counter],
-    hname: dict[str, str],
-) -> str:
+def pick_spr_hit(ticker: str, spr_names: list[str]) -> str | None:
+    """Best existing directory entry for a ticker/ISIN, or None."""
     if not ticker:
-        return ""
+        return None
     hits = spr_hits(ticker, spr_names)
     clean = [h for h in hits if not other_tokens(h, ticker)]
     pool = clean or hits
@@ -249,15 +304,128 @@ def payee_for(
         if len(descriptive) == 1:
             return descriptive[0]
         if descriptive:
-            return sorted(descriptive, key=lambda s: (len(s), s))[0]
+            return sorted(descriptive, key=lambda s: (-len(s), s))[0]
         return ticker
+    return None
+
+
+def _strong_tokens(text: str) -> list[str]:
+    """ISINs and short Latin tickers used for directory keyword match."""
+    out: list[str] = []
+    for tok in re.split(r"[\s,;/]+", (text or "").strip()):
+        if not tok:
+            continue
+        if ISIN_RE.fullmatch(tok) or re.fullmatch(r"[A-Z]{2,6}", tok):
+            out.append(tok)
+    return out
+
+
+def match_directory(candidate: str, spr_names: list[str]) -> str | None:
+    """Prefer an existing «Контрагенты» value: exact, then keyword/substring max."""
+    if not candidate:
+        return None
+    for n in spr_names:
+        if n == candidate:
+            return n
+    folded = {n.casefold(): n for n in spr_names}
+    hit = folded.get(candidate.casefold())
+    if hit:
+        return hit
+
+    strong = _strong_tokens(candidate)
+    best: str | None = None
+    best_score = 0
+    for n in spr_names:
+        score = 0
+        if candidate in n:
+            score = max(score, len(candidate) + len(n))
+        elif n in candidate and len(n) >= 8:
+            # Avoid short directory fragments hijacking a longer mapped name.
+            score = max(score, len(n))
+        if strong:
+            n_toks = set(re.split(r"[\s,;/]+", n))
+            for tok in strong:
+                if tok in n_toks or (len(tok) > 4 and tok in n):
+                    score = max(score, len(n) + (1000 if ISIN_RE.fullmatch(tok) else 100))
+        if score > best_score:
+            best_score = score
+            best = n
+    return best if best_score > 0 else None
+
+
+def raw_ops_payee(
+    ticker: str,
+    dzen_payee: dict[str, Counter],
+    hname: dict[str, str],
+) -> str:
+    """Ops-side name before fixed map / directory preference."""
+    if not ticker:
+        return ""
     hist = dzen_payee.get(ticker)
     if hist:
         return hist.most_common(1)[0][0]
     nm = hname.get(ticker)
     if nm and ticker not in nm:
-        return f"{nm} {ticker}"
-    return nm or ticker
+        return f"{nm} {ticker}".strip()
+    return (nm or ticker or "").strip()
+
+
+def resolve_counterparty(
+    ops_name: str,
+    spr_names: list[str],
+    ticker: str = "",
+) -> tuple[str, bool]:
+    """Fixed map → directory match → mapped/new name.
+
+    Returns (final_name, is_new) where is_new means the name was not found in
+    Справочники!Контрагенты (yellow-highlight + missing list).
+    """
+    ops = (ops_name or "").strip()
+    tick = (ticker or "").strip()
+    mapped = COUNTERPARTY_MAP.get(ops)
+    if mapped is None and tick:
+        mapped = COUNTERPARTY_MAP.get(tick)
+    candidate = mapped if mapped is not None else ops
+
+    hit = match_directory(candidate, spr_names) if candidate else None
+    if not hit and tick:
+        hit = pick_spr_hit(tick, spr_names)
+    if not hit and ops and ops != candidate:
+        hit = match_directory(ops, spr_names)
+    if hit:
+        return hit, False
+    if not candidate:
+        return "", False
+    return candidate, candidate not in set(spr_names)
+
+
+def payee_for(
+    ticker: str,
+    spr_names: list[str],
+    dzen_payee: dict[str, Counter],
+    hname: dict[str, str],
+    new_payees: set[str] | None = None,
+) -> str:
+    raw = raw_ops_payee(ticker, dzen_payee, hname) if ticker else ""
+    # Bare ticker rows (sells/fees) also go through the map.
+    ops = raw or ticker or ""
+    name, is_new = resolve_counterparty(ops, spr_names, ticker=ticker or "")
+    if is_new and name and new_payees is not None:
+        new_payees.add(name)
+    return name
+
+
+def bind_payee(
+    ops_name: str,
+    spr_names: list[str],
+    new_payees: set[str],
+    ticker: str = "",
+) -> str:
+    """Resolve an explicit ops payee (e.g. FFR / bare ticker) via map + directory."""
+    name, is_new = resolve_counterparty(ops_name, spr_names, ticker=ticker)
+    if is_new and name:
+        new_payees.add(name)
+    return name
 
 
 def shares_of(price: float, qty: float) -> float | None:
@@ -418,11 +586,15 @@ def build_rows(
     hname: dict[str, str],
     spr_names: list[str],
     dzen_payee: dict[str, Counter],
-) -> list[dict]:
+) -> tuple[list[dict], set[str]]:
     groups: list[tuple[datetime, int, str, list[dict]]] = []
+    new_payees: set[str] = set()
 
     def add_group(date: datetime, rank: int, ticker: str, rows: list[dict]) -> None:
         groups.append((date, rank, ticker or "", rows))
+
+    def who_for(ticker: str) -> str:
+        return payee_for(ticker, spr_names, dzen_payee, hname, new_payees)
 
     # Precompute sibling bond dividend prices by day.
     bond_day_prices: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -444,7 +616,7 @@ def build_rows(
         total = money(t.get("totalAmount"))
         profit = money(t.get("profit"))
         commission = money(t.get("commission"))
-        who = payee_for(ticker, spr_names, dzen_payee, hname)
+        who = who_for(ticker)
         note = note_for(csv_idx, d, ticker, price, qty)
 
         if is_repo_other_accrual(
@@ -484,7 +656,8 @@ def build_rows(
                         "credit": None,
                         "amount": commission,
                         "amount_in": None,
-                        "payee": who or ticker or "FFR",
+                        "payee": who
+                        or bind_payee(ticker or "FFR", spr_names, new_payees, ticker=ticker),
                         "comment": f"Комиссия РЕПО {ticker}".strip(),
                     }
                 )
@@ -538,7 +711,12 @@ def build_rows(
                     "credit": None,
                     "amount": gap_amt,
                     "amount_in": None,
-                    "payee": who if gap_cat == CAT_TAX else (who or ticker or "FFR"),
+                    "payee": who
+                    if gap_cat == CAT_TAX
+                    else (
+                        who
+                        or bind_payee(ticker or "FFR", spr_names, new_payees, ticker=ticker)
+                    ),
                     "comment": comment if gap_cat == CAT_TAX else (
                         f"Комиссия к выплате {ticker}".strip() if ticker else "Комиссия к выплате"
                     ),
@@ -590,7 +768,7 @@ def build_rows(
                         "credit": ACCOUNT,
                         "amount": 0.01,
                         "amount_in": None,
-                        "payee": payee_for(ticker, spr_names, dzen_payee, hname),
+                        "payee": who_for(ticker),
                         "comment": "Дефолт",
                     }
                 ],
@@ -614,7 +792,7 @@ def build_rows(
                         "credit": ACCOUNT,
                         "amount": proceeds,
                         "amount_in": None,
-                        "payee": payee_for(ticker, spr_names, dzen_payee, hname),
+                        "payee": who_for(ticker),
                         "comment": note or f"{ticker}. Погашение {qty:g} шт. × {price:.2f}",
                     }
                 ],
@@ -634,13 +812,14 @@ def build_rows(
                             "credit": None,
                             "amount": comm,
                             "amount_in": None,
-                            "payee": ticker,
+                            "payee": who_for(ticker),
                             "comment": ticker,
                         }
                     ],
                 )
             continue
 
+        sell_who = who_for(ticker)
         rows = [
             {
                 "date": date,
@@ -650,7 +829,7 @@ def build_rows(
                 "credit": ACCOUNT,
                 "amount": proceeds,
                 "amount_in": None,
-                "payee": ticker,
+                "payee": sell_who,
                 "comment": ticker,
             }
         ]
@@ -665,7 +844,7 @@ def build_rows(
                     "credit": None,
                     "amount": comm,
                     "amount_in": None,
-                    "payee": ticker,
+                    "payee": sell_who,
                     "comment": ticker,
                 }
             )
@@ -682,9 +861,10 @@ def build_rows(
         if ticker and (d, ticker, amt) in sell_keys:
             continue
         if not ticker and amt == 150:
-            payee, comment = "FFR", "Комиссия Брокера за ведение Брокерского счета клиента"
+            payee = bind_payee("FFR", spr_names, new_payees)
+            comment = "Комиссия Брокера за ведение Брокерского счета клиента"
         elif ticker:
-            payee, comment = ticker, ticker
+            payee, comment = who_for(ticker), ticker
         else:
             payee, comment = None, "Комиссия"
         add_group(
@@ -747,7 +927,7 @@ def build_rows(
                         "credit": None,
                         "amount": abs(profit),
                         "amount_in": None,
-                        "payee": "FFR",
+                        "payee": bind_payee("FFR", spr_names, new_payees),
                         "comment": "Налоговое удержание",
                     }
                 ],
@@ -766,7 +946,7 @@ def build_rows(
                         "credit": ACCOUNT,
                         "amount": profit,
                         "amount_in": None,
-                        "payee": "FFR",
+                        "payee": bind_payee("FFR", spr_names, new_payees),
                         "comment": "Возврат излишне удержанного НДФЛ за 2025 год"
                         if date.year >= 2025
                         else "Возврат излишне удержанного НДФЛ",
@@ -780,7 +960,7 @@ def build_rows(
         ticker = r.get("Symbol") or ""
         fee = money(r.get("FeeTax"))
         amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
-        who = payee_for(ticker, spr_names, dzen_payee, hname)
+        who = who_for(ticker)
         rows = [
             {
                 "date": date,
@@ -828,7 +1008,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": "FFR",
+                    "payee": bind_payee("FFR", spr_names, new_payees),
                     "comment": note,
                 }
             ],
@@ -852,7 +1032,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": "FFR",
+                    "payee": bind_payee("FFR", spr_names, new_payees),
                     "comment": note,
                 }
             ],
@@ -871,7 +1051,7 @@ def build_rows(
         if amt <= 0:
             continue
         note = clean_note(r.get("Note") or "") or "РЕПО"
-        who = payee_for(ticker, spr_names, dzen_payee, hname)
+        who = who_for(ticker)
         add_group(
             date,
             0,
@@ -892,10 +1072,15 @@ def build_rows(
         )
 
     groups.sort(key=lambda g: (-g[0].toordinal(), g[1], g[2]))
-    return [row for g in groups for row in g[3]]
+    return [row for g in groups for row in g[3]], new_payees
 
 
-def write_workbook(template: Path, out: Path, rows: list[dict]) -> None:
+def write_workbook(
+    template: Path,
+    out: Path,
+    rows: list[dict],
+    new_payees: set[str] | None = None,
+) -> None:
     shutil.copy(template, out)
     wb = openpyxl.load_workbook(out)
     ws = wb["Операции"]
@@ -904,6 +1089,7 @@ def write_workbook(template: Path, out: Path, rows: list[dict]) -> None:
             c.value = None
     date_fmt = r"dd\.mm\.yyyy"
     amt_fmt = "#,##0.00"
+    fresh = new_payees or set()
     for i, r in enumerate(rows, start=2):
         ws.cell(i, 1, r["date"]).number_format = date_fmt
         ws.cell(i, 3, r["type"])
@@ -917,11 +1103,27 @@ def write_workbook(template: Path, out: Path, rows: list[dict]) -> None:
         if r.get("amount_in") is not None:
             ws.cell(i, 8, r["amount_in"]).number_format = amt_fmt
         if r.get("payee"):
-            ws.cell(i, 9, r["payee"])
+            cell = ws.cell(i, 9, r["payee"])
+            if r["payee"] in fresh:
+                cell.fill = YELLOW_FILL
         if r.get("comment"):
             ws.cell(i, 10, r["comment"])
     wb.save(out)
     restore_dropdowns(template, out)
+
+
+def emit_missing_counterparties(out: Path, new_payees: set[str]) -> Path | None:
+    """Print and write sibling list of counterparties not found in Справочники."""
+    missing = sorted(new_payees)
+    print(f"new_counterparties={len(missing)}")
+    for name in missing:
+        print(f"  NEW\t{name}")
+    if not missing:
+        return None
+    path = out.with_name(f"{out.stem}.missing-counterparties.txt")
+    path.write_text("\n".join(missing) + "\n", encoding="utf-8")
+    print(f"wrote {path}")
+    return path
 
 
 def run(args: argparse.Namespace) -> int:
@@ -939,7 +1141,7 @@ def run(args: argparse.Namespace) -> int:
         if needed not in cats:
             raise SystemExit(f"template missing category {needed!r}")
 
-    rows = build_rows(
+    rows, new_payees = build_rows(
         by_type=by_type,
         csv_idx=csv_idx,
         asset=asset,
@@ -947,7 +1149,7 @@ def run(args: argparse.Namespace) -> int:
         spr_names=spr_names,
         dzen_payee=dzen_payee,
     )
-    write_workbook(args.template, args.out, rows)
+    write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
     # Spot-check the amortisation case.
     hits = [
@@ -965,6 +1167,7 @@ def run(args: argparse.Namespace) -> int:
         and r["type"] == "Доход"
     ]
     print(f"wrote {args.out} rows={len(rows)}")
+    emit_missing_counterparties(args.out, new_payees)
     print(
         "check 1354.72",
         [(r["cat"], (r.get("comment") or "")[:80]) for r in hits],
