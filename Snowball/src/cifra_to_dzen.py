@@ -30,6 +30,9 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 ACCOUNT = "И_Цифра"
+EXTERNAL_CASH = "Tinkoff"
+# Cash_In / Cash_Gain ops payee (Cifra broker). Empty for bank-broker accounts like VTB.
+CASH_PAYEE = "FFR"
 YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
 # Ops / export name → desired Dzen «Контрагент». Exact key match (ticker, holdings
@@ -68,6 +71,7 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
     "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
     "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
+    "SU26229RMFS3": "ОФЗ 26229",
     "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5": (
         "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
     ),
@@ -88,7 +92,6 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "RU000A1094F2": "RU000A1094F2",
     "RU000A10AA02": "RU000A10AA02",
 }
-EXTERNAL_CASH = "Tinkoff"
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
 CAT_REDEEM = "Инвестиции / Погашение"
@@ -995,6 +998,9 @@ def build_rows(
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         note = clean_note(r.get("Note") or "") or "Пополнение брокерского счета"
+        cash_payee = (
+            bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+        )
         add_group(
             date,
             2,
@@ -1008,7 +1014,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": bind_payee("FFR", spr_names, new_payees),
+                    "payee": cash_payee,
                     "comment": note,
                 }
             ],
@@ -1019,6 +1025,9 @@ def build_rows(
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         note = clean_note(r.get("Note") or "") or "Компенсация комиссии"
+        cash_payee = (
+            bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+        )
         add_group(
             date,
             1,
@@ -1032,7 +1041,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": bind_payee("FFR", spr_names, new_payees),
+                    "payee": cash_payee,
                     "comment": note,
                 }
             ],
@@ -1118,15 +1127,22 @@ def emit_missing_counterparties(out: Path, new_payees: set[str]) -> Path | None:
     print(f"new_counterparties={len(missing)}")
     for name in missing:
         print(f"  NEW\t{name}")
-    if not missing:
-        return None
     path = out.with_name(f"{out.stem}.missing-counterparties.txt")
+    if not missing:
+        if path.exists():
+            path.unlink()
+        return None
     path.write_text("\n".join(missing) + "\n", encoding="utf-8")
     print(f"wrote {path}")
     return path
 
 
 def run(args: argparse.Namespace) -> int:
+    global ACCOUNT, EXTERNAL_CASH, CASH_PAYEE
+    ACCOUNT = args.account
+    EXTERNAL_CASH = args.external_cash
+    CASH_PAYEE = args.cash_payee
+
     by_type = load_api_transactions(args.api_cache)
     csv_rows = load_csv_rows(args.csv)
     csv_idx = index_csv(csv_rows)
@@ -1151,7 +1167,15 @@ def run(args: argparse.Namespace) -> int:
     )
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
-    # Spot-check the amortisation case.
+    print(f"wrote {args.out} rows={len(rows)} account={ACCOUNT!r}")
+    emit_missing_counterparties(args.out, new_payees)
+    redeem_n = sum(1 for r in rows if r.get("cat") == CAT_REDEEM)
+    print(f"redeem_rows={redeem_n}")
+
+    if args.skip_amort_check:
+        return 0
+
+    # Spot-check the ЦИFРА amortisation case (RU000A10C3F4).
     hits = [
         r
         for r in rows
@@ -1166,8 +1190,6 @@ def run(args: argparse.Namespace) -> int:
         and abs(r["amount"] - 171.84) < 0.001
         and r["type"] == "Доход"
     ]
-    print(f"wrote {args.out} rows={len(rows)}")
-    emit_missing_counterparties(args.out, new_payees)
     print(
         "check 1354.72",
         [(r["cat"], (r.get("comment") or "")[:80]) for r in hits],
@@ -1176,8 +1198,6 @@ def run(args: argparse.Namespace) -> int:
         "check 171.84",
         [(r["cat"], (r.get("comment") or "")[:80]) for r in coupon],
     )
-    redeem_n = sum(1 for r in rows if r.get("cat") == CAT_REDEEM)
-    print(f"redeem_rows={redeem_n}")
     if not hits or hits[0]["cat"] != CAT_REDEEM:
         raise SystemExit("RU000A10C3F4 1354.72 was not classified as Погашение")
     if not coupon or coupon[0]["cat"] != CAT_COUPON:
@@ -1221,6 +1241,26 @@ def main(argv: list[str] | None = None) -> int:
         "--dzen-backup",
         type=Path,
         default=Path("/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-backup-2026-08-21_01-56-01.json"),
+    )
+    p.add_argument(
+        "--account",
+        default="И_Цифра",
+        help="Dzen account title written into Операции debit/credit",
+    )
+    p.add_argument(
+        "--external-cash",
+        default="Tinkoff",
+        help="Bank/cash account for Cash_In / Cash_Out transfers",
+    )
+    p.add_argument(
+        "--cash-payee",
+        default="FFR",
+        help="Ops payee for cash rows (empty string to omit; Cifra uses FFR)",
+    )
+    p.add_argument(
+        "--skip-amort-check",
+        action="store_true",
+        help="Skip ЦИFРА-only RU000A10C3F4 amortisation spot-check",
     )
     return run(p.parse_args(argv))
 

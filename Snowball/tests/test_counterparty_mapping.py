@@ -19,6 +19,7 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["ЯНДЕКС YDEX"] == "Яндекс YDEX"
     assert COUNTERPARTY_MAP["RU000A109098"].startswith("RU000A109098 Позитив")
     assert COUNTERPARTY_MAP["ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5"].startswith("ОФЗ 26233")
+    assert COUNTERPARTY_MAP["SU26229RMFS3"] == "ОФЗ 26229"
     assert "GMKN" not in COUNTERPARTY_MAP
 
 
