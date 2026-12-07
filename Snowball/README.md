@@ -28,4 +28,19 @@ python3 src/cifra_to_dzen.py \
 
 VTBR with Snowball «Начисляется на другой счёт» books **gross** `quantity` (UI «Всего получено») as Дивиденды, keeps НДФЛ from `quantity−profit`, and transfers net `profit` to the external account.
 
+## Zenmoney ↔ Snowball reconcile
+
+Zenmoney MCP needs OAuth; use a Dzen analytics backup + Snowball API cache:
+
+```bash
+python3 src/reconcile_zenmoney_snowball.py \
+  --dzen-backup "/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-backup-2026-12-07_23-29-54.json.gz" \
+  --api-cache "/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-vtb-13gbzb" \
+  --account "И_ VTB _13GBZB (БС)" \
+  --dividend-external VTBR \
+  --snowball-cash 49.54
+```
+
+Matches on `(date, amount, type family)`. Prints unmatched ops and buy `price×qty` vs `totalAmount−fee` gaps (the **3.12** asset class).
+
 Bond amortisation (`DRAW` / UI «Амортизация») is mapped to **Инвестиции / Погашение**, separate from coupons.

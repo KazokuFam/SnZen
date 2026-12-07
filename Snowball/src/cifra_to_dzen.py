@@ -1002,12 +1002,16 @@ def build_rows(
                 ],
             )
 
-    # --- Buys from CSV ---
-    for r in csv_idx["by_event"].get("BUY", []):
-        date = parse_csv_date(r["Date"])
-        ticker = r.get("Symbol") or ""
-        fee = money(r.get("FeeTax"))
-        amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
+    # --- Buys: CSV first, but prefer API totalAmount−commission when matched ---
+    # Snowball cash debit is totalAmount (includes NKD / fill adjustments). price×qty
+    # alone can drift (e.g. LQDT 1003.30 vs paid 1000.25) and invent a false asset gap.
+    api_buy_pool: dict[tuple[str, str, float], list[dict]] = defaultdict(list)
+    for t in by_type.get("Buy", []):
+        ticker = t.get("ticker") or ""
+        d = str(t["date"])[:10]
+        api_buy_pool[(d, ticker, money(t.get("quantity")))].append(t)
+
+    def emit_buy(date: datetime, ticker: str, amount: float, fee: float) -> None:
         who = who_for(ticker)
         rows = [
             {
@@ -1037,6 +1041,31 @@ def build_rows(
                 }
             )
         add_group(date, 0, ticker, rows)
+
+    for r in csv_idx["by_event"].get("BUY", []):
+        date = parse_csv_date(r["Date"])
+        ticker = r.get("Symbol") or ""
+        qty = money(r.get("Quantity"))
+        fee = money(r.get("FeeTax"))
+        amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
+        pool = api_buy_pool.get((date.date().isoformat(), ticker, qty))
+        if pool:
+            t = pool.pop(0)
+            fee = money(t.get("commission") or fee)
+            if t.get("totalAmount") is not None:
+                amount = money(money(t.get("totalAmount")) - fee)
+        emit_buy(date, ticker, amount, fee)
+
+    # API-only buys (after CSV cutoff / no CSV row).
+    for (d, ticker, _qty), pool in api_buy_pool.items():
+        for t in pool:
+            date = parse_api_date(t["date"])
+            fee = money(t.get("commission"))
+            if t.get("totalAmount") is not None:
+                amount = money(money(t.get("totalAmount")) - fee)
+            else:
+                amount = trade_body(t.get("price"), t.get("quantity"))
+            emit_buy(date, ticker, amount, fee)
 
     # --- Cash in from CSV ---
     for r in csv_idx["by_event"].get("CASH_IN", []):

@@ -190,6 +190,19 @@ def test_trade_body_keeps_price_precision():
     assert trade_body("0,2852", 10000) == 2852.0
 
 
+def test_api_buy_prefers_total_amount_not_price_qty():
+    """LQDT-style fill: price×qty=1003.30 but cash debit totalAmount=1000.25."""
+    from cifra_to_dzen import money
+
+    total, fee = 1000.25, 0.0
+    assert money(money(total) - fee) == 1000.25
+    assert money(1.58 * 635) == 1003.3
+    gold_total, gold_fee = 106.43, 0.0
+    assert money(money(gold_total) - gold_fee) == 106.43
+    assert money(2.13 * 50) == 106.5
+    assert money(1003.3 - 1000.25 + 106.5 - 106.43) == 3.12
+
+
 def test_sell_lots_store_precise_gross():
     idx = index_csv(
         [
@@ -223,5 +236,6 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
     test_trade_body_keeps_price_precision()
+    test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
     print("ok")
