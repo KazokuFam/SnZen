@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Reconcile Zenmoney/Dzen account ops with a Snowball portfolio.
 
+**Snowball is the source of truth.** Unmatched Dzen rows are candidates to fix
+in Zenmoney/Dzen (or explain as aggregates/date shifts); do not “correct”
+Snowball amounts to match Dzen.
+
 Default target: Dzen «И_ VTB _13GBZB (БС)» ↔ Snowball «ВТБ_13GBZB (БС)».
 
 Sources (no live Zenmoney OAuth required):

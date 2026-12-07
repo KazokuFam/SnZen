@@ -30,6 +30,8 @@ VTBR with Snowball «Начисляется на другой счёт» books *
 
 ## Zenmoney ↔ Snowball reconcile
 
+**Snowball is the source of truth.** Diffs mean adjust Zenmoney/Dzen (or note aggregates/date shifts), not rewrite Snowball.
+
 Zenmoney MCP needs OAuth; use a Dzen analytics backup + Snowball API cache:
 
 ```bash
