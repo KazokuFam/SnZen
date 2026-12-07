@@ -144,13 +144,16 @@ def index_csv(rows: list[dict]) -> dict:
         price = money(r.get("Price"))
         qty = money(r.get("Quantity"))
         note = clean_note(r.get("Note") or "")
-        if note and sym:
+        # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
+        if (
+            note
+            and sym
+            and event in ("DIVIDEND", "AMORTISATION", "REPAYMENT")
+            and not re.search(r"РЕПО", note, re.I)
+        ):
             # Dividend/amort CSV: Quantity is cash total, Price is per unit.
-            if event in ("DIVIDEND", "AMORTISATION"):
-                notes[(d, sym, price)] = note
-                notes[(d, sym, qty)] = note
-            else:
-                notes[(d, sym, price)] = note
+            notes[(d, sym, price)] = note
+            notes[(d, sym, qty)] = note
         if event == "AMORTISATION" and sym:
             amort_keys.add((d, sym, price))
             amort_keys.add((d, sym, qty))
@@ -359,6 +362,31 @@ def build_rows(
 
         if price == 0 and total == 0:
             amt = profit if profit > 0 else qty
+            if amt <= 0:
+                continue
+            add_group(
+                date,
+                0,
+                ticker,
+                [
+                    {
+                        "date": date,
+                        "type": "Доход",
+                        "cat": CAT_ASSET,
+                        "debit": None,
+                        "credit": ACCOUNT,
+                        "amount": amt,
+                        "amount_in": None,
+                        "payee": who,
+                        "comment": "РЕПО",
+                    }
+                ],
+            )
+            continue
+
+        # CSV sometimes stores РЕПО cash as Dividend with Note=РЕПО.
+        if re.search(r"РЕПО", note or "", re.I):
+            amt = profit if profit > 0 else (total if total > 0 else qty)
             if amt <= 0:
                 continue
             add_group(
@@ -730,6 +758,48 @@ def build_rows(
                     "amount_in": None,
                     "payee": "FFR",
                     "comment": note,
+                }
+            ],
+        )
+
+    # --- CSV OTHER_INCOME (РЕПО) not already covered by API zero-price dividends ---
+    api_repo_keys = {
+        (
+            parse_api_date(t["date"]).date().isoformat(),
+            t.get("ticker") or "",
+            money(t.get("profit") if money(t.get("profit")) > 0 else t.get("quantity")),
+        )
+        for t in by_type.get("Dividend", [])
+        if money(t.get("price")) == 0 and money(t.get("totalAmount")) == 0
+    }
+    for r in csv_idx["by_event"].get("OTHER_INCOME", []):
+        date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
+        ticker = r.get("Symbol") or ""
+        price = money(r.get("Price"))
+        qty = money(r.get("Quantity"))
+        amt = money(price * qty) if price and qty else qty
+        if amt <= 0:
+            continue
+        if (d, ticker, amt) in api_repo_keys:
+            continue
+        note = clean_note(r.get("Note") or "") or "РЕПО"
+        who = payee_for(ticker, spr_names, dzen_payee, hname)
+        add_group(
+            date,
+            0,
+            ticker,
+            [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": CAT_ASSET,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": who,
+                    "comment": "РЕПО" if "РЕПО" in note.upper() or note == "" else note,
                 }
             ],
         )
