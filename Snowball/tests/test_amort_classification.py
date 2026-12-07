@@ -3,7 +3,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from cifra_to_dzen import CAT_COUPON, CAT_REDEEM, classify_bond_income  # noqa: E402
+from cifra_to_dzen import (  # noqa: E402
+    CAT_COUPON,
+    CAT_FEE,
+    CAT_REDEEM,
+    CAT_TAX,
+    classify_bond_income,
+    classify_payout_gap,
+)
 
 
 def test_draw_note_wins():
@@ -76,9 +83,30 @@ def test_csv_amort_key():
     assert cat == CAT_REDEEM
 
 
+def test_payout_gap_whole_ruble_is_ndfl():
+    cat, amt = classify_payout_gap(qty=920.0, profit=800.0, commission=0.0)
+    assert cat == CAT_TAX
+    assert amt == 120.0
+
+
+def test_payout_gap_kopeck_is_commission():
+    cat, amt = classify_payout_gap(qty=0.06, profit=0.05, commission=0.01)
+    assert cat == CAT_FEE
+    assert amt == 0.01
+
+
+def test_payout_gap_kopeck_without_commission_field():
+    cat, amt = classify_payout_gap(qty=0.30, profit=0.29, commission=0.0)
+    assert cat == CAT_FEE
+    assert amt == 0.01
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
     test_same_day_dual_without_notes()
     test_csv_amort_key()
+    test_payout_gap_whole_ruble_is_ndfl()
+    test_payout_gap_kopeck_is_commission()
+    test_payout_gap_kopeck_without_commission_field()
     print("ok")

@@ -248,6 +248,24 @@ def shares_of(price: float, qty: float) -> float | None:
     return None
 
 
+def classify_payout_gap(qty: float, profit: float, commission: float = 0.0) -> tuple[str | None, float]:
+    """Split quantity−profit on a Dividend row into NDFL vs commission.
+
+    Russian NDFL on securities is withheld in whole rubles. A kopeck-level
+    gap (often equal to Snowball's commission field) is broker commission /
+    rounding, not tax.
+    """
+    raw = money(qty - profit) if qty > profit else 0.0
+    if raw < 0.01:
+        return None, 0.0
+    if abs(raw - round(raw)) < 1e-9 and raw >= 1.0:
+        return CAT_TAX, raw
+    # Prefer explicit commission when it explains the gap.
+    if commission > 0 and abs(raw - money(commission)) < 0.005:
+        return CAT_FEE, money(commission)
+    return CAT_FEE, raw
+
+
 def note_for(csv_idx: dict, date: str, ticker: str, price: float, qty: float) -> str:
     notes = csv_idx["notes"]
     for key in ((date, ticker, price), (date, ticker, qty)):
@@ -428,7 +446,10 @@ def build_rows(
                 continue
 
         n = shares_of(price, qty)
-        tax = money(qty - profit) if n is not None and qty > profit else 0.0
+        commission = money(t.get("commission"))
+        gap_cat, gap_amt = (None, 0.0)
+        if n is not None and qty > profit:
+            gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
         if is_bond(ticker, asset):
             cat = classify_bond_income(
                 date=d,
@@ -455,18 +476,20 @@ def build_rows(
                 "comment": comment,
             }
         ]
-        if tax >= 0.01:
+        if gap_cat and gap_amt >= 0.01:
             rows.append(
                 {
                     "date": date,
                     "type": "Расход",
-                    "cat": CAT_TAX,
+                    "cat": gap_cat,
                     "debit": ACCOUNT,
                     "credit": None,
-                    "amount": tax,
+                    "amount": gap_amt,
                     "amount_in": None,
-                    "payee": who,
-                    "comment": comment,
+                    "payee": who if gap_cat == CAT_TAX else (who or ticker or "FFR"),
+                    "comment": comment if gap_cat == CAT_TAX else (
+                        f"Комиссия к выплате {ticker}".strip() if ticker else "Комиссия к выплате"
+                    ),
                 }
             )
         add_group(date, 0, ticker, rows)
