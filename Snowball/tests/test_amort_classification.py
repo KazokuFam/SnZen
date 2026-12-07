@@ -10,6 +10,7 @@ from cifra_to_dzen import (  # noqa: E402
     CAT_TAX,
     classify_bond_income,
     classify_payout_gap,
+    dividend_income_amount,
     index_csv,
     is_repo_other_accrual,
     trade_body,
@@ -90,6 +91,25 @@ def test_payout_gap_whole_ruble_is_ndfl():
     cat, amt = classify_payout_gap(qty=920.0, profit=800.0, commission=0.0)
     assert cat == CAT_TAX
     assert amt == 120.0
+
+
+def test_dividend_income_default_is_net_profit():
+    amt, dest = dividend_income_amount(
+        ticker="VTBR", qty=485.5, profit=423.5, external={}
+    )
+    assert amt == 423.5
+    assert dest is None
+
+
+def test_dividend_income_external_uses_gross_quantity():
+    amt, dest = dividend_income_amount(
+        ticker="VTBR",
+        qty=485.5,
+        profit=423.5,
+        external={"VTBR": "VTB_2987"},
+    )
+    assert amt == 485.5
+    assert dest == "VTB_2987"
 
 
 def test_payout_gap_kopeck_is_commission():
@@ -194,6 +214,8 @@ if __name__ == "__main__":
     test_same_day_dual_without_notes()
     test_csv_amort_key()
     test_payout_gap_whole_ruble_is_ndfl()
+    test_dividend_income_default_is_net_profit()
+    test_dividend_income_external_uses_gross_quantity()
     test_payout_gap_kopeck_is_commission()
     test_payout_gap_kopeck_without_commission_field()
     test_repo_keys_from_other_income_note()

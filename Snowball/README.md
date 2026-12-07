@@ -22,7 +22,10 @@ python3 src/cifra_to_dzen.py \
   --account "И_ VTB _13GBZB (БС)" \
   --external-cash "VTB" \
   --cash-payee "" \
+  --dividend-external VTBR=VTB_2987 \
   --skip-amort-check
 ```
+
+VTBR with Snowball «Начисляется на другой счёт» books **gross** `quantity` (UI «Всего получено») as Дивиденды, keeps НДФЛ from `quantity−profit`, and transfers net `profit` to the external account.
 
 Bond amortisation (`DRAW` / UI «Амортизация») is mapped to **Инвестиции / Погашение**, separate from coupons.

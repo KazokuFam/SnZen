@@ -33,6 +33,9 @@ ACCOUNT = "И_Цифра"
 EXTERNAL_CASH = "Tinkoff"
 # Cash_In / Cash_Gain ops payee (Cifra broker). Empty for bank-broker accounts like VTB.
 CASH_PAYEE = "FFR"
+# Snowball «Начисляется на другой счёт»: ticker → Dzen cash account that receives net.
+# Those payouts book gross (quantity / «Всего получено») + НДФЛ, then transfer profit out.
+DIVIDEND_EXTERNAL: dict[str, str] = {}
 YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
 # Ops / export name → desired Dzen «Контрагент». Exact key match (ticker, holdings
@@ -460,6 +463,25 @@ def classify_payout_gap(qty: float, profit: float, commission: float = 0.0) -> t
     return CAT_FEE, raw
 
 
+def dividend_income_amount(
+    *,
+    ticker: str,
+    qty: float,
+    profit: float,
+    external: dict[str, str] | None = None,
+) -> tuple[float, str | None]:
+    """Pick Дивиденды/Купоны amount and optional external cash account.
+
+    Default (Cifra): API ``profit`` (net after withheld tax).
+    «Начисляется на другой счёт»: Snowball UI «Всего получено» = ``quantity``
+    (gross); net ``profit`` is later transferred to ``external[ticker]``.
+    """
+    dest = (external or DIVIDEND_EXTERNAL).get(ticker)
+    if dest:
+        return qty if qty > 0 else profit, dest
+    return profit, None
+
+
 def is_repo_other_accrual(
     *,
     date: str,
@@ -690,6 +712,9 @@ def build_rows(
             )
         else:
             cat = CAT_DIV
+        income_amt, payout_dest = dividend_income_amount(
+            ticker=ticker, qty=qty, profit=profit
+        )
         comment = dividend_comment(ticker, price, qty, profit, note, cat, who)
         rows = [
             {
@@ -698,7 +723,7 @@ def build_rows(
                 "cat": cat,
                 "debit": None,
                 "credit": ACCOUNT,
-                "amount": profit,
+                "amount": income_amt,
                 "amount_in": None,
                 "payee": who,
                 "comment": comment,
@@ -722,6 +747,26 @@ def build_rows(
                     ),
                     "comment": comment if gap_cat == CAT_TAX else (
                         f"Комиссия к выплате {ticker}".strip() if ticker else "Комиссия к выплате"
+                    ),
+                }
+            )
+        if payout_dest and profit > 0:
+            # Net cash left this portfolio («Начисляется на другой счёт»).
+            rows.append(
+                {
+                    "date": date,
+                    "type": "Перевод",
+                    "cat": None,
+                    "debit": ACCOUNT,
+                    "credit": payout_dest,
+                    "amount": profit,
+                    "amount_in": profit,
+                    "payee": None,
+                    "comment": (
+                        f"{ticker}. Дивиденды на другой счёт. "
+                        f"Удержан налог в размере {gap_amt:.2f} руб."
+                        if gap_cat == CAT_TAX and gap_amt >= 0.01
+                        else f"{ticker}. Дивиденды на другой счёт"
                     ),
                 }
             )
@@ -1137,11 +1182,30 @@ def emit_missing_counterparties(out: Path, new_payees: set[str]) -> Path | None:
     return path
 
 
+def _parse_dividend_external(values: list[str] | None) -> dict[str, str]:
+    """Parse repeated ``TICKER=Account`` specs into a ticker→account map."""
+    out: dict[str, str] = {}
+    for raw in values or []:
+        if "=" not in raw:
+            raise SystemExit(
+                f"--dividend-external expects TICKER=Account, got {raw!r}"
+            )
+        ticker, dest = raw.split("=", 1)
+        ticker, dest = ticker.strip(), dest.strip()
+        if not ticker or not dest:
+            raise SystemExit(
+                f"--dividend-external expects TICKER=Account, got {raw!r}"
+            )
+        out[ticker] = dest
+    return out
+
+
 def run(args: argparse.Namespace) -> int:
-    global ACCOUNT, EXTERNAL_CASH, CASH_PAYEE
+    global ACCOUNT, EXTERNAL_CASH, CASH_PAYEE, DIVIDEND_EXTERNAL
     ACCOUNT = args.account
     EXTERNAL_CASH = args.external_cash
     CASH_PAYEE = args.cash_payee
+    DIVIDEND_EXTERNAL = _parse_dividend_external(args.dividend_external)
 
     by_type = load_api_transactions(args.api_cache)
     csv_rows = load_csv_rows(args.csv)
@@ -1261,6 +1325,17 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-amort-check",
         action="store_true",
         help="Skip ЦИFРА-only RU000A10C3F4 amortisation spot-check",
+    )
+    p.add_argument(
+        "--dividend-external",
+        action="append",
+        default=[],
+        metavar="TICKER=Account",
+        help=(
+            "Snowball «Начисляется на другой счёт»: book gross quantity as "
+            "dividend/coupon income, keep НДФЛ gap, transfer net profit to Account. "
+            "Repeatable, e.g. --dividend-external VTBR=VTB_2987"
+        ),
     )
     return run(p.parse_args(argv))
 
