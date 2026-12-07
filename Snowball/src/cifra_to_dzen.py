@@ -55,6 +55,20 @@ def money(x) -> float:
     return round(float(x) + 1e-9, 2)
 
 
+def num(x) -> float:
+    """Parse a number without 2-decimal rounding (unit prices can be 1.236, 0.2852, …)."""
+    if x is None or x == "":
+        return 0.0
+    if isinstance(x, str):
+        x = x.replace("\xa0", "").replace(" ", "").replace(",", ".")
+    return float(x)
+
+
+def trade_body(price, qty, nkd=0.0) -> float:
+    """Snowball trade body: full-precision price×qty (+ NKD×qty), round once at the end."""
+    return money(num(price) * num(qty) + num(nkd) * num(qty))
+
+
 def parse_csv_date(s: str) -> datetime:
     return datetime.strptime(s[:19], "%Y-%m-%d %H:%M:%S")
 
@@ -135,8 +149,9 @@ def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
     amort_keys: set[tuple[str, str, float]] = set()
     repay_keys: set[tuple[str, str, float]] = set()
-    # Sell NKD lots (date, ticker, price, qty) → list of nkd*qty (duplicates kept).
-    sell_nkd: dict[tuple[str, str, float, float], list[float]] = defaultdict(list)
+    # Sell lots keyed by money-rounded (date, ticker, price, qty) for API matching.
+    # Each entry is (gross price×qty, nkd×qty) with full-precision unit prices.
+    sell_lots: dict[tuple[str, str, float, float], list[tuple[float, float]]] = defaultdict(list)
     # Snowball «Прочее начисление» / РЕПО (CSV OTHER_INCOME or Dividend+Note).
     repo_keys: set[tuple[str, str]] = set()
     by_event: dict[str, list[dict]] = defaultdict(list)
@@ -167,14 +182,17 @@ def index_csv(rows: list[dict]) -> dict:
             repay_keys.add((d, sym, price))
             repay_keys.add((d, sym, money(price * qty) if price and qty else qty))
         if event == "SELL" and sym:
-            nkd = money(r.get("NKD"))
-            if nkd:
-                sell_nkd[(d, sym, price, qty)].append(money(nkd * qty))
+            p_raw = num(r.get("Price"))
+            q_raw = num(r.get("Quantity"))
+            n_raw = num(r.get("NKD"))
+            sell_lots[(d, sym, money(p_raw), money(q_raw))].append(
+                (money(p_raw * q_raw), money(n_raw * q_raw) if n_raw else 0.0)
+            )
     return {
         "notes": notes,
         "amort_keys": amort_keys,
         "repay_keys": repay_keys,
-        "sell_nkd": sell_nkd,
+        "sell_lots": sell_lots,
         "repo_keys": repo_keys,
         "by_event": by_event,
     }
@@ -530,8 +548,8 @@ def build_rows(
 
     # --- Sells / full bond repayment / default ---
     sell_keys: set[tuple[str, str, float]] = set()
-    sell_nkd_pool: dict[tuple[str, str, float, float], list[float]] = {
-        k: list(v) for k, v in csv_idx["sell_nkd"].items()
+    sell_lot_pool: dict[tuple[str, str, float, float], list[tuple[float, float]]] = {
+        k: list(v) for k, v in (csv_idx.get("sell_lots") or {}).items()
     }
     for t in by_type.get("Sell", []):
         ticker = t.get("ticker") or ""
@@ -540,13 +558,15 @@ def build_rows(
         price = money(t.get("price"))
         qty = money(t.get("quantity"))
         comm = money(t.get("commission"))
-        gross = money(price * qty)
         note = note_for(csv_idx, d, ticker, price, qty)
-        nkd_key = (d, ticker, price, qty)
-        nkd = 0.0
-        pool = sell_nkd_pool.get(nkd_key)
+        lot_key = (d, ticker, price, qty)
+        pool = sell_lot_pool.get(lot_key)
         if pool:
-            nkd = pool.pop(0)
+            gross, nkd = pool.pop(0)
+        else:
+            # Post-CSV or unmatched: keep full API precision before final round.
+            gross = trade_body(t.get("price"), t.get("quantity"))
+            nkd = 0.0
         proceeds = money(gross + nkd)
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
@@ -758,11 +778,8 @@ def build_rows(
     for r in csv_idx["by_event"].get("BUY", []):
         date = parse_csv_date(r["Date"])
         ticker = r.get("Symbol") or ""
-        price = money(r.get("Price"))
-        qty = money(r.get("Quantity"))
-        nkd = money(r.get("NKD"))
         fee = money(r.get("FeeTax"))
-        amount = money(price * qty + nkd * qty)
+        amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
         who = payee_for(ticker, spr_names, dzen_payee, hname)
         rows = [
             {

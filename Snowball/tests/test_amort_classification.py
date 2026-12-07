@@ -12,6 +12,7 @@ from cifra_to_dzen import (  # noqa: E402
     classify_payout_gap,
     index_csv,
     is_repo_other_accrual,
+    trade_body,
 )
 
 
@@ -162,6 +163,31 @@ def test_normal_dividend_not_repo():
     )
 
 
+def test_trade_body_keeps_price_precision():
+    # SGZH 28.12.2024: 1.236 × 900 = 1112.40 (not money(1.236)×900 = 1116)
+    assert trade_body("1,236", 900) == 1112.40
+    # MRKP 05.07.2024: 0.2852 × 10000 = 2852 (not 2900)
+    assert trade_body("0,2852", 10000) == 2852.0
+
+
+def test_sell_lots_store_precise_gross():
+    idx = index_csv(
+        [
+            {
+                "Event": "SELL",
+                "Date": "2024-12-28",
+                "Symbol": "SGZH",
+                "Price": "1,236",
+                "Quantity": "900",
+                "Note": "",
+                "NKD": "0",
+            }
+        ]
+    )
+    lots = idx["sell_lots"][("2024-12-28", "SGZH", 1.24, 900.0)]
+    assert lots == [(1112.40, 0.0)]
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -174,4 +200,6 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_csv_key()
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
+    test_trade_body_keeps_price_precision()
+    test_sell_lots_store_precise_gross()
     print("ok")
