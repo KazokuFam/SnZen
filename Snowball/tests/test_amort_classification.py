@@ -10,6 +10,8 @@ from cifra_to_dzen import (  # noqa: E402
     CAT_TAX,
     classify_bond_income,
     classify_payout_gap,
+    index_csv,
+    is_repo_other_accrual,
 )
 
 
@@ -101,6 +103,65 @@ def test_payout_gap_kopeck_without_commission_field():
     assert amt == 0.01
 
 
+def test_repo_keys_from_other_income_note():
+    idx = index_csv(
+        [
+            {
+                "Event": "OTHER_INCOME",
+                "Date": "2025-09-26",
+                "Symbol": "SU26244RMFS8",
+                "Price": "0",
+                "Quantity": "0.29",
+                "Note": "РЕПО",
+                "NKD": "",
+            }
+        ]
+    )
+    assert ("2025-09-26", "SU26244RMFS8") in idx["repo_keys"]
+
+
+def test_repo_other_accrual_via_csv_key():
+    assert is_repo_other_accrual(
+        date="2025-09-26",
+        ticker="SU26244RMFS8",
+        price=0.0,
+        qty=0.30,
+        total=0.06,
+        profit=0.29,
+        commission=0.01,
+        note="",
+        repo_keys={("2025-09-26", "SU26244RMFS8")},
+    )
+
+
+def test_repo_other_accrual_via_commission_crumb():
+    assert is_repo_other_accrual(
+        date="2025-09-26",
+        ticker="SBERP",
+        price=0.01,
+        qty=2.67,
+        total=0.03,
+        profit=2.66,
+        commission=0.01,
+        note="",
+        repo_keys=set(),
+    )
+
+
+def test_normal_dividend_not_repo():
+    assert not is_repo_other_accrual(
+        date="2025-07-01",
+        ticker="SBER",
+        price=18.7,
+        qty=1870.0,
+        total=1626.9,
+        profit=1626.9,
+        commission=0.0,
+        note="Дивиденды",
+        repo_keys=set(),
+    )
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -109,4 +170,8 @@ if __name__ == "__main__":
     test_payout_gap_whole_ruble_is_ndfl()
     test_payout_gap_kopeck_is_commission()
     test_payout_gap_kopeck_without_commission_field()
+    test_repo_keys_from_other_income_note()
+    test_repo_other_accrual_via_csv_key()
+    test_repo_other_accrual_via_commission_crumb()
+    test_normal_dividend_not_repo()
     print("ok")

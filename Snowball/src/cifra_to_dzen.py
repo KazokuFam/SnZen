@@ -137,6 +137,8 @@ def index_csv(rows: list[dict]) -> dict:
     repay_keys: set[tuple[str, str, float]] = set()
     # Sell NKD lots (date, ticker, price, qty) → list of nkd*qty (duplicates kept).
     sell_nkd: dict[tuple[str, str, float, float], list[float]] = defaultdict(list)
+    # Snowball «Прочее начисление» / РЕПО (CSV OTHER_INCOME or Dividend+Note).
+    repo_keys: set[tuple[str, str]] = set()
     by_event: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         event = r["Event"]
@@ -146,6 +148,8 @@ def index_csv(rows: list[dict]) -> dict:
         price = money(r.get("Price"))
         qty = money(r.get("Quantity"))
         note = clean_note(r.get("Note") or "")
+        if sym and re.search(r"РЕПО", note or "", re.I) and event in ("OTHER_INCOME", "DIVIDEND"):
+            repo_keys.add((d, sym))
         # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
         if (
             note
@@ -171,6 +175,7 @@ def index_csv(rows: list[dict]) -> dict:
         "amort_keys": amort_keys,
         "repay_keys": repay_keys,
         "sell_nkd": sell_nkd,
+        "repo_keys": repo_keys,
         "by_event": by_event,
     }
 
@@ -264,6 +269,38 @@ def classify_payout_gap(qty: float, profit: float, commission: float = 0.0) -> t
     if commission > 0 and abs(raw - money(commission)) < 0.005:
         return CAT_FEE, money(commission)
     return CAT_FEE, raw
+
+
+def is_repo_other_accrual(
+    *,
+    date: str,
+    ticker: str,
+    price: float,
+    qty: float,
+    total: float,
+    profit: float,
+    commission: float,
+    note: str,
+    repo_keys: set[tuple[str, str]],
+) -> bool:
+    """Snowball «Прочее начисление» / РЕПО (API still types these as Dividend)."""
+    if (date, ticker) in repo_keys:
+        return True
+    if re.search(r"РЕПО", note or "", re.I):
+        return True
+    if price == 0 and total == 0:
+        return True
+    # After CSV cutoff: tiny totalAmount + commission crumbs, profit ≈ qty − commission.
+    if (
+        commission > 0
+        and profit > 0
+        and qty > 0
+        and abs(qty - commission - profit) < 0.015
+        and total > 0
+        and total <= max(0.05, commission * 3)
+    ):
+        return True
+    return False
 
 
 def note_for(csv_idx: dict, date: str, ticker: str, price: float, qty: float) -> str:
@@ -378,7 +415,8 @@ def build_rows(
         d = str(t["date"])[:10]
         bond_day_prices[(d, ticker)].append(money(t.get("price")))
 
-    # --- Dividends / coupons / amortisation ---
+    # --- Dividends / coupons / amortisation / РЕПО other-accrual ---
+    api_repo_emitted: set[tuple[str, str]] = set()
     for t in by_type.get("Dividend", []):
         ticker = t.get("ticker") or ""
         date = parse_api_date(t["date"])
@@ -387,56 +425,53 @@ def build_rows(
         qty = money(t.get("quantity"))
         total = money(t.get("totalAmount"))
         profit = money(t.get("profit"))
+        commission = money(t.get("commission"))
         who = payee_for(ticker, spr_names, dzen_payee, hname)
         note = note_for(csv_idx, d, ticker, price, qty)
 
-        if price == 0 and total == 0:
-            amt = profit if profit > 0 else qty
+        if is_repo_other_accrual(
+            date=d,
+            ticker=ticker,
+            price=price,
+            qty=qty,
+            total=total,
+            profit=profit,
+            commission=commission,
+            note=note,
+            repo_keys=csv_idx.get("repo_keys") or set(),
+        ):
+            amt = profit if profit > 0 else (qty if qty > 0 else total)
             if amt <= 0:
                 continue
-            add_group(
-                date,
-                0,
-                ticker,
-                [
+            rows = [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": CAT_ASSET,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": who,
+                    "comment": "РЕПО",
+                }
+            ]
+            if commission >= 0.01:
+                rows.append(
                     {
                         "date": date,
-                        "type": "Доход",
-                        "cat": CAT_ASSET,
-                        "debit": None,
-                        "credit": ACCOUNT,
-                        "amount": amt,
+                        "type": "Расход",
+                        "cat": CAT_FEE,
+                        "debit": ACCOUNT,
+                        "credit": None,
+                        "amount": commission,
                         "amount_in": None,
-                        "payee": who,
-                        "comment": "РЕПО",
+                        "payee": who or ticker or "FFR",
+                        "comment": f"Комиссия РЕПО {ticker}".strip(),
                     }
-                ],
-            )
-            continue
-
-        # CSV sometimes stores РЕПО cash as Dividend with Note=РЕПО.
-        if re.search(r"РЕПО", note or "", re.I):
-            amt = profit if profit > 0 else (total if total > 0 else qty)
-            if amt <= 0:
-                continue
-            add_group(
-                date,
-                0,
-                ticker,
-                [
-                    {
-                        "date": date,
-                        "type": "Доход",
-                        "cat": CAT_ASSET,
-                        "debit": None,
-                        "credit": ACCOUNT,
-                        "amount": amt,
-                        "amount_in": None,
-                        "payee": who,
-                        "comment": "РЕПО",
-                    }
-                ],
-            )
+                )
+            add_group(date, 0, ticker, rows)
+            api_repo_emitted.add((d, ticker))
             continue
 
         if profit <= 0:
@@ -446,7 +481,6 @@ def build_rows(
                 continue
 
         n = shares_of(price, qty)
-        commission = money(t.get("commission"))
         gap_cat, gap_amt = (None, 0.0)
         if n is not None and qty > profit:
             gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
@@ -807,26 +841,17 @@ def build_rows(
             ],
         )
 
-    # --- CSV OTHER_INCOME (РЕПО) not already covered by API zero-price dividends ---
-    api_repo_keys = {
-        (
-            parse_api_date(t["date"]).date().isoformat(),
-            t.get("ticker") or "",
-            money(t.get("profit") if money(t.get("profit")) > 0 else t.get("quantity")),
-        )
-        for t in by_type.get("Dividend", [])
-        if money(t.get("price")) == 0 and money(t.get("totalAmount")) == 0
-    }
+    # --- CSV OTHER_INCOME (РЕПО) not already covered by API РЕПО handling ---
     for r in csv_idx["by_event"].get("OTHER_INCOME", []):
         date = parse_csv_date(r["Date"])
         d = date.date().isoformat()
         ticker = r.get("Symbol") or ""
+        if (d, ticker) in api_repo_emitted:
+            continue
         price = money(r.get("Price"))
         qty = money(r.get("Quantity"))
         amt = money(price * qty) if price and qty else qty
         if amt <= 0:
-            continue
-        if (d, ticker, amt) in api_repo_keys:
             continue
         note = clean_note(r.get("Note") or "") or "РЕПО"
         who = payee_for(ticker, spr_names, dzen_payee, hname)
