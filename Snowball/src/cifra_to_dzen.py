@@ -785,6 +785,9 @@ def build_rows(
         add_group(date, 0, ticker, rows)
 
     # --- Sells / full bond repayment / default ---
+    # Snowball Sell.totalAmount is net cash credited (gross body − commission).
+    # Dzen Актив must be gross (price×qty + NKD×qty); commission is a separate Расход.
+    # Prefer totalAmount+commission (mirrors Buy: totalAmount−commission).
     sell_keys: set[tuple[str, str, float]] = set()
     sell_lot_pool: dict[tuple[str, str, float, float], list[tuple[float, float]]] = {
         k: list(v) for k, v in (csv_idx.get("sell_lots") or {}).items()
@@ -799,13 +802,14 @@ def build_rows(
         note = note_for(csv_idx, d, ticker, price, qty)
         lot_key = (d, ticker, price, qty)
         pool = sell_lot_pool.get(lot_key)
-        if pool:
-            gross, nkd = pool.pop(0)
+        csv_lot = pool.pop(0) if pool else None
+        if t.get("totalAmount") is not None:
+            proceeds = money(money(t.get("totalAmount")) + comm)
+        elif csv_lot is not None:
+            gross, nkd = csv_lot
+            proceeds = money(gross + nkd)
         else:
-            # Post-CSV or unmatched: keep full API precision before final round.
-            gross = trade_body(t.get("price"), t.get("quantity"))
-            nkd = 0.0
-        proceeds = money(gross + nkd)
+            proceeds = trade_body(t.get("price"), t.get("quantity"))
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
             or REDM_RE.search(note or "")

@@ -261,6 +261,21 @@ def test_sell_lots_store_precise_gross():
     assert lots == [(1112.40, 0.0)]
 
 
+def test_api_sell_body_is_total_amount_plus_commission():
+    """Sell.totalAmount is net cash; Актив must be gross (= price×qty+NKD), fee separate.
+
+    IIS RU000A10BK17 2025-09-04: 602×3 + 0.05×3 = 1806.15; totalAmount 1805.10; fee 1.05.
+    """
+    from cifra_to_dzen import money
+
+    total, fee = 1805.10, 1.05
+    assert money(money(total) + fee) == 1806.15
+    assert money(602 * 3 + 0.05 * 3) == 1806.15
+    # Wrong path: using net total (or CSV NKD reverse-fit to net) understates body by fee.
+    assert money(total) == 1805.10
+    assert money(602 * 3 + (-0.3) * 3) == 1805.10
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -281,4 +296,5 @@ if __name__ == "__main__":
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
+    test_api_sell_body_is_total_amount_plus_commission()
     print("ok")

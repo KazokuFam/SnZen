@@ -10,7 +10,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 |---|---|---|---|---:|---|---|
 | ЦИFРА | `019a6f88-c2f9-7547-af01-f18aff124b74` | `И_Цифра` | `dzenanalytics-import-2026-12-07-cifra.xlsx` | 1390 | 2026-12-08 00:50:56 | Defaults in `cifra_to_dzen.py`; external cash Tinkoff / FFR |
 | ВТБ_13GBZB (БС) | `97dcb1e5-468d-4f1e-abf0-0fe83a4a37a6` | `И_ VTB _13GBZB (БС)` | `dzenanalytics-import-2026-12-07-vtb-13gbzb.xlsx` | 32 | 2026-12-09 14:06:22 | `--dividend-external VTBR=VTB_2987` + `SU26229RMFS3=VTB_2987`; cash `VTB` |
-| ВТБ_ 143Y8Q (ИИС) | `0197e6ff-a6fa-7d2a-8e67-b2e0f5d434d5` | `И_VTB_143Y8Q (ИИС)` | `dzenanalytics-import-2026-12-09-vtb-143y8q-iis.xlsx` | 32 | 2026-12-09 20:14:44 | `--auto-dividend-external` → none; cash `VTB`; 2 new counterparties (yellow) |
+| ВТБ_ 143Y8Q (ИИС) | `0197e6ff-a6fa-7d2a-8e67-b2e0f5d434d5` | `И_VTB_143Y8Q (ИИС)` | `dzenanalytics-import-2026-12-09-vtb-143y8q-iis.xlsx` | 32 | 2026-12-09 20:42:08 | `--auto-dividend-external` → none; cash `VTB`; sell body = totalAmount+commission (BK17 1806.15); 2 new counterparties (yellow) |
 
 ## Maintenance
 
