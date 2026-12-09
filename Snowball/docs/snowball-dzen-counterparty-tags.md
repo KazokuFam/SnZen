@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2058** txs, **1868** with leading `#tags` (2026-12-10 00:30 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2093** txs, **1903** with leading `#tags` (2026-12-10 00:39 Europe/Moscow).
 
 ## Rules
 
@@ -85,9 +85,10 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 13 |
 | `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 36 |
 | `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 78 |
-| `#Assets #ETF #SBLB` | `SBLB` | SBLB | 0 |
-| `#Assets #ETF #SBMX` | `SBMX` | SBMX | 10 |
-| `#Assets #ETF #SBRB` | `SBRB` | SBRB | 0 |
+| `#Assets #ETF #SAFE` | `SAFE` | SAFE | 0 |
+| `#Assets #ETF #SBLB` | `SBLB` | SBLB Фонд Долгосрочные гособлигации | 3 |
+| `#Assets #ETF #SBMX` | `SBMX` | SBMX Фонд Топ Российских акций | 10 |
+| `#Assets #ETF #SBRB` | `SBRB` | SBRB Фонд Корпоративные облигации | 5 |
 | `#Assets #ETF #TPAY` | `TPAY` | TPAY Пассивный доход | 6 |
 | `#Assets #Stocks #AFKS` | `AFKS` | АФК Система AFKS | 9 |
 | `#Assets #Stocks #ALRS` | `ALRS` | АЛРОСА ALRS | 48 |
@@ -118,10 +119,9 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Stocks #TRNFP` | `TRNFP` | Транснефть TRNFP | 1 |
 | `#Assets #Stocks #VTBR` | `VTBR` | ВТБ VTBR | 13 |
 | `#Assets #Stocks #WUSH` | `WUSH` | ВУШ WUSH | 8 |
-| `#Assets #Stocks #Глоракс #GLRX` | `GLRX` | GLRX Глоракс | 0 |
+| `#Assets #Stocks #Глоракс #GLRX` | `GLRX` | GLRX Глоракс | 12 |
 | `#Assets #Stocks #Ростелеком` | `Ростелеком` | Ростелеком RTKM RTKMP | 1 |
-| `#Assets #Stocks #Сбербанк #SBER` | `SBER` | Сбербанк SBER SBERP | 0 |
-| `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 298 |
+| `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 315 |
 | `#Assets #Token #Binnopharm` | `Binnopharm` | Binnopharm купон 14,79 до 19.03.2027 12 в год | 12 |
 | `#Assets #Token #Ozon` | `Ozon` | Ozon купон 15,29 до 09.10.2026 12 в год | 5 |
 | `#Assets #Token #Restore` | `Restore` | Restore купон 13,97 до 15.02.2027 12 в год | 16 |
