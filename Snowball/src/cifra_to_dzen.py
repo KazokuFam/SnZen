@@ -752,6 +752,13 @@ def build_rows(
             )
         if payout_dest and profit > 0:
             # Net cash left this portfolio («Начисляется на другой счёт»).
+            # Applies to both stock dividends and bond coupons via --dividend-external.
+            payout_label = "Купоны" if cat == CAT_COUPON else "Дивиденды"
+            tax_note = (
+                f" Удержан налог в размере {gap_amt:.2f} руб."
+                if gap_cat == CAT_TAX and gap_amt >= 0.01
+                else ""
+            )
             rows.append(
                 {
                     "date": date,
@@ -762,12 +769,7 @@ def build_rows(
                     "amount": profit,
                     "amount_in": profit,
                     "payee": None,
-                    "comment": (
-                        f"{ticker}. Дивиденды на другой счёт. "
-                        f"Удержан налог в размере {gap_amt:.2f} руб."
-                        if gap_cat == CAT_TAX and gap_amt >= 0.01
-                        else f"{ticker}. Дивиденды на другой счёт"
-                    ),
+                    "comment": f"{ticker}. {payout_label} на другой счёт.{tax_note}",
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1361,9 +1363,10 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         metavar="TICKER=Account",
         help=(
-            "Snowball «Начисляется на другой счёт»: book gross quantity as "
-            "dividend/coupon income, keep НДФЛ gap, transfer net profit to Account. "
-            "Repeatable, e.g. --dividend-external VTBR=VTB_2987"
+            "Snowball «Начисляется на другой счёт» for a dividend or coupon ticker: "
+            "book gross quantity (UI «Всего получено») as Дивиденды/Купоны, keep НДФЛ "
+            "from quantity−profit, transfer net profit to Account. Repeatable, e.g. "
+            "--dividend-external VTBR=VTB_2987 --dividend-external SU26229RMFS3=VTB_2987"
         ),
     )
     return run(p.parse_args(argv))

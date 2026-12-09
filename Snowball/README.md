@@ -23,10 +23,11 @@ python3 src/cifra_to_dzen.py \
   --external-cash "VTB" \
   --cash-payee "" \
   --dividend-external VTBR=VTB_2987 \
+  --dividend-external SU26229RMFS3=VTB_2987 \
   --skip-amort-check
 ```
 
-VTBR with Snowball «Начисляется на другой счёт» books **gross** `quantity` (UI «Всего получено») as Дивиденды, keeps НДФЛ from `quantity−profit`, and transfers net `profit` to the external account.
+Snowball «Начисляется на другой счёт» (dividends **or** coupons): book **gross** `quantity` (UI «Всего получено») as Дивиденды/Купоны, keep НДФЛ from `quantity−profit`, transfer net `profit` to the external account (`--dividend-external TICKER=Account`).
 
 ## Zenmoney ↔ Snowball reconcile
 
@@ -40,6 +41,7 @@ python3 src/reconcile_zenmoney_snowball.py \
   --api-cache "/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-vtb-13gbzb" \
   --account "И_ VTB _13GBZB (БС)" \
   --dividend-external VTBR \
+  --dividend-external SU26229RMFS3 \
   --snowball-cash 49.54
 ```
 

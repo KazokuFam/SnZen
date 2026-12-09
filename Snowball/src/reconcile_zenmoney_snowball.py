@@ -352,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = p.parse_args(argv)
     if not args.dividend_external:
-        args.dividend_external = ["VTBR"]
+        args.dividend_external = ["VTBR", "SU26229RMFS3"]
     return run(args)
 
 

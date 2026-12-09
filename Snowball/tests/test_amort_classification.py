@@ -112,6 +112,17 @@ def test_dividend_income_external_uses_gross_quantity():
     assert dest == "VTB_2987"
 
 
+def test_coupon_income_external_uses_gross_quantity():
+    amt, dest = dividend_income_amount(
+        ticker="SU26229RMFS3",
+        qty=71.3,
+        profit=62.3,
+        external={"SU26229RMFS3": "VTB_2987"},
+    )
+    assert amt == 71.3
+    assert dest == "VTB_2987"
+
+
 def test_payout_gap_kopeck_is_commission():
     cat, amt = classify_payout_gap(qty=0.06, profit=0.05, commission=0.01)
     assert cat == CAT_FEE
@@ -229,6 +240,7 @@ if __name__ == "__main__":
     test_payout_gap_whole_ruble_is_ndfl()
     test_dividend_income_default_is_net_profit()
     test_dividend_income_external_uses_gross_quantity()
+    test_coupon_income_external_uses_gross_quantity()
     test_payout_gap_kopeck_is_commission()
     test_payout_gap_kopeck_without_commission_field()
     test_repo_keys_from_other_income_note()
