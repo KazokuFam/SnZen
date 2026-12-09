@@ -22,6 +22,18 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["SU26229RMFS3"] == "ОФЗ 26229"
     assert COUNTERPARTY_MAP["SU26238RMFS4"].startswith("ОФЗ 26238")
     assert COUNTERPARTY_MAP["RU000A10BK17"].startswith("RU000A10BK17 SIBN")
+    assert COUNTERPARTY_MAP["RU000A10E6D0"] == (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    )
+    assert COUNTERPARTY_MAP["ВУШ БО 001P-05 RU000A10E6D0"] == (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A106AT1"] == (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    )
+    assert COUNTERPARTY_MAP["Газпром капитал БО-001Р-06 RU000A106AT1"] == (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    )
     assert "GMKN" not in COUNTERPARTY_MAP
 
 

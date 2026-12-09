@@ -17,7 +17,7 @@ Source snapshot: Zenmoney MCP `list_transactions` for category **Инвести�
 3. Document rows as: `#tags…` then counterparty name (tags first).
 4. Example (posted IIS Gazprom ops):
 
-   `#Assets #Bonds #ГазпромКапитал #RU000A106AT1`  `RU000A106AT1 Газпром капитал купон 24,93 до 23.05.2028 4 в год`
+   `#Assets #Bonds #ГазпромКапитал #RU000A106AT1`  `RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год`
 
 5. Special non-security categories may use a single tag (`#Полбина`, `#Богословка`).
 6. If an instrument is missing below, derive tags from the pattern above; then add a row.
@@ -31,7 +31,7 @@ Source snapshot: Zenmoney MCP `list_transactions` for category **Инвести�
 | `#Assets #Bonds #ВИС #RU000A102952` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 2 |
 | `#Assets #Bonds #GLRX #RU000A1053W3` | `RU000A1053W3` | RU000A1053W3 | 12 |
 | `#Assets #Bonds #ВИС #RU000A1060Y4` | `RU000A1060Y4` | RU000A1060Y4 ВИС купон 32,16 до 31.03.2026 | 5 |
-| `#Assets #Bonds #ГазпромКапитал #RU000A106AT1` | `RU000A106AT1` | RU000A106AT1 Газпром капитал купон 24,93 до 23.05.2028 4 в год | 3 |
+| `#Assets #Bonds #ГазпромКапитал #RU000A106AT1` | `RU000A106AT1` | RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год | 3 |
 | `#Assets #Bonds #ВИС #RU000A106EZ0` | `RU000A106EZ0` | RU000A106EZ0 ВИС купон 34,28 до 25.08.2026 4 р год | 2 |
 | `#Assets #Bonds #WUSH #RU000A106HB4` | `RU000A106HB4` | RU000A106HB4 WUSH купон 29,42 до 02.07.2026 4 в год | 2 |
 | `#Assets #Bonds #ВИС #RU000A107D33` | `RU000A107D33` | RU000A107D33 ВИС купон 47,37 до 09.12.2027 4 в год | 1 |
