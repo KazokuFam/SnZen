@@ -2,6 +2,8 @@
 
 Builds Dzen import XLSX from Snowball portfolio data (API cache + CSV). Defaults target **ЦИFРА** / `И_Цифра`.
 
+**Account map (update on each new xlsx):** [docs/snowball-dzen-account-map.md](docs/snowball-dzen-account-map.md)
+
 ```bash
 python3 tests/test_amort_classification.py
 python3 tests/test_counterparty_mapping.py
