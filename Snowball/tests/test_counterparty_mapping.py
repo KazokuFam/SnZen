@@ -39,6 +39,10 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["SBRB"] == "SBRB"
     assert COUNTERPARTY_MAP["SBLB"] == "SBLB"
     assert COUNTERPARTY_MAP["RU000A10ATR2"].startswith("RU000A10ATR2 GLRX купон")
+    assert COUNTERPARTY_MAP["SAFE"] == "SAFE Фонд Консервативный смарт"
+    assert COUNTERPARTY_MAP["БПИФ Первая Консерватив SAFE"] == (
+        "SAFE Фонд Консервативный смарт"
+    )
 
 
 def test_glrx_stock_not_coupon_merchant():

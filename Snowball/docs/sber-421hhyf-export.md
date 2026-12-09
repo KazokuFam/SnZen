@@ -1,6 +1,6 @@
 # Export + reconcile: `Сбер_421HHYF (Инвесткопилка)` → Dzen xlsx
 
-Generated: **2026-12-10 00:39 Europe/Moscow**
+Generated: **2026-12-10 00:40 Europe/Moscow**
 
 **Snowball = source of truth.**
 
@@ -10,22 +10,13 @@ Generated: **2026-12-10 00:39 Europe/Moscow**
 | portfolioId | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` |
 | Dzen account | `И_Сбер_копилка` (not `И_Сбер_421HHZ3`) |
 | External cash | `Сбер` |
-| Path | **BLOCKED** — NAS xlsx not written |
-| Draft (tmp only) | `/tmp/dzenanalytics-import-2026-12-10-sber-421hhyf.BLOCKED.xlsx` (**66** ops) |
-| Synth CSV | `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Сбер_421HHYF_(Инвесткопилка)_2026-12-10.csv` |
-| Missing payees / new merchants | **1** — **stopped** (never create) |
-| Tags refreshed | yes (2026-12-10 00:39 Europe/Moscow) |
+| Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` |
+| Ops rows | **66** |
+| Missing payees / new merchants | **0** |
+| Tags refreshed | yes (2026-12-10 00:40 Europe/Moscow) |
 | Merchants created | **0** |
 | Snowball cash | **14.03** |
 | Dzen live ops | **22** |
-
-## STOP — missing merchants
-
-| Ticker | Would-be payee | Status |
-|---|---|---|
-| SAFE | `БПИФ Первая Консерватив SAFE` | **MISSING** in Dzen `search_merchants` / template directory (only unrelated `Safe Travels`) |
-
-Create a Dzen merchant containing ticker `SAFE` (e.g. bare `SAFE` or `SAFE БПИФ Первая Консерватив`), then resume export.
 
 ## Summary by type
 
@@ -43,7 +34,7 @@ Pre-load: Snowball API SoT vs live Dzen `И_Сбер_копилка`.
 
 ## Material gaps (Dzen − Snowball)
 
-Dzen lags / differs until SAFE merchant exists and xlsx is loaded. Catch-up blocked.
+Transfers already match. Buys/fees not yet in Dzen — ready to load from xlsx. No merchant blockers.
 
 ## Asset-level table
 
@@ -53,11 +44,11 @@ Dzen lags / differs until SAFE merchant exists and xlsx is loaded. Catch-up bloc
 
 ## Merchant match
 
-| Instrument | Existing Dzen merchant | Created |
+| Instrument | Dzen merchant | Created |
 |---|---|---|
-| SAFE | — | **no (stopped)** |
+| SAFE | `SAFE Фонд Консервативный смарт` | no (existing; Margo) |
 
-## Xlsx composition (draft only; not on NAS)
+## Xlsx composition
 
 | Type / category | n |
 |---|---:|
@@ -70,5 +61,5 @@ Dzen lags / differs until SAFE merchant exists and xlsx is loaded. Catch-up bloc
 
 - API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-sber-421hhyf`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Сбер_421HHYF_(Инвесткопилка)_2026-12-10.csv`
-- Template: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx`
+- Template: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx` (+ `SAFE Фонд Консервативный смарт` directory row for this export)
 - Tags: `docs/snowball-dzen-counterparty-tags.md`

@@ -13,7 +13,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | ВТБ_ 143Y8Q (ИИС) | `0197e6ff-a6fa-7d2a-8e67-b2e0f5d434d5` | `И_VTB_143Y8Q (ИИС)` | `dzenanalytics-import-2026-12-09-vtb-143y8q-iis.xlsx` | 32 | 2026-12-09 20:42:08 | `--auto-dividend-external` → none; cash `VTB`; sell body = totalAmount+commission (BK17 1806.15); 2 new counterparties (yellow) |
 | ВТБ_13GBZB/1H108 (Инвесткопилка) | `934cd76e-aac4-4728-8308-0bd7fc9add2f` | `И_VTB_ 1H108 (копилка)` | `dzenanalytics-import-2026-12-09-vtb-1h108.xlsx` | 41 | 2026-12-09 23:21:51 | cash `VTB`; LQDT only; `--auto-dividend-external VTB_2987` → none; merchants 0 new |
 | Сбер_421HHZ3 (Акции) | `3314fe8e-07c0-432f-9505-dae7d3e3b311` | `И_Сбер_421HHZ3` | `dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` | 67 | 2026-12-10 00:29:00 | cash `Сбер`; merchants 0 new; GLRX→`GLRX Глоракс`; SBRB/SBLB bare; loaded Δ=0 |
-| Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | **BLOCKED** (missing SAFE) | — | 2026-12-10 00:39 Europe/Moscow | cash `Сбер`; SAFE ETF only; never create; draft in /tmp; tags refreshed |
+| Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:41:13 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; merchants 0 new; tags refreshed |
 
 ## Related
 
