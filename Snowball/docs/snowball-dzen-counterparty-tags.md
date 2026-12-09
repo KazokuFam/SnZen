@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2058** txs, **1868** with leading `#tags` (2026-12-10 00:28 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2058** txs, **1868** with leading `#tags` (2026-12-10 00:30 Europe/Moscow).
 
 ## Rules
 
@@ -118,7 +118,9 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Stocks #TRNFP` | `TRNFP` | Транснефть TRNFP | 1 |
 | `#Assets #Stocks #VTBR` | `VTBR` | ВТБ VTBR | 13 |
 | `#Assets #Stocks #WUSH` | `WUSH` | ВУШ WUSH | 8 |
+| `#Assets #Stocks #Глоракс #GLRX` | `GLRX` | GLRX Глоракс | 0 |
 | `#Assets #Stocks #Ростелеком` | `Ростелеком` | Ростелеком RTKM RTKMP | 1 |
+| `#Assets #Stocks #Сбербанк #SBER` | `SBER` | Сбербанк SBER SBERP | 0 |
 | `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 298 |
 | `#Assets #Token #Binnopharm` | `Binnopharm` | Binnopharm купон 14,79 до 19.03.2027 12 в год | 12 |
 | `#Assets #Token #Ozon` | `Ozon` | Ozon купон 15,29 до 09.10.2026 12 в год | 5 |
