@@ -74,6 +74,8 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
     "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
     "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
+    "Мясничий": "RU000A1006B5",
+    "RU000A1006B5": "RU000A1006B5",
     "SU26229RMFS3": "ОФЗ 26229",
     "SU26238RMFS4": "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год",
     "ОФЗ-ПД 26238 15/05/2041 SU26238RMFS4": (
@@ -96,10 +98,20 @@ COUNTERPARTY_MAP: dict[str, str] = {
     ),
     "ОФЗ-ПК 29021 27/11/30 SU29021RMFS1": "SU29021RMFS1",
     "РЕСО-Лизинг ООО БО-П-19 RU000A103F68": "RU000A103F68",
+    "РЕСО-Лизинг": "RU000A103F68",
+    "RU000A103F68": "RU000A103F68",
     "Роял Капитал БО-П06 RU000A104CE4": "RU000A104CE4",
     "РусГидро БО-002Р-01 RU000A10A349": "RU000A10A349",
     "Сбербанк 001Р-SBER15 RU000A101C89": "RU000A101C89",
+    "RU000A101C89": "RU000A101C89",
     "Уралкуз 001Р-01 RU000A10C6M3": "RU000A10C6M3",
+    "МВ ФИНАНС": "RU000A103HT3",
+    "RU000A103HT3": "RU000A103HT3",
+    "ИНАРКТИКА AQUA": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "Инарктика AQUA": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "RU000A107W48": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "RU000A100VQ6": "RU000A100VQ6",
+    "RU000A102S23": "RU000A102S23",
     # Bare ISINs seen in ops when holdings/title is missing:
     "RU000A109098": "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год",
     "RU000A1094F2": "RU000A1094F2",
@@ -401,14 +413,33 @@ def resolve_counterparty(
     mapped = COUNTERPARTY_MAP.get(ops)
     if mapped is None and tick:
         mapped = COUNTERPARTY_MAP.get(tick)
+    # Also map by ISIN token inside ops/holdings title (e.g. «… RU000A1006B5»).
+    if mapped is None:
+        for src in (ops, tick):
+            m = ISIN_RE.search(src or "")
+            if m and m.group(1) in COUNTERPARTY_MAP:
+                mapped = COUNTERPARTY_MAP[m.group(1)]
+                break
+            if m:
+                # Prefer bare ISIN when that is Margo's directory name.
+                mapped = m.group(1)
+                break
     candidate = mapped if mapped is not None else ops
 
     hit = match_directory(candidate, spr_names) if candidate else None
     if not hit and tick:
         hit = pick_spr_hit(tick, spr_names)
-    if not hit and ops and ops != candidate:
+    # When «должна быть как» / map produced a target, never fall back to the
+    # unmapped ops label in Справочники (that is what ignored Margo's names).
+    if not hit and mapped is None and ops and ops != candidate:
         hit = match_directory(ops, spr_names)
     if hit:
+        # If map asked for an ISIN-leading name, do not accept a directory hit
+        # that drops the ISIN (e.g. «Мясничий» vs «RU000A1006B5»).
+        if mapped is not None:
+            want_isin = ISIN_RE.search(mapped)
+            if want_isin and want_isin.group(1) not in hit:
+                return mapped, mapped not in set(spr_names)
         return hit, False
     if not candidate:
         return "", False

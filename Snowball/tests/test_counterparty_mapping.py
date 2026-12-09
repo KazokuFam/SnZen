@@ -104,6 +104,29 @@ def test_mrkp_long_english_name():
     assert is_new is True
 
 
+def test_map_not_undone_by_short_directory_label():
+    """«должна быть как» / map must win over short Справочники names."""
+    spr = ["Мясничий", "РЕСО-Лизинг", "ИНАРКТИКА AQUA", "МВ ФИНАНС", "RU000A1006B5"]
+    name, is_new = resolve_counterparty("Мясничий", spr, ticker="RU000A1006B5")
+    assert name == "RU000A1006B5"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty("РЕСО-Лизинг", spr, ticker="RU000A103F68")
+    assert name == "RU000A103F68"
+    assert is_new is True  # bare ISIN not in this spr fixture
+
+    name, is_new = resolve_counterparty("ИНАРКТИКА AQUA", spr, ticker="RU000A107W48")
+    assert name.startswith("RU000A107W48")
+    assert "AQUA" in name
+
+    name, is_new = resolve_counterparty(
+        "Мясничий БО-П03 RU000A1006B5",
+        ["Мясничий"],
+        ticker="RU000A1006B5",
+    )
+    assert name == "RU000A1006B5"
+
+
 if __name__ == "__main__":
     test_map_tickers_and_bond_titles()
     test_resolve_uses_directory_when_present()
@@ -113,4 +136,5 @@ if __name__ == "__main__":
     test_payee_for_holdings_english_then_map()
     test_bind_payee_ffr_and_gmkn_unchanged()
     test_mrkp_long_english_name()
+    test_map_not_undone_by_short_directory_label()
     print("ok")

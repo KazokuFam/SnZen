@@ -69,6 +69,8 @@ Source snapshot: Zenmoney MCP `list_transactions` for category **Инвести�
 | `#Assets #Stocks #BTBR` | `BTBR` | В2В-РТС BTBR | 1 |
 | `#Assets #Stocks #DOMRF` | `DOMRF` | ДОМ.РФ DOMRF | 1 |
 | `#Assets #Stocks #EUTR` | `EUTR` | ЕвроТранс EUTR | 2 |
+| `#Assets #Stocks #ETLN` | `ETLN` | Эталон ETLN | 4 |
+| `#Assets #Stocks #FLOT` | `FLOT` | Совкомфлот FLOT | 20 |
 | `#Assets #Stocks #GMKN` | `GMKN` | Норильский никель GMKN | 1 |
 | `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 1 |
 | `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 1 |
@@ -76,6 +78,7 @@ Source snapshot: Zenmoney MCP `list_transactions` for category **Инвести�
 | `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 4 |
 | `#Assets #Stocks #MRKV` | `MRKV` | Россети Волга MRKV | 1 |
 | `#Assets #Stocks #MTSS` | `MTSS` | МТС MTSS | 2 |
+| `#Assets #Stocks #NMTP` | `NMTP` | НМТП NMTP | 26 |
 | `#Assets #Stocks #OZPH` | `OZPH` | Озон Фармацевтика OZPH | 8 |
 | `#Assets #Stocks #Сбербанк #SBER` | `SBER` | Сбербанк SBER SBERP | 16 |
 | `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 15 |
