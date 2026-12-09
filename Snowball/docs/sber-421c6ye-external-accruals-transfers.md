@@ -1,13 +1,41 @@
 # External accruals → transfers: `И_Сбер_421C6YE` → `Сбер`
 
-Generated: **2026-12-10 01:28 Europe/Moscow**
+Generated: **2026-12-10 01:37 Europe/Moscow**
 
 Snowball «Начисляется на другой счёт»: bank-side coupon/div **income** on Dzen `Сбер` converted to **Перевод** from `И_Сбер_421C6YE` → `Сбер`.
 
+## Gap vs Snowball external net
+
+| | Amount |
+|---|---:|
+| Expected (Snowball external **net**) | **37 400.73** (114 ops) |
+| Converted (before gap fix) | 35 990.20 (110) |
+| **Δ before** | **1 410.53** |
+| Newly converted | +14.85 (1) |
+| Converted **now** | **36 005.05** (111) |
+| **Still missing** | **1 395.68** (3) |
+
+`37 400.73 − 35 990.20 = 1 410.53` confirmed.
+
+### Previously missing (explained Δ 1 410.53)
+
+| Date | Ticker | Net | Gross | Status |
+|---|---|---:|---:|---|
+| 2025-12-12 | `RU000A10D2Y6` | 14.85 | 16.85 | **Converted now** — was Доход «Прочие поступления» on Сбер (no ISIN tags) |
+| 2025-06-30 | `RU000A10BPN7` | 496.56 | 754.56 | **Still missing** — amount absent on Dzen Сбер |
+| 2025-07-28 | `RU000A10BPN7` | 468.56 | 754.56 | **Still missing** — amount absent on Dzen Сбер |
+| 2025-08-27 | `RU000A10BPN7` | 430.56 | 754.56 | **Still missing** — amount absent on Dzen Сбер |
+
+### Why the 3 BPN7 nets are not on the bank
+
+Snowball CSV: same gross **754.56** with `DoNotAdjustCash=True`, but FeeTax **258 / 286 / 324** (nets 496.56 / 468.56 / 430.56). Later BPN7 coupons use FeeTax **98** → net **656.56**, and those **do** appear on Сбер and were converted. A full-book search finds **no** txs for 496.56 / 468.56 / 430.56 on any Dzen account. Nothing to convert; not proposing deletes.
+
+## Summary
+
 | | |
 |---|---|
-| Converted | **110** |
-| Σ amount | **35 990.20** |
+| Converted | **111** |
+| Σ amount | **36 005.05** |
 | Merchants created | **0** |
 | Invest coupons (unchanged) | **45 446.26** |
 | Invest dividends (unchanged) | **2 655.32** |
@@ -39,6 +67,7 @@ Bank dividends that belong to other Sber portfolios (amounts ≠ 421C6YE Snowbal
 
 | Date | Amount | ISIN/ticker | Payee | Before | After | id |
 |---|---:|---|---|---|---|---|
+| 2025-12-12 | 14.85 | `RU000A10D2Y6` | (untagged) | Доход/Купоны on Сбер | Перевод И_Сбер_421C6YE → Сбер | `d9a5167f-65f6-4942-858a-24b2b1c9187b` |
 | 2025-06-04 | 61.80 | `SU26238RMFS4` | ОФЗ 26238 купон 35 4 до 15.05.2041 2 в год | Доход/Купоны on Сбер | Перевод И_Сбер_421C6YE → Сбер | `eed5590a-5b96-430c-a5ad-5cfa3e50728c` |
 | 2025-08-04 | 90.52 | `SBER` | Сбербанк SBER SBERP | Доход/Дивиденды on Сбер | Перевод И_Сбер_421C6YE → Сбер | `8f66c6d2-00f9-4da3-a46f-5cb65c5f4360` |
 | 2025-08-04 | 910.20 | `SBERP` | Сбербанк SBER SBERP | Доход/Дивиденды on Сбер | Перевод И_Сбер_421C6YE → Сбер | `d0f11b7b-394d-4a79-aec9-4f01904dd1b6` |
