@@ -2,7 +2,7 @@
 
 Generated: **2026-12-10 01:31 Europe/Moscow**
 
-Source: Snowball export CSV flag `DoNotAdjustCash=True` (= UI «Начисляется на другой счёт»)  joined to live API `Dividend` txs (`quantity`=gross  `profit`=net). Two post-CSV bond coupons (BGH8 2026-11-17  BPP2 2026-11-23) included as external (same series; cash landed on bank).
+Source: Snowball export CSV flag `DoNotAdjustCash=True` (= UI «Начисляется на другой счёт»), joined to live API `Dividend` txs (`quantity`=gross, `profit`=net). Two post-CSV bond coupons (BGH8 2026-11-17, BPP2 2026-11-23) included as external (same series; cash landed on bank).
 
 | | Gross (Всего получено) | Net (к зачислению / profit) | Gap (НДФЛ) | n |
 |---|---:|---:|---:|---:|
