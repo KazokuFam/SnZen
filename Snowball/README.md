@@ -27,7 +27,23 @@ python3 src/cifra_to_dzen.py \
   --skip-amort-check
 ```
 
-Snowball «Начисляется на другой счёт» (dividends **or** coupons): book **gross** `quantity` (UI «Всего получено») as Дивиденды/Купоны, keep НДФЛ from `quantity−profit`, transfer net `profit` to the external account (`--dividend-external TICKER=Account`).
+Snowball «Начисляется на другой счёт» (dividends **or** coupons): book **gross** `quantity` (UI «Всего получено») as Дивиденды/Купоны, keep НДФЛ from `quantity−profit`, transfer net `profit` to the external account (`--dividend-external TICKER=Account`). Use `--auto-dividend-external Account` to infer tickers from portfolio `cashBalance` vs API cash recon (no-op when cash already matches).
+
+ВТБ_ 143Y8Q (ИИС) example:
+
+```bash
+python3 src/cifra_to_dzen.py \
+  --template "/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx" \
+  --out "/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-09-vtb-143y8q-iis.xlsx" \
+  --csv "/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_ВТБ_143Y8Q_(ИИС)_2026-12-09.csv" \
+  --api-cache "/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-vtb-143y8q-iis" \
+  --holdings "/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-vtb-143y8q-iis/holdings.txt" \
+  --account "И_VTB_143Y8Q (ИИС)" \
+  --external-cash "VTB" \
+  --cash-payee "" \
+  --auto-dividend-external VTB_2987 \
+  --skip-amort-check
+```
 
 ## Zenmoney ↔ Snowball reconcile
 

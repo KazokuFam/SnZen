@@ -10,6 +10,7 @@ from cifra_to_dzen import (  # noqa: E402
     CAT_TAX,
     classify_bond_income,
     classify_payout_gap,
+    detect_external_payout_tickers,
     dividend_income_amount,
     index_csv,
     is_repo_other_accrual,
@@ -121,6 +122,34 @@ def test_coupon_income_external_uses_gross_quantity():
     )
     assert amt == 71.3
     assert dest == "VTB_2987"
+
+
+def test_detect_external_none_when_cash_matches():
+    by_type = {
+        "Cash_In": [{"totalAmount": 1000, "quantity": 1000}],
+        "Buy": [{"totalAmount": 500}],
+        "Sell": [],
+        "Dividend": [
+            {"ticker": "AAA", "profit": 40, "quantity": 40},
+            {"ticker": "BBB", "profit": 10, "quantity": 10},
+        ],
+    }
+    # 1000 - 500 + 50 = 550
+    assert detect_external_payout_tickers(by_type, 550.0) == set()
+
+
+def test_detect_external_ticker_when_cash_excludes_profit():
+    by_type = {
+        "Cash_In": [{"totalAmount": 1000, "quantity": 1000}],
+        "Buy": [{"totalAmount": 500}],
+        "Sell": [],
+        "Dividend": [
+            {"ticker": "AAA", "profit": 40, "quantity": 46},
+            {"ticker": "BBB", "profit": 10, "quantity": 10},
+        ],
+    }
+    # UI cash 510 = 1000-500+10 → AAA external (40)
+    assert detect_external_payout_tickers(by_type, 510.0) == {"AAA"}
 
 
 def test_payout_gap_kopeck_is_commission():
@@ -241,6 +270,8 @@ if __name__ == "__main__":
     test_dividend_income_default_is_net_profit()
     test_dividend_income_external_uses_gross_quantity()
     test_coupon_income_external_uses_gross_quantity()
+    test_detect_external_none_when_cash_matches()
+    test_detect_external_ticker_when_cash_excludes_profit()
     test_payout_gap_kopeck_is_commission()
     test_payout_gap_kopeck_without_commission_field()
     test_repo_keys_from_other_income_note()

@@ -75,6 +75,16 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
     "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
     "SU26229RMFS3": "ОФЗ 26229",
+    "SU26238RMFS4": "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год",
+    "ОФЗ-ПД 26238 15/05/2041 SU26238RMFS4": (
+        "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год"
+    ),
+    "RU000A10BK17": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
+    "Газпром нефть БО 003P-15R": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
+    "RU000A106AT1": "Газпром капитал БО-001Р-06 RU000A106AT1",
+    "Газпром капитал ООО БО-001Р-06": "Газпром капитал БО-001Р-06 RU000A106AT1",
+    "RU000A10E6D0": "ВУШ БО 001P-05 RU000A10E6D0",
+    "ВУШ БО 001P-05": "ВУШ БО 001P-05 RU000A10E6D0",
     "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5": (
         "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
     ),
@@ -1231,6 +1241,63 @@ def _parse_dividend_external(values: list[str] | None) -> dict[str, str]:
     return out
 
 
+def load_cash_balance(api_cache: Path) -> float | None:
+    """Read cashBalance from a GetPortfolioSummary dump in api-cache, if present."""
+    for path in sorted(api_cache.glob("*.txt")):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(data, dict) and "cashBalance" in data:
+            return money(data.get("cashBalance"))
+    return None
+
+
+def detect_external_payout_tickers(
+    by_type: dict[str, list[dict]],
+    cash_balance: float,
+) -> set[str]:
+    """Infer tickers with Snowball «Начисляется на другой счёт» via cash recon.
+
+    If treating every Dividend as portfolio cash (net ``profit``) overshoots
+    ``cashBalance``, find a minimal set of tickers whose profits explain the
+    excess (those payouts never stay in the portfolio).
+    """
+    cash = 0.0
+    for t in by_type.get("Cash_In", []):
+        cash = money(cash + money(t.get("totalAmount") or t.get("quantity")))
+    for t in by_type.get("Cash_Out", []):
+        cash = money(cash - money(t.get("totalAmount") or t.get("quantity")))
+    for t in by_type.get("Buy", []):
+        cash = money(cash - money(t.get("totalAmount")))
+    for t in by_type.get("Sell", []):
+        cash = money(cash + money(t.get("totalAmount")))
+
+    by_ticker: dict[str, float] = defaultdict(float)
+    for t in by_type.get("Dividend", []):
+        ticker = t.get("ticker") or ""
+        if not ticker:
+            continue
+        profit = money(t.get("profit"))
+        qty = money(t.get("quantity"))
+        by_ticker[ticker] = money(by_ticker[ticker] + (profit if profit > 0 else qty))
+
+    all_internal = money(cash + sum(by_ticker.values()))
+    excess = money(all_internal - cash_balance)
+    if excess < 0.02:
+        return set()
+
+    tickers = sorted(by_ticker)
+    # Prefer whole-ticker solutions (UI checkbox is per instrument series).
+    from itertools import combinations
+
+    for r in range(1, len(tickers) + 1):
+        for combo in combinations(tickers, r):
+            if abs(money(sum(by_ticker[t] for t in combo)) - excess) < 0.02:
+                return set(combo)
+    return set()
+
+
 def run(args: argparse.Namespace) -> int:
     global ACCOUNT, EXTERNAL_CASH, CASH_PAYEE, DIVIDEND_EXTERNAL
     ACCOUNT = args.account
@@ -1239,6 +1306,22 @@ def run(args: argparse.Namespace) -> int:
     DIVIDEND_EXTERNAL = _parse_dividend_external(args.dividend_external)
 
     by_type = load_api_transactions(args.api_cache)
+    if args.auto_dividend_external:
+        cash_bal = args.snowball_cash
+        if cash_bal is None:
+            cash_bal = load_cash_balance(args.api_cache)
+        if cash_bal is None:
+            raise SystemExit(
+                "--auto-dividend-external needs --snowball-cash or a "
+                "GetPortfolioSummary dump with cashBalance in --api-cache"
+            )
+        detected = detect_external_payout_tickers(by_type, money(cash_bal))
+        for ticker in sorted(detected):
+            DIVIDEND_EXTERNAL.setdefault(ticker, args.auto_dividend_external)
+        print(
+            f"auto_dividend_external dest={args.auto_dividend_external!r} "
+            f"detected={sorted(detected) or '[]'}"
+        )
     csv_rows = load_csv_rows(args.csv)
     csv_idx = index_csv(csv_rows)
     asset, hname = load_holdings(args.holdings)
@@ -1368,6 +1451,22 @@ def main(argv: list[str] | None = None) -> int:
             "from quantity−profit, transfer net profit to Account. Repeatable, e.g. "
             "--dividend-external VTBR=VTB_2987 --dividend-external SU26229RMFS3=VTB_2987"
         ),
+    )
+    p.add_argument(
+        "--auto-dividend-external",
+        metavar="Account",
+        default=None,
+        help=(
+            "Infer «на другой счёт» tickers by reconciling API cash vs portfolio "
+            "cashBalance (from --snowball-cash or summary dump in --api-cache); "
+            "map each detected ticker to this Dzen cash account"
+        ),
+    )
+    p.add_argument(
+        "--snowball-cash",
+        type=float,
+        default=None,
+        help="Snowball cashBalance for --auto-dividend-external (optional if summary in cache)",
     )
     return run(p.parse_args(argv))
 
