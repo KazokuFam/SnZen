@@ -11,9 +11,10 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | ЦИFРА | `019a6f88-c2f9-7547-af01-f18aff124b74` | `И_Цифра` | `dzenanalytics-import-2026-12-07-cifra.xlsx` | 1390 | 2026-12-08 00:50:56 | Defaults in `cifra_to_dzen.py`; external cash Tinkoff / FFR |
 | ВТБ_13GBZB (БС) | `97dcb1e5-468d-4f1e-abf0-0fe83a4a37a6` | `И_ VTB _13GBZB (БС)` | `dzenanalytics-import-2026-12-07-vtb-13gbzb.xlsx` | 32 | 2026-12-09 14:06:22 | `--dividend-external VTBR=VTB_2987` + `SU26229RMFS3=VTB_2987`; cash `VTB` |
 | ВТБ_ 143Y8Q (ИИС) | `0197e6ff-a6fa-7d2a-8e67-b2e0f5d434d5` | `И_VTB_143Y8Q (ИИС)` | `dzenanalytics-import-2026-12-09-vtb-143y8q-iis.xlsx` | 32 | 2026-12-09 20:42:08 | `--auto-dividend-external` → none; cash `VTB`; sell body = totalAmount+commission (BK17 1806.15); 2 new counterparties (yellow) |
-| ВТБ_13GBZB/1H108 (Инвесткопилка) | `934cd76e-aac4-4728-8308-0bd7fc9add2f` | `И_VTB_ 1H108 (копилка)` | `dzenanalytics-import-2026-12-09-vtb-1h108.xlsx` | 41 | 2026-12-09 23:21:51 | cash `VTB`; LQDT only; `--auto-dividend-external VTB_2987` → none; merchants 0 new |
-| Сбер_421HHZ3 (Акции) | `3314fe8e-07c0-432f-9505-dae7d3e3b311` | `И_Сбер_421HHZ3` | `dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` | 67 | 2026-12-10 00:29:00 | cash `Сбер`; merchants 0 new; GLRX→`GLRX Глоракс`; SBRB/SBLB bare; loaded Δ=0 |
-| Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:41:13 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; merchants 0 new; tags refreshed |
+| ВТБ_13GBZB/1H108 (Инвесткопилка) | `934cd76e-aac4-4728-8308-0bd7fc9add2f` | `И_VTB_ 1H108 (копилка)` | `dzenanalytics-import-2026-12-09-vtb-1h108.xlsx` | 41 | 2026-12-09 23:21:51 | cash `VTB`; LQDT only; merchants 0 new |
+| Сбер_421HHZ3 (Акции) | `3314fe8e-07c0-432f-9505-dae7d3e3b311` | `И_Сбер_421HHZ3` | `dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` | 67 | 2026-12-10 00:29:00 | cash `Сбер`; loaded Δ=0 |
+| Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:40:00 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; loaded Δ=0 |
+| Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 269 | 2026-12-10 00:51:05 | cash `Сбер`; bonds by ISIN; merchants 0 new; tags refreshed |
 
 ## Related
 

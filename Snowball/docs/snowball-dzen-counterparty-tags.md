@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2093** txs, **1903** with leading `#tags` (2026-12-10 00:40 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2137** txs, **1947** with leading `#tags` (2026-12-10 00:50 Europe/Moscow).
 
 ## Rules
 
@@ -85,7 +85,8 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 13 |
 | `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 36 |
 | `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 78 |
-| `#Assets #ETF #SAFE` | `SAFE` | SAFE Фонд Консервативный смарт | 0 |
+| `#Assets #ETF #RU000A1099U0` | `RU000A1099U0` | RU000A1099U0 Современный 9 | 0 |
+| `#Assets #ETF #SAFE` | `SAFE` | SAFE Фонд Консервативный смарт | 44 |
 | `#Assets #ETF #SBLB` | `SBLB` | SBLB Фонд Долгосрочные гособлигации | 3 |
 | `#Assets #ETF #SBMX` | `SBMX` | SBMX Фонд Топ Российских акций | 10 |
 | `#Assets #ETF #SBRB` | `SBRB` | SBRB Фонд Корпоративные облигации | 5 |
