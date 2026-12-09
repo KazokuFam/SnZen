@@ -4,6 +4,8 @@ Builds Dzen import XLSX from Snowball portfolio data (API cache + CSV). Defaults
 
 **Account map (update on each new xlsx):** [docs/snowball-dzen-account-map.md](docs/snowball-dzen-account-map.md)
 
+**Counterparty → tags (Инвестиции comments):** [docs/snowball-dzen-counterparty-tags.md](docs/snowball-dzen-counterparty-tags.md)
+
 ```bash
 python3 tests/test_amort_classification.py
 python3 tests/test_counterparty_mapping.py
