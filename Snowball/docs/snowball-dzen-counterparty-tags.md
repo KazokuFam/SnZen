@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP categories Актив/Дивиденды/Купоны/Комиссия/Погашение/ИД (+root), 2018-01-01…2030-12-31 — **1985** txs, **1786** with leading `#tags` (2026-12-09 23:22 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции categories, 2018-01-01…2030-12-31 — **1985** txs, **1786** with leading `#tags` (2026-12-09 23:51 Europe/Moscow).
 
 ## Rules
 
@@ -12,8 +12,8 @@ Source snapshot: Zenmoney MCP categories Актив/Дивиденды/Купо�
 2. Canonical order:
    1. `#Assets`
    2. class: `#Bonds` | `#Stocks` | `#ETF` | `#Token`
-   3. issuer camelCase (e.g. `#ГазпромКапитал`, `#Сбербанк`, `#ОФЗ`)
-   4. instrument: ISIN (`#RU000A106AT1`, `#SU26238RMFS4`) or ticker (`#SBER`, `#VTBR`, `#GOLD`)
+   3. issuer camelCase
+   4. instrument: ISIN or ticker
 3. Document rows as: `#tags…` then counterparty name (tags first).
 4. Example:
 
@@ -39,7 +39,6 @@ Source snapshot: Zenmoney MCP categories Актив/Дивиденды/Купо�
 | `#Assets #Stocks #GAZP` | `GAZP` | Газпром GAZP | 42 |
 | `#Assets #Stocks #GMKN` | `GMKN` | Норильский никель GMKN | 9 |
 | `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 36 |
-| `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 27 |
 | `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 1 |
 | `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 27 |
 | `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 8 |
@@ -131,6 +130,7 @@ Source snapshot: Zenmoney MCP categories Актив/Дивиденды/Купо�
 | `#Assets #Token #T` | `Т-СП 13% ЦФА` | Т-СП 13% ЦФА | 18 |
 | `#Assets #Token #T` | `Т-Технологии T` | Т-Технологии T | 19 |
 | `#Assets #Token #ВИС` | `ЦФА ВИС купон 59.18 до 21.03.2026` | ЦФА ВИС купон 59.18 до 21.03.2026 | 12 |
+| `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 27 |
 | `#Assets #Token #YDEX` | `Яндекс Финтех 78,01 р до 01.04.2027 2 в год` | Яндекс Финтех 78,01 р до 01.04.2027 2 в год | 2 |
 
 ## Maintenance

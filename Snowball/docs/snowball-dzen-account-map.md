@@ -15,7 +15,8 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 
 ## Related
 
-- **Контрагент → теги** (Инвестиции): [snowball-dzen-counterparty-tags.md](snowball-dzen-counterparty-tags.md)  
+- **Контрагент → теги** (Инвестиции): [snowball-dzen-counterparty-tags.md](snowball-dzen-counterparty-tags.md)
+- **Export/load report format** (type + per-asset): [snowball-dzen-report-format.md](snowball-dzen-report-format.md)  
   Tags go at the **start** of the Dzen comment, e.g. `#Assets #Bonds #ГазпромКапитал #RU000A106AT1`.
 
 ## Maintenance
