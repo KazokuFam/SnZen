@@ -1,6 +1,6 @@
 # External accruals → transfers: `И_Сбер_421C6YE` → `Сбер`
 
-Generated: **2026-12-10 01:37 Europe/Moscow**
+Generated: **2026-12-10 01:39 Europe/Moscow**
 
 Snowball «Начисляется на другой счёт»: bank-side coupon/div **income** on Dzen `Сбер` converted to **Перевод** from `И_Сбер_421C6YE` → `Сбер`.
 
@@ -28,7 +28,43 @@ Snowball «Начисляется на другой счёт»: bank-side coupon
 
 ### Why the 3 BPN7 nets are not on the bank
 
-Snowball CSV: same gross **754.56** with `DoNotAdjustCash=True`, but FeeTax **258 / 286 / 324** (nets 496.56 / 468.56 / 430.56). Later BPN7 coupons use FeeTax **98** → net **656.56**, and those **do** appear on Сбер and were converted. A full-book search finds **no** txs for 496.56 / 468.56 / 430.56 on any Dzen account. Nothing to convert; not proposing deletes.
+Snowball CSV: same gross **754.56** with `DoNotAdjustCash=True`, but FeeTax **258 / 286 / 324** (nets 496.56 / 468.56 / 430.56). Later BPN7 coupons use FeeTax **98** → net **656.56**, and those **do** appear on Сбер and were converted. A full-book search finds **no** txs for 496.56 / 468.56 / 430.56 on any Dzen account. Nothing to convert; **Do NOT invent/create** these 3 bank transfers. Rule: if Сбер amount is missing or mismatched, leave the gap — never fabricate bank ops.
+
+
+## Verify 2026-08-04 SBER/SBERP (live Dzen)
+
+Checked **2026-12-10 01:39 Europe/Moscow**. Snowball 421C6YE external net that day: SBER **97.92**, SBERP **1 213.68**. HHZ3 nets (other portfolio): SBER **196.84**, SBERP **1 835.84**.
+
+### Live ops on `Сбер` 2026-08-04
+
+| Kind | Amount | From → To | Tags / comment | Verdict |
+|---|---:|---|---|---|
+| Перевод | 97.92 | И_Сбер_421C6YE → Сбер | `#SBER` … 97,92р | **OK** — 421C6YE net |
+| Доход/Дивиденды | 196.84 | — → Сбер | `#SBER` … 196,84р | **OK left** — HHZ3 net, not 421C6YE |
+| Перевод | 1 213.68 | И_Сбер_421C6YE → Сбер | `#SBERP` … 1213,68р | **OK** — 421C6YE net |
+| Доход/Дивиденды | 1 835.84 | — → Сбер | `#SBERP` … 1835,84р | **OK left** — HHZ3 net, not 421C6YE |
+
+### Live ops on `И_Сбер_421C6YE` 2026-08-04
+
+| Kind | Amount | Note | Verdict |
+|---|---:|---|---|
+| Доход/Дивиденды | 1 392.68 | SBERP gross (=1213.68+179) | **OK** keep gross |
+| Доход/Дивиденды | 112.92 | SBER gross (=97.92+15); comment body says SBER but tag `#SBERP` | gross **OK**; **tag typo** on invest income/NDFL (pre-existing, not from transfer convert) |
+| Расход/НДФЛ | 179.00 | SBERP | **OK** |
+| Расход/НДФЛ | 15.00 | SBER (tagged `#SBERP` by mistake) | amount **OK** |
+| Перевод | 97.92 | → Сбер | **OK** |
+| Перевод | 1 213.68 | → Сбер | **OK** |
+
+### Before → after (421C6YE bank side only)
+
+| Amount | Ticker | Before (bank) | After (bank) |
+|---:|---|---|---|
+| 97.92 | SBER | Доход/Дивиденды on Сбер | Перевод И_Сбер_421C6YE → Сбер |
+| 1 213.68 | SBERP | Доход/Дивиденды on Сбер | Перевод И_Сбер_421C6YE → Сбер |
+| 196.84 | SBER | Доход/Дивиденды on Сбер | **unchanged** (HHZ3) |
+| 1 835.84 | SBERP | Доход/Дивиденды on Сбер | **unchanged** (HHZ3) |
+
+No wrong convert on this date. Converted sums = Snowball 421C6YE external nets. No fix applied (tag typo on invest gross/NDFL is non-blocking; ask Margo before editing).
 
 ## Summary
 
