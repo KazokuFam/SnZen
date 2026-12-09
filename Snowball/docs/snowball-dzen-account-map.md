@@ -14,7 +14,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | ВТБ_13GBZB/1H108 (Инвесткопилка) | `934cd76e-aac4-4728-8308-0bd7fc9add2f` | `И_VTB_ 1H108 (копилка)` | `dzenanalytics-import-2026-12-09-vtb-1h108.xlsx` | 41 | 2026-12-09 23:21:51 | cash `VTB`; LQDT only; merchants 0 new |
 | Сбер_421HHZ3 (Акции) | `3314fe8e-07c0-432f-9505-dae7d3e3b311` | `И_Сбер_421HHZ3` | `dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` | 67 | 2026-12-10 00:29:00 | cash `Сбер`; loaded Δ=0 |
 | Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:40:00 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; loaded Δ=0 |
-| Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 268 | 2026-12-10 00:57:49 | cash `Сбер`; UI totals Δ=0 after formula fix; load blocked pending rollback of bad preload|
+| Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 268 | 2026-12-10 00:57:49 | loaded 2026-12-10 01:01 Europe/Moscow; rollback 234; posted 232; skipped 36; deleted 15 dups; type Δ=0; merchants 0|
 
 ## Related
 
