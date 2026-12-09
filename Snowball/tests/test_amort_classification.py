@@ -13,6 +13,8 @@ from cifra_to_dzen import (  # noqa: E402
     detect_external_payout_tickers,
     dividend_income_amount,
     index_csv,
+    is_bond_maturity_sell,
+    is_face_maturity,
     is_repo_other_accrual,
     trade_body,
 )
@@ -276,6 +278,64 @@ def test_api_sell_body_is_total_amount_plus_commission():
     assert money(602 * 3 + (-0.3) * 3) == 1805.10
 
 
+def test_stock_as_dividend_keys_indexed():
+    idx = index_csv(
+        [
+            {
+                "Event": "STOCK_AS_DIVIDEND",
+                "Date": "2026-02-08 00:00:00",
+                "Symbol": "RU000A1099U0",
+                "Price": "6,16",
+                "Quantity": "8",
+                "Note": "",
+                "NKD": "0",
+            }
+        ]
+    )
+    assert ("2026-02-08", "RU000A1099U0", 8.0) in idx["stock_div_keys"]
+    assert ("2026-02-08", "RU000A1099U0", 49.28) in idx["stock_div_keys"]
+
+
+def test_repayment_keys_include_non_par_price():
+    idx = index_csv(
+        [
+            {
+                "Event": "REPAYMENT",
+                "Date": "2026-04-27 00:00:00",
+                "Symbol": "RU000A10BJ02",
+                "Price": "7499,95",
+                "Quantity": "3",
+                "Note": "",
+                "NKD": "",
+            }
+        ]
+    )
+    assert ("2026-04-27", "RU000A10BJ02", 7499.95) in idx["repay_keys"]
+    assert ("2026-04-27", "RU000A10BJ02", 22499.85) in idx["repay_keys"]
+
+
+def test_bond_maturity_sell_via_holdings_date():
+    asset = {"RU000A10BJ02": "Bond"}
+    assert is_face_maturity("RU000A10BJ02", 7499.95, 0.0, asset) is False
+    assert is_bond_maturity_sell(
+        "RU000A10BJ02",
+        7499.95,
+        0.0,
+        asset,
+        "2026-04-27",
+        {"RU000A10BJ02": "2026-04-24"},
+    )
+    # Ordinary bond sell with commission stays a sell.
+    assert not is_bond_maturity_sell(
+        "RU000A10AHU1",
+        1020.0,
+        10.71,
+        {"RU000A10AHU1": "Bond"},
+        "2026-06-04",
+        {"RU000A10AHU1": "2029-12-02"},
+    )
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -297,4 +357,7 @@ if __name__ == "__main__":
     test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
     test_api_sell_body_is_total_amount_plus_commission()
+    test_stock_as_dividend_keys_indexed()
+    test_repayment_keys_include_non_par_price()
+    test_bond_maturity_sell_via_holdings_date()
     print("ok")

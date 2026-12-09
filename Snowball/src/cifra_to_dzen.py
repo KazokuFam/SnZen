@@ -242,11 +242,15 @@ def load_csv_rows(csv_path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def load_holdings(holdings_path: Path | None) -> tuple[dict[str, str], dict[str, str]]:
+def load_holdings(
+    holdings_path: Path | None,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """Return (assetType, name, bondMaturityDate YYYY-MM-DD) maps by ticker."""
     asset: dict[str, str] = {}
     names: dict[str, str] = {}
+    maturity: dict[str, str] = {}
     if not holdings_path or not holdings_path.exists():
-        return asset, names
+        return asset, names, maturity
     data = json.load(open(holdings_path, encoding="utf-8"))
     for h in data.get("holdings") or []:
         ticker = h.get("ticker")
@@ -254,7 +258,10 @@ def load_holdings(holdings_path: Path | None) -> tuple[dict[str, str], dict[str,
             continue
         asset[ticker] = h.get("assetType") or ""
         names[ticker] = h.get("name") or ticker
-    return asset, names
+        mat = h.get("bondMaturityDate") or ""
+        if mat:
+            maturity[ticker] = str(mat)[:10]
+    return asset, names, maturity
 
 
 def load_dzen_payee_hints(dzen_backup: Path | None, account: str) -> dict[str, Counter]:
@@ -291,6 +298,8 @@ def index_csv(rows: list[dict]) -> dict:
     sell_lots: dict[tuple[str, str, float, float], list[tuple[float, float]]] = defaultdict(list)
     # Snowball «Прочее начисление» / РЕПО (CSV OTHER_INCOME or Dividend+Note).
     repo_keys: set[tuple[str, str]] = set()
+    # Free shares from dividend: API often labels these Buy; must not debit Актив.
+    stock_div_keys: set[tuple[str, str, float]] = set()
     by_event: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         event = r["Event"]
@@ -318,6 +327,10 @@ def index_csv(rows: list[dict]) -> dict:
         if event == "REPAYMENT" and sym:
             repay_keys.add((d, sym, price))
             repay_keys.add((d, sym, money(price * qty) if price and qty else qty))
+        if event == "STOCK_AS_DIVIDEND" and sym:
+            stock_div_keys.add((d, sym, qty))
+            stock_div_keys.add((d, sym, price))
+            stock_div_keys.add((d, sym, money(price * qty) if price and qty else qty))
         if event == "SELL" and sym:
             p_raw = num(r.get("Price"))
             q_raw = num(r.get("Quantity"))
@@ -331,6 +344,7 @@ def index_csv(rows: list[dict]) -> dict:
         "repay_keys": repay_keys,
         "sell_lots": sell_lots,
         "repo_keys": repo_keys,
+        "stock_div_keys": stock_div_keys,
         "by_event": by_event,
     }
 
@@ -338,6 +352,36 @@ def index_csv(rows: list[dict]) -> dict:
 def is_face_maturity(ticker: str, price: float, commission: float, asset: dict[str, str]) -> bool:
     """Bond redemption at par often arrives as Sell @ 1000 with zero commission."""
     return is_bond(ticker, asset) and abs(price - 1000.0) < 1e-9 and commission == 0
+
+
+def is_bond_maturity_sell(
+    ticker: str,
+    price: float,
+    commission: float,
+    asset: dict[str, str],
+    trade_date: str,
+    maturity: dict[str, str] | None = None,
+) -> bool:
+    """True when an API Sell is bond redemption (par or post-maturity settlement).
+
+    Snowball UI «Погашение» / CSV REPAYMENT can arrive as Sell with non-1000 price
+    (e.g. USD-denominated ALRS RU000A10BJ02 @ 7499.95). Face@1000 still covered;
+    otherwise match holdings bondMaturityDate within a few days of the trade.
+    """
+    if not is_bond(ticker, asset) or commission != 0:
+        return False
+    if is_face_maturity(ticker, price, commission, asset):
+        return True
+    mat = (maturity or {}).get(ticker) or ""
+    if not mat or not trade_date:
+        return False
+    try:
+        d0 = datetime.strptime(trade_date[:10], "%Y-%m-%d").date()
+        d1 = datetime.strptime(mat[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return False
+    # Settlement can lag maturity by a few sessions (BJ02 mat 2026-04-24, cash 04-27).
+    return abs((d0 - d1).days) <= 7
 
 
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
@@ -705,9 +749,12 @@ def build_rows(
     hname: dict[str, str],
     spr_names: list[str],
     dzen_payee: dict[str, Counter],
+    maturity: dict[str, str] | None = None,
 ) -> tuple[list[dict], set[str]]:
     groups: list[tuple[datetime, int, str, list[dict]]] = []
     new_payees: set[str] = set()
+    maturity = maturity or {}
+    stock_div_keys: set[tuple[str, str, float]] = set(csv_idx.get("stock_div_keys") or ())
 
     def add_group(date: datetime, rank: int, ticker: str, rows: list[dict]) -> None:
         groups.append((date, rank, ticker or "", rows))
@@ -897,7 +944,7 @@ def build_rows(
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
             or REDM_RE.search(note or "")
-            or is_face_maturity(ticker, price, comm, asset)
+            or is_bond_maturity_sell(ticker, price, comm, asset, d, maturity)
             or (price == 0 and is_bond(ticker, asset))
         )
 
@@ -1157,8 +1204,17 @@ def build_rows(
         emit_buy(date, ticker, amount, fee)
 
     # API-only buys (after CSV cutoff / no CSV row).
-    for (d, ticker, _qty), pool in api_buy_pool.items():
+    # Skip STOCK_AS_DIVIDEND free shares — Snowball UI excludes them from Buy.
+    for (d, ticker, qty), pool in api_buy_pool.items():
         for t in pool:
+            price = money(t.get("price"))
+            body = money(t.get("totalAmount") or price * qty)
+            if (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, price) in stock_div_keys
+                or (d, ticker, body) in stock_div_keys
+            ):
+                continue
             date = parse_api_date(t["date"])
             fee = money(t.get("commission"))
             if t.get("totalAmount") is not None:
@@ -1194,14 +1250,20 @@ def build_rows(
             ],
         )
 
-    # --- Cash gain (depositary fee compensation) ---
+    # --- Cash gain (Snowball UI «Прочий доход»; NOT broker fee) ---
+    # Prior mapping to «Инвестиции / Комиссия» inflated fee totals (e.g. +2.32 on
+    # Сбер_421C6YE). Keep as uncategorised income so UI fee stays expense-only.
+    cash_gain_seen: set[tuple[str, float]] = set()
     for r in csv_idx["by_event"].get("CASH_GAIN", []):
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
-        note = clean_note(r.get("Note") or "") or "Компенсация комиссии"
+        if amt <= 0:
+            continue
+        note = clean_note(r.get("Note") or "") or "Прочий доход"
         cash_payee = (
             bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
         )
+        cash_gain_seen.add((date.date().isoformat(), amt))
         add_group(
             date,
             1,
@@ -1210,13 +1272,39 @@ def build_rows(
                 {
                     "date": date,
                     "type": "Доход",
-                    "cat": CAT_FEE,
+                    "cat": None,
                     "debit": None,
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
                     "payee": cash_payee,
                     "comment": note,
+                }
+            ],
+        )
+    for t in by_type.get("Cash_Gain", []):
+        date = parse_api_date(t["date"])
+        d = date.date().isoformat()
+        amt = money(t.get("totalAmount") or t.get("quantity") or t.get("profit"))
+        if amt <= 0 or (d, amt) in cash_gain_seen:
+            continue
+        add_group(
+            date,
+            1,
+            "",
+            [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": None,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": (
+                        bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+                    ),
+                    "comment": "Прочий доход",
                 }
             ],
         )
@@ -1412,7 +1500,7 @@ def run(args: argparse.Namespace) -> int:
         )
     csv_rows = load_csv_rows(args.csv)
     csv_idx = index_csv(csv_rows)
-    asset, hname = load_holdings(args.holdings)
+    asset, hname, maturity = load_holdings(args.holdings)
     dzen_payee = load_dzen_payee_hints(args.dzen_backup, ACCOUNT)
 
     wb_src = openpyxl.load_workbook(args.template)
@@ -1430,6 +1518,7 @@ def run(args: argparse.Namespace) -> int:
         hname=hname,
         spr_names=spr_names,
         dzen_payee=dzen_payee,
+        maturity=maturity,
     )
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
