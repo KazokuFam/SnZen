@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2058** txs, **1868** with leading `#tags` (2026-12-10 00:18 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **2058** txs, **1868** with leading `#tags` (2026-12-10 00:28 Europe/Moscow).
 
 ## Rules
 
@@ -85,7 +85,9 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 13 |
 | `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 36 |
 | `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 78 |
+| `#Assets #ETF #SBLB` | `SBLB` | SBLB | 0 |
 | `#Assets #ETF #SBMX` | `SBMX` | SBMX | 10 |
+| `#Assets #ETF #SBRB` | `SBRB` | SBRB | 0 |
 | `#Assets #ETF #TPAY` | `TPAY` | TPAY Пассивный доход | 6 |
 | `#Assets #Stocks #AFKS` | `AFKS` | АФК Система AFKS | 9 |
 | `#Assets #Stocks #ALRS` | `ALRS` | АЛРОСА ALRS | 48 |

@@ -35,6 +35,40 @@ def test_map_tickers_and_bond_titles():
         "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
     )
     assert "GMKN" not in COUNTERPARTY_MAP
+    assert COUNTERPARTY_MAP["GLRX"] == "GLRX Глоракс"
+    assert COUNTERPARTY_MAP["SBRB"] == "SBRB"
+    assert COUNTERPARTY_MAP["SBLB"] == "SBLB"
+    assert COUNTERPARTY_MAP["RU000A10ATR2"].startswith("RU000A10ATR2 GLRX купон")
+
+
+def test_glrx_stock_not_coupon_merchant():
+    """Stocks → GLRX Глоракс; bond ISIN → coupon merchant (Margo)."""
+    spr = [
+        "GLRX Глоракс",
+        "GLRX БО-01",
+        "RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год",
+        "SBRB",
+        "SBLB",
+    ]
+    name, is_new = resolve_counterparty("ГЛОРАКС GLRX", spr, ticker="GLRX")
+    assert name == "GLRX Глоракс"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty("RU000A10ATR2", spr, ticker="RU000A10ATR2")
+    assert name.startswith("RU000A10ATR2 GLRX купон")
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "SBRB ETF RUB Corporate Bond", spr, ticker="SBRB"
+    )
+    assert name == "SBRB"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "БПИФ Первая Долгосроч. гособлиг.", spr, ticker="SBLB"
+    )
+    assert name == "SBLB"
+    assert is_new is False
 
 
 def test_resolve_uses_directory_when_present():

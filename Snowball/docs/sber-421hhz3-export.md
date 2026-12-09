@@ -1,6 +1,6 @@
 # Export + reconcile: `Сбер_421HHZ3 (Акции)` → Dzen xlsx
 
-Generated: **2026-12-10 00:20 Europe/Moscow**
+Generated: **2026-12-10 00:28 Europe/Moscow**
 
 **Snowball = source of truth.**
 
@@ -10,22 +10,13 @@ Generated: **2026-12-10 00:20 Europe/Moscow**
 | portfolioId | `3314fe8e-07c0-432f-9505-dae7d3e3b311` |
 | Dzen account | `И_Сбер_421HHZ3` (not `И_Сбер_копилка`) |
 | External cash | `Сбер` |
-| Path | **BLOCKED** — NAS xlsx not written |
-| Draft (tmp only) | `/tmp/dzenanalytics-import-2026-12-10-sber-421hhz3.BLOCKED.xlsx` (**67** ops) |
-| Synth CSV | `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Сбер_421HHZ3_(Акции)_2026-12-10.csv` |
-| Missing payees / new merchants | **2** — **stopped** (never create) |
-| Tags refreshed | yes (2026-12-10 00:20 Europe/Moscow) |
+| Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` |
+| Ops rows | **67** |
+| Missing payees / new merchants | **0** |
+| Tags refreshed | yes (2026-12-10 00:28 Europe/Moscow) |
+| Merchants created | **0** |
 | Snowball cash | **4 576.79** |
 | Dzen live ops | **27** |
-
-## STOP — missing merchants
-
-| Ticker | Would-be payee | Status |
-|---|---|---|
-| SBRB | `SBRB ETF RUB Corporate Bond` | **MISSING** in Dzen `search_merchants` / template directory |
-| SBLB | `БПИФ Первая Долгосроч. гособлиг. SBLB` | **MISSING** in Dzen `search_merchants` / template directory |
-
-Also: **GLRX** stock resolves today to coupon merchant `RU000A10ATR2 GLRX купон…` instead of existing `GLRX Глоракс` — fix map/resolver before load even after SBRB/SBLB exist.
 
 ## Summary by type
 
@@ -45,7 +36,7 @@ Pre-load: Snowball API SoT vs live Dzen `И_Сбер_421HHZ3`.
 
 ## Material gaps (Dzen − Snowball)
 
-Dzen lags Snowball across buys/sells/divs/fees/transfers (account partially posted historically). Full catch-up blocked until missing ETF merchants exist.
+Dzen still lags Snowball (partial history on account). Ready to load from xlsx; no merchant blockers.
 
 ## Asset-level table
 
@@ -59,14 +50,15 @@ Dzen lags Snowball across buys/sells/divs/fees/transfers (account partially post
 
 ## Merchant match
 
-| Instrument | Existing Dzen merchant | Created | Notes |
-|---|---|---|---|
-| SBER / SBERP | `Сбербанк SBER SBERP` | no | ok |
-| GLRX | `GLRX Глоракс` (exists) | no | resolver currently picks wrong coupon merchant |
-| SBRB | — | **no (stopped)** | missing |
-| SBLB | — | **no (stopped)** | missing |
+| Instrument | Dzen merchant | Created |
+|---|---|---|
+| SBER / SBERP | `Сбербанк SBER SBERP` | no |
+| GLRX (stock) | `GLRX Глоракс` | no |
+| GLRX bonds (ISIN) | `RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год` | no (map only; none in this portfolio) |
+| SBRB | `SBRB` | no (Margo-created) |
+| SBLB | `SBLB` | no (Margo-created) |
 
-## Xlsx composition (draft only; not on NAS)
+## Xlsx composition
 
 | Type / category | n |
 |---|---:|
@@ -82,5 +74,5 @@ Dzen lags Snowball across buys/sells/divs/fees/transfers (account partially post
 
 - API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-sber-421hhz3`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Сбер_421HHZ3_(Акции)_2026-12-10.csv`
-- Template: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx`
-- Tags: `docs/snowball-dzen-counterparty-tags.md` (refreshed)
+- Template: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx` (+ SBRB/SBLB directory rows for this export)
+- Tags: `docs/snowball-dzen-counterparty-tags.md`

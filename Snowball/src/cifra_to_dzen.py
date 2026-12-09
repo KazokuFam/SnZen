@@ -135,6 +135,18 @@ COUNTERPARTY_MAP: dict[str, str] = {
     # Bare ISINs seen in ops when holdings/title is missing:
     "RU000A109098": "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год",
     "RU000A10AA02": "RU000A10AA02",
+    # Сбер_421HHZ3: ETF tickers Margo created as bare merchants; GLRX stock vs bond.
+    "SBRB": "SBRB",
+    "SBRB ETF RUB Corporate Bond": "SBRB",
+    "SBLB": "SBLB",
+    "БПИФ Первая Долгосроч. гособлиг.": "SBLB",
+    "БПИФ Первая Долгосроч. гособлиг. SBLB": "SBLB",
+    "GLRX": "GLRX Глоракс",
+    "ГЛОРАКС": "GLRX Глоракс",
+    "ГЛОРАКС GLRX": "GLRX Глоракс",
+    "RU000A10ATR2": (
+        "RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год"
+    ),
 }
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
