@@ -215,25 +215,32 @@ def parse_api_date(s: str) -> datetime:
 
 
 def load_api_transactions(api_cache: Path) -> dict[str, list[dict]]:
-    buckets: dict[tuple[str, int], list[dict]] = {}
-    for path in glob.glob(str(api_cache / "*.txt")):
+    """Load Snowball MCP dumps; bucket each tx by its own ``type``.
+
+    Pages can mix types (e.g. Dividend page ending with a STOCK_AS_DIVIDEND
+    Buy). Using only ``txs[0]["type"]`` for the whole page mis-classifies those
+    rows (Сбер_421C6YE: ETF buy qty=8 booked as an 8 ₽ coupon).
+    """
+    by_type: dict[str, list[dict]] = defaultdict(list)
+    seen: set[str] = set()
+    for path in sorted(glob.glob(str(api_cache / "*.txt"))):
         try:
             data = json.load(open(path, encoding="utf-8"))
         except Exception:
             continue
         if not isinstance(data, dict):
             continue
-        txs = data.get("transactions") or []
-        if not txs or not isinstance(txs[0], dict) or "type" not in txs[0]:
-            continue
-        typ = txs[0]["type"]
-        page = data.get("page")
-        if page is None:
-            continue
-        buckets[(typ, int(page))] = txs
-    by_type: dict[str, list[dict]] = defaultdict(list)
-    for (typ, _page), txs in sorted(buckets.items()):
-        by_type[typ].extend(txs)
+        for t in data.get("transactions") or []:
+            if not isinstance(t, dict):
+                continue
+            typ = t.get("type")
+            if not typ:
+                continue
+            key = json.dumps(t, sort_keys=True, ensure_ascii=False)
+            if key in seen:
+                continue
+            seen.add(key)
+            by_type[typ].append(t)
     return by_type
 
 
@@ -387,7 +394,11 @@ def is_bond_maturity_sell(
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
     if not ticker:
         return False
-    if asset.get(ticker) == "Bond":
+    at = asset.get(ticker) or ""
+    # Trust holdings assetType over ISIN shape (ETF/Stock ISINs also start RU000).
+    if at in ("ETF", "Stock", "Token", "Currency", "Crypto"):
+        return False
+    if at == "Bond":
         return True
     return ticker.startswith("SU") or ticker.startswith("RU000")
 
@@ -610,14 +621,16 @@ def dividend_income_amount(
 ) -> tuple[float, str | None]:
     """Pick Дивиденды/Купоны amount and optional external cash account.
 
-    Default (Cifra): API ``profit`` (net after withheld tax).
-    «Начисляется на другой счёт»: Snowball UI «Всего получено» = ``quantity``
-    (gross); net ``profit`` is later transferred to ``external[ticker]``.
+    Snowball UI «Начисления» / «Всего получено» = API ``quantity`` (gross).
+    Withheld NDFL is a separate Расход (``quantity − profit``). Booking net
+    ``profit`` here understated coupons+div vs UI (e.g. 42884.86 vs 48150.86).
+
+    «Начисляется на другой счёт»: still book gross, then transfer net ``profit``
+    to ``external[ticker]``.
     """
     dest = (external or DIVIDEND_EXTERNAL).get(ticker)
-    if dest:
-        return qty if qty > 0 else profit, dest
-    return profit, None
+    gross = qty if qty > 0 else profit
+    return gross, dest
 
 
 def is_repo_other_accrual(
@@ -1305,6 +1318,38 @@ def build_rows(
                         bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
                     ),
                     "comment": "Прочий доход",
+                }
+            ],
+        )
+
+    # --- STOCK_AS_DIVIDEND: free shares count in UI «Начисления» at price×qty ---
+    # Not a cash Buy (skipped above); not API Dividend. Book gross valuation.
+    for r in csv_idx["by_event"].get("STOCK_AS_DIVIDEND", []):
+        date = parse_csv_date(r["Date"])
+        ticker = r.get("Symbol") or ""
+        price = money(r.get("Price"))
+        qty = money(r.get("Quantity"))
+        amt = money(price * qty) if price and qty else 0.0
+        if amt <= 0 or not ticker:
+            continue
+        who = who_for(ticker)
+        cat = CAT_COUPON if is_bond(ticker, asset) else CAT_DIV
+        add_group(
+            date,
+            0,
+            ticker,
+            [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": cat,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": who,
+                    "comment": clean_note(r.get("Note") or "")
+                    or f"{ticker}. Зачисление цб (STOCK_AS_DIVIDEND) {qty:g} шт. × {price:.2f}",
                 }
             ],
         )

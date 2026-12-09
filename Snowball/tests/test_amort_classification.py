@@ -96,11 +96,12 @@ def test_payout_gap_whole_ruble_is_ndfl():
     assert amt == 120.0
 
 
-def test_dividend_income_default_is_net_profit():
+def test_dividend_income_default_is_gross_quantity():
+    """Snowball UI Начисления = gross quantity; NDFL is a separate expense."""
     amt, dest = dividend_income_amount(
         ticker="VTBR", qty=485.5, profit=423.5, external={}
     )
-    assert amt == 423.5
+    assert amt == 485.5
     assert dest is None
 
 
@@ -336,13 +337,55 @@ def test_bond_maturity_sell_via_holdings_date():
     )
 
 
+def test_etf_isin_not_treated_as_bond():
+    from cifra_to_dzen import is_bond
+
+    assert is_bond("RU000A1099U0", {"RU000A1099U0": "ETF"}) is False
+    assert is_bond("RU000A10BJ02", {"RU000A10BJ02": "Bond"}) is True
+
+
+def test_load_api_transactions_splits_mixed_pages(tmp_path):
+    from cifra_to_dzen import load_api_transactions
+
+    page = {
+        "page": 8,
+        "transactions": [
+            {
+                "type": "Dividend",
+                "date": "2026-01-01T00:00:00+03:00",
+                "ticker": "SBER",
+                "price": 1,
+                "quantity": 10,
+                "profit": 10,
+            },
+            {
+                "type": "Buy",
+                "date": "2026-02-08T00:00:00+03:00",
+                "ticker": "RU000A1099U0",
+                "price": 6.16,
+                "quantity": 8,
+                "totalAmount": 49.28,
+                "profit": 49.28,
+                "commission": 0,
+            },
+        ],
+    }
+    (tmp_path / "Dividend-p8.txt").write_text(
+        __import__("json").dumps(page), encoding="utf-8"
+    )
+    by_type = load_api_transactions(tmp_path)
+    assert len(by_type["Dividend"]) == 1
+    assert len(by_type["Buy"]) == 1
+    assert by_type["Buy"][0]["ticker"] == "RU000A1099U0"
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
     test_same_day_dual_without_notes()
     test_csv_amort_key()
     test_payout_gap_whole_ruble_is_ndfl()
-    test_dividend_income_default_is_net_profit()
+    test_dividend_income_default_is_gross_quantity()
     test_dividend_income_external_uses_gross_quantity()
     test_coupon_income_external_uses_gross_quantity()
     test_detect_external_none_when_cash_matches()
@@ -360,4 +403,8 @@ if __name__ == "__main__":
     test_stock_as_dividend_keys_indexed()
     test_repayment_keys_include_non_par_price()
     test_bond_maturity_sell_via_holdings_date()
+    test_etf_isin_not_treated_as_bond()
+    _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
+    _p.mkdir(parents=True, exist_ok=True)
+    test_load_api_transactions_splits_mixed_pages(_p)
     print("ok")
