@@ -296,6 +296,153 @@ def clean_note(note: str) -> str:
     return note.replace("@*@", '"').replace("\t", " ").strip()
 
 
+def load_counterparty_tags(path: Path | None) -> dict[str, str]:
+    """Parse ``snowball-dzen-counterparty-tags.md`` → counterparty title → tag prefix."""
+    out: dict[str, str] = {}
+    if not path or not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| `#"):
+            continue
+        parts = [c.strip() for c in line.strip("|").split("|")]
+        if len(parts) < 3:
+            continue
+        tags = parts[0].strip("`")
+        counterparty = parts[2]
+        if tags.startswith("#") and counterparty:
+            out[counterparty] = tags
+    return out
+
+
+def derive_instrument_tags(
+    ticker: str,
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    payee: str = "",
+) -> str:
+    """Build ``#Assets #Class #Issuer #Instrument`` when no durable map row exists."""
+    if not ticker and not payee:
+        return ""
+    tick = ticker or ""
+    if not tick:
+        m = ISIN_RE.search(payee or "")
+        if m:
+            tick = m.group(1)
+        else:
+            return ""
+    at = asset.get(tick) or ""
+    if at == "ETF" or (not at and "ETF" in (hname.get(tick) or "")):
+        klass = "ETF"
+    elif at == "Stock" or (tick.isalpha() and len(tick) <= 6 and not is_bond(tick, asset)):
+        klass = "Stocks"
+    elif is_bond(tick, asset) or at == "Bond":
+        klass = "Bonds"
+    else:
+        klass = "Bonds" if tick.startswith(("RU", "SU")) else "Stocks"
+    issuer = ""
+    # Prefer camel/latin issuer token from payee (e.g. ALRS in «RU000… ALRS купон…»).
+    for tok in re.split(r"[\s,;/]+", (payee or "").strip()):
+        if tok == tick:
+            continue
+        if re.fullmatch(r"[A-Za-zА-Яа-яЁё]{2,20}", tok) and tok.lower() not in {
+            "купон",
+            "до",
+            "в",
+            "год",
+            "шт",
+        }:
+            issuer = tok
+            break
+    if not issuer and tick.startswith("SU"):
+        issuer = "ОФЗ"
+    if klass == "ETF":
+        return f"#Assets #ETF #{tick}"
+    if issuer:
+        return f"#Assets #{klass} #{issuer} #{tick}"
+    return f"#Assets #{klass} #{tick}"
+
+
+def tags_for_payee(
+    payee: str,
+    ticker: str,
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    tag_by_payee: dict[str, str],
+) -> str:
+    if payee and payee in tag_by_payee:
+        return tag_by_payee[payee]
+    # Shared stock merchant: prefer ticker-specific row when present.
+    if ticker:
+        for cp, tags in tag_by_payee.items():
+            if tags.endswith(f"#{ticker}") or f"#{ticker}" in tags.split():
+                if ticker in cp or cp == payee:
+                    return tags
+        # Exact instrument tag ending
+        for cp, tags in tag_by_payee.items():
+            parts = tags.split()
+            if parts and parts[-1] == f"#{ticker}":
+                return tags
+    return derive_instrument_tags(ticker, asset=asset, hname=hname, payee=payee or "")
+
+
+def prefix_comment_tags(tags: str, comment: str | None) -> str | None:
+    """Ensure investment tags are the leading tokens of the comment."""
+    c = (comment or "").strip()
+    tags = (tags or "").strip()
+    if not tags:
+        return c or None
+    if c.startswith("#Assets") or c.startswith(tags):
+        # Already tagged — keep if prefix matches; else replace leading # run.
+        if c.startswith(tags):
+            return c
+        # Strip existing leading hashtags and re-apply canonical tags.
+        rest = c
+        while rest.startswith("#"):
+            parts = rest.split(None, 1)
+            rest = parts[1] if len(parts) > 1 else ""
+        return f"{tags} {rest}".strip() if rest else tags
+    return f"{tags} {c}".strip() if c else tags
+
+
+INVEST_CATS = {CAT_ASSET, CAT_FEE, CAT_COUPON, CAT_DIV, CAT_REDEEM, CAT_TAX}
+
+
+def apply_invest_comment_tags(
+    rows: list[dict],
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    tag_by_payee: dict[str, str],
+) -> None:
+    """Prefix ``#Assets …`` on buy/sell/coupon/redeem/fee/ndfl/div comments."""
+    for row in rows:
+        cat = row.get("cat")
+        if cat not in INVEST_CATS:
+            continue
+        payee = row.get("payee") or ""
+        comment = row.get("comment") or ""
+        tick = ""
+        m = ISIN_RE.search(payee) or ISIN_RE.search(comment)
+        if m:
+            tick = m.group(1)
+        elif comment and re.fullmatch(r"[A-Z]{2,6}", comment.strip()):
+            tick = comment.strip()
+        elif payee:
+            # bare ticker payees (SBRB) or leading token
+            tok = payee.split()[0]
+            if re.fullmatch(r"[A-Z]{2,6}", tok) or ISIN_RE.fullmatch(tok):
+                tick = tok
+        tags = tags_for_payee(
+            payee, tick, asset=asset, hname=hname, tag_by_payee=tag_by_payee
+        )
+        if not tags and tick:
+            tags = derive_instrument_tags(tick, asset=asset, hname=hname, payee=payee)
+        if tags:
+            row["comment"] = prefix_comment_tags(tags, row.get("comment"))
+
+
 def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
     amort_keys: set[tuple[str, str, float]] = set()
@@ -763,10 +910,12 @@ def build_rows(
     spr_names: list[str],
     dzen_payee: dict[str, Counter],
     maturity: dict[str, str] | None = None,
+    tag_by_payee: dict[str, str] | None = None,
 ) -> tuple[list[dict], set[str]]:
     groups: list[tuple[datetime, int, str, list[dict]]] = []
     new_payees: set[str] = set()
     maturity = maturity or {}
+    tag_by_payee = tag_by_payee or {}
     stock_div_keys: set[tuple[str, str, float]] = set(csv_idx.get("stock_div_keys") or ())
 
     def add_group(date: datetime, rank: int, ticker: str, rows: list[dict]) -> None:
@@ -1388,7 +1537,11 @@ def build_rows(
         )
 
     groups.sort(key=lambda g: (-g[0].toordinal(), g[1], g[2]))
-    return [row for g in groups for row in g[3]], new_payees
+    rows = [row for g in groups for row in g[3]]
+    apply_invest_comment_tags(
+        rows, asset=asset, hname=hname, tag_by_payee=tag_by_payee
+    )
+    return rows, new_payees
 
 
 def write_workbook(
@@ -1547,6 +1700,7 @@ def run(args: argparse.Namespace) -> int:
     csv_idx = index_csv(csv_rows)
     asset, hname, maturity = load_holdings(args.holdings)
     dzen_payee = load_dzen_payee_hints(args.dzen_backup, ACCOUNT)
+    tag_by_payee = load_counterparty_tags(args.tags_map)
 
     wb_src = openpyxl.load_workbook(args.template)
     ref = wb_src["Справочники"]
@@ -1564,6 +1718,7 @@ def run(args: argparse.Namespace) -> int:
         spr_names=spr_names,
         dzen_payee=dzen_payee,
         maturity=maturity,
+        tag_by_payee=tag_by_payee,
     )
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
@@ -1689,6 +1844,14 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         default=None,
         help="Snowball cashBalance for --auto-dividend-external (optional if summary in cache)",
+    )
+    p.add_argument(
+        "--tags-map",
+        type=Path,
+        default=Path(__file__).resolve().parents[1]
+        / "docs"
+        / "snowball-dzen-counterparty-tags.md",
+        help="Counterparty→#Assets tags markdown; prefixed on invest op comments",
     )
     return run(p.parse_args(argv))
 

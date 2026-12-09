@@ -379,6 +379,32 @@ def test_load_api_transactions_splits_mixed_pages(tmp_path):
     assert by_type["Buy"][0]["ticker"] == "RU000A1099U0"
 
 
+
+def test_apply_invest_comment_tags_fee_and_redeem():
+    from cifra_to_dzen import (
+        CAT_FEE,
+        CAT_REDEEM,
+        apply_invest_comment_tags,
+        load_counterparty_tags,
+    )
+    from pathlib import Path
+
+    tags = {
+        "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026": "#Assets #Bonds #ALRS #RU000A10BJ02",
+    }
+    rows = [
+        {"cat": CAT_FEE, "payee": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026", "comment": None},
+        {
+            "cat": CAT_REDEEM,
+            "payee": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026",
+            "comment": "RU000A10BJ02. Погашение 3 шт. × 7499.95",
+        },
+    ]
+    apply_invest_comment_tags(rows, asset={"RU000A10BJ02": "Bond"}, hname={}, tag_by_payee=tags)
+    assert rows[0]["comment"] == "#Assets #Bonds #ALRS #RU000A10BJ02"
+    assert rows[1]["comment"].startswith("#Assets #Bonds #ALRS #RU000A10BJ02 ")
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -404,6 +430,7 @@ if __name__ == "__main__":
     test_repayment_keys_include_non_par_price()
     test_bond_maturity_sell_via_holdings_date()
     test_etf_isin_not_treated_as_bond()
+    test_apply_invest_comment_tags_fee_and_redeem()
     _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
     _p.mkdir(parents=True, exist_ok=True)
     test_load_api_transactions_splits_mixed_pages(_p)
