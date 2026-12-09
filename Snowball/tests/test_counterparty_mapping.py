@@ -126,6 +126,30 @@ def test_map_not_undone_by_short_directory_label():
     )
     assert name == "RU000A1006B5"
 
+    name, is_new = resolve_counterparty(
+        "ГруппаЧеркизово БО-001Р-07 RU000A1094F2",
+        ["Черкизово"],
+        ticker="RU000A1094F2",
+    )
+    assert name == "RU000A1094F2"
+
+    # «SBMX ETF MOEX Total Return» must not become Московская биржа MOEX.
+    name, is_new = resolve_counterparty(
+        "SBMX ETF MOEX Total Return",
+        ["Московская биржа MOEX", "SBMX"],
+        ticker="SBMX",
+    )
+    assert name == "SBMX"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "SBMX ETF MOEX Total Return",
+        ["Московская биржа MOEX"],
+        ticker="SBMX",
+    )
+    assert name == "SBMX"
+    assert is_new is True
+
 
 if __name__ == "__main__":
     test_map_tickers_and_bond_titles()
@@ -138,3 +162,4 @@ if __name__ == "__main__":
     test_mrkp_long_english_name()
     test_map_not_undone_by_short_directory_label()
     print("ok")
+

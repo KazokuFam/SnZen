@@ -56,6 +56,7 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "RASP": "Распадская RASP",
     "Raspadskaya RASP": "Распадская RASP",
     "SBMX ETF MOEX Total Return": "SBMX",
+    "SBMX": "SBMX",
     "SGZH": "Сегежа SGZH",
     "Segezha Group SGZH": "Сегежа SGZH",
     "WUSH": "ВУШ WUSH",
@@ -69,6 +70,8 @@ COUNTERPARTY_MAP: dict[str, str] = {
         "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год"
     ),
     "ГруппаЧеркизово БО-001Р-07 RU000A1094F2": "RU000A1094F2",
+    "Черкизово": "RU000A1094F2",
+    "RU000A1094F2": "RU000A1094F2",
     "Концерн Покровский 001P-01 RU000A102S23": "RU000A102S23",
     "МВ ФИНАНС 001Р-02 RU000A103HT3": "RU000A103HT3",
     "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
@@ -114,7 +117,6 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "RU000A102S23": "RU000A102S23",
     # Bare ISINs seen in ops when holdings/title is missing:
     "RU000A109098": "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год",
-    "RU000A1094F2": "RU000A1094F2",
     "RU000A10AA02": "RU000A10AA02",
 }
 CAT_COUPON = "Инвестиции / Купоны"
@@ -434,11 +436,14 @@ def resolve_counterparty(
     if not hit and mapped is None and ops and ops != candidate:
         hit = match_directory(ops, spr_names)
     if hit:
-        # If map asked for an ISIN-leading name, do not accept a directory hit
-        # that drops the ISIN (e.g. «Мясничий» vs «RU000A1006B5»).
+        # If map asked for an ISIN / ticker target, do not accept a directory hit
+        # that drops it (e.g. «Мясничий» vs «RU000A1006B5», or «…MOEX…» vs «SBMX»).
         if mapped is not None:
             want_isin = ISIN_RE.search(mapped)
             if want_isin and want_isin.group(1) not in hit:
+                return mapped, mapped not in set(spr_names)
+            want_tick = re.fullmatch(r"[A-Z]{2,6}", mapped.strip())
+            if want_tick and want_tick.group(0) not in _strong_tokens(hit) and mapped not in hit:
                 return mapped, mapped not in set(spr_names)
         return hit, False
     if not candidate:
