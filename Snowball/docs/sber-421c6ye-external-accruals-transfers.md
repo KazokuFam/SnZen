@@ -87,6 +87,8 @@ No wrong convert on this date. Converted sums = Snowball 421C6YE external nets. 
 5. Never create merchants.
 
 ## Skipped (not 421C6YE)
+> **Update:** The four HHZ3 bank incomes previously listed as «skipped» (182.04 / 605.80 / 196.84 / 1 835.84) were converted to Перевод `И_Сбер_421HHZ3` → `Сбер` — see `sber-421hhz3-external-accruals-transfers.md`.
+
 
 Bank dividends that belong to other Sber portfolios (amounts ≠ 421C6YE Snowball profit):
 
