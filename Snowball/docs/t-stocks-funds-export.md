@@ -1,6 +1,6 @@
 # Export prepare: `Т_Акции, фонды` → Dzen `И_Т_Акции`
 
-Generated: **2026-12-10 17:32 Europe/Moscow** (merchants remapped after Margo create)
+Generated: **2026-12-10 17:39 Europe/Moscow** (comment/note-after-tags fix)
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -19,6 +19,30 @@ Generated: **2026-12-10 17:32 Europe/Moscow** (merchants remapped after Margo cr
 | External payouts | **none** |
 | Ready for load | **yes** (wait for «Загружай») |
 
+## Почему Примечание «не после тегов»?
+
+**Bug (fixed):** buy/sell/fee rows hardcoded `comment = ticker`, so after `#Assets …` the free-text slot was the ticker (`… #IRAO IRAO`), and Snowball `Note` was ignored except on `DO_NOT_LOAD` via `flag_do_not_load`.
+
+**Correct mapping now:**
+
+1. Body = Snowball **Примечание** (`Note`) when non-empty; else empty.
+2. `apply_invest_comment_tags` prefixes `#Assets …` → `#tags… <Примечание>`.
+3. Dividends/coupons already used `Note` (or synthetic payout text) — unchanged.
+4. Cash_In/Out already used `Note` — unchanged.
+
+**This portfolio’s synth CSV:** only **12** rows have `Note` (all transfers/balance adj → `DO_NOT_LOAD`). Ordinary buys/sells have empty Note → comments are **tags only** (e.g. `#Assets #Stocks #TATNP`). API cache has no note field, so empty Notes are a data limit of the synth CSV, not a second code drop.
+
+### Examples (rebuilt xlsx)
+
+| Case | Комментарий |
+|---|---|
+| Buy IRAO (no Note) | `#Assets #Stocks #IRAO` |
+| Sell SBERP transfer | `#Assets #Stocks #Сбербанк #SBERP [DO_NOT_LOAD\|ASSET_XFER] Перевод в Сбер` |
+| Buy IRAO transfer | `#Assets #Stocks #IRAO [DO_NOT_LOAD\|ASSET_XFER] Перевод активов` |
+| Dividend TPAY | `#Assets #ETF #TPAY TPAY. Выплата на 1 цб …` (synthetic; CSV Note empty) |
+
+Code: `trade_comment()` + buy/sell paths in `src/cifra_to_dzen.py`.
+
 ## Merchants (exact live Zenmoney names)
 
 | Ticker | Контрагент | xlsx rows |
@@ -28,11 +52,11 @@ Generated: **2026-12-10 17:32 Europe/Moscow** (merchants remapped after Margo cr
 | `ETLN` | `ETLN Эталон` | 4 |
 | `TKVM` | `TKVM Квадратные метры` | 2 |
 
-Verified via Zenmoney `search_merchants` (exact match). Never created.
+Never created.
 
 ## DO_NOT_LOAD — full list (12)
 
-Unchanged from prior re-export. Orange + Проверка column.
+Unchanged. Orange + Проверка. Notes after tags (no trailing ticker).
 
 | Date | Type in xlsx | Amount | Flag | Note |
 |---|---|---:|---|---|
@@ -49,40 +73,11 @@ Unchanged from prior re-export. Orange + Проверка column.
 | 2025-07-18 | Расход (Cash_Expense) | 4.02 | `BALANCE_ADJ` | Корректировка баланса на 03.06.2026 |
 | 2023-02-02 | Перевод (Cash_In ~0) | 0.00 | `BALANCE_ADJ` | корректировки баланса по этой валюте |
 
-## Summary by type (loadable xlsx vs live Dzen)
-
-Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции`.  
-Δ = Dzen − Snowball loadable.
-
-| Тип | Snowball (loadable) | Dzen | Δ |
-|---|---:|---:|---:|
-| Актив (продажа) | 42 773.56 | 0.00 | -42 773.56 |
-| Актив (покупка) | 339 185.76 | 100 738.34 | -238 447.42 |
-| Комиссия | 147.35 | 65.33 | -82.02 |
-| Дивиденды | 157.76 | 3.51 | -154.25 |
-| Купоны | 10 588.62 | 8 249.50 | -2 339.12 |
-| Погашение | 0.00 | 0.00 | 0.00 |
-| НДФЛ | 1 622.00 | 820.00 | -802.00 |
-| Перевод | 299 807.98 | 298 807.98 | -1 000.00 |
-| **Σ** | **694 283.03** | **408 684.66** | **-285 598.37** |
-
-## Xlsx composition
-
-| | n |
-|---|---:|
-| Loadable | 398 |
-| `DO_NOT_LOAD\|ASSET_XFER` | 9 |
-| `DO_NOT_LOAD\|CASH_XFER` | 1 |
-| `DO_NOT_LOAD\|BALANCE_ADJ` | 2 |
-| **Σ** | **410** |
-
 ## Ready checklist
 
-- [x] Snowball API cache (post-correction)
-- [x] DO_NOT_LOAD flags (12) incl. SBERP «Перевод в Сбер»
-- [x] Merchants mapped exact live names; **0** new / **0** yellow
-- [x] Type reconcile in this report
-- [x] Account-map row refreshed
+- [x] DO_NOT_LOAD (12) incl. SBERP «Перевод в Сбер»
+- [x] Merchants exact live names; **0** new
+- [x] Comment = tags + Snowball Note (no ticker stuffing)
 - [ ] Load — wait «Загружай»
 
 ## Sources

@@ -396,6 +396,19 @@ def clean_note(note: str) -> str:
     return note.replace("@*@", '"').replace("\t", " ").strip()
 
 
+def trade_comment(note: str | None, ticker: str | None = None) -> str | None:
+    """Dzen comment body before ``#Assets`` tags (buy/sell/fee).
+
+    Prefer Snowball Примечание. Do **not** fall back to the bare ticker — tags
+    already identify the instrument, and stuffing the ticker occupied the slot
+    where the note should appear after tags.
+    ``ticker`` is accepted for call-site clarity but unused.
+    """
+    del ticker  # reserved; tags carry the instrument id
+    n = clean_note(note or "")
+    return n or None
+
+
 def do_not_load_kind(note: str | None) -> str | None:
     """Classify Snowball notes that must not load as normal Buy/Sell P&L."""
     n = clean_note(note or "")
@@ -616,6 +629,10 @@ def index_csv(rows: list[dict]) -> dict:
                 notes[(d, sym, money(amt))] = note
         if sym and re.search(r"РЕПО", note or "", re.I) and event in ("OTHER_INCOME", "DIVIDEND"):
             repo_keys.add((d, sym))
+        # Buy/Sell notes (incl. non-transfer) → trade comment after tags.
+        if note and sym and event in ("BUY", "SELL"):
+            notes[(d, sym, price)] = note
+            notes[(d, sym, qty)] = note
         # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
         if (
             note
@@ -1390,7 +1407,7 @@ def build_rows(
                             "amount": comm,
                             "amount_in": None,
                             "payee": who_for(ticker),
-                            "comment": ticker,
+                            "comment": trade_comment(None, ticker),
                         }
                     ],
                 )
@@ -1407,7 +1424,7 @@ def build_rows(
             "amount": proceeds if proceeds > 0 else 0.0,
             "amount_in": None,
             "payee": sell_who,
-            "comment": ticker,
+            "comment": trade_comment(note_excl, ticker),
         }
         if excl:
             flag_do_not_load(row, excl[0], note_excl)
@@ -1424,7 +1441,7 @@ def build_rows(
                     "amount": comm,
                     "amount_in": None,
                     "payee": sell_who,
-                    "comment": ticker,
+                    "comment": trade_comment(None, ticker),
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1443,7 +1460,7 @@ def build_rows(
             payee = bind_payee("FFR", spr_names, new_payees)
             comment = "Комиссия Брокера за ведение Брокерского счета клиента"
         elif ticker:
-            payee, comment = who_for(ticker), ticker
+            payee, comment = who_for(ticker), trade_comment(None, ticker)
         else:
             payee, comment = None, "Комиссия"
         add_group(
@@ -1553,8 +1570,10 @@ def build_rows(
         fee: float,
         qty: float | None = None,
         excl: tuple[str, str] | None = None,
+        note: str | None = None,
     ) -> None:
         who = who_for(ticker)
+        note_body = excl[1] if excl else note
         row = {
             "date": date,
             "type": "Расход",
@@ -1564,7 +1583,7 @@ def build_rows(
             "amount": amount,
             "amount_in": None,
             "payee": who,
-            "comment": ticker,
+            "comment": trade_comment(note_body, ticker),
         }
         if excl:
             flag_do_not_load(row, excl[0], excl[1])
@@ -1581,7 +1600,7 @@ def build_rows(
                     "amount": fee,
                     "amount_in": None,
                     "payee": who,
-                    "comment": ticker,
+                    "comment": trade_comment(None, ticker),
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1618,7 +1637,7 @@ def build_rows(
             kind = do_not_load_kind(note_r)
             if kind:
                 excl = (kind, note_r)
-        emit_buy(date, ticker, amount, fee, qty=qty, excl=excl)
+        emit_buy(date, ticker, amount, fee, qty=qty, excl=excl, note=note_r)
 
     # API-only buys (after CSV cutoff / no CSV row).
     # Skip STOCK_AS_DIVIDEND free shares — Snowball UI excludes them from Buy.
@@ -1641,7 +1660,10 @@ def build_rows(
             else:
                 amount = trade_body(t.get("price"), t.get("quantity"))
             excl = lookup_exclude(d, "BUY", ticker, qty, amount, body)
-            emit_buy(date, ticker, amount, fee, qty=qty, excl=excl)
+            note_api = note_for(csv_idx, d, ticker, price, qty)
+            emit_buy(
+                date, ticker, amount, fee, qty=qty, excl=excl, note=note_api
+            )
 
     # --- Cash in from CSV ---
     for r in csv_idx["by_event"].get("CASH_IN", []):

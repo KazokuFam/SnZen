@@ -15,7 +15,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
    3. issuer camelCase
    4. instrument: ISIN or ticker
 3. Apply to **all** invest ops: buy / sell / coupon / redeem / fee / ndfl / div.
-4. Document rows as: `#tags…` then counterparty name (tags first).
+4. Comment body after tags = Snowball **Примечание** when present (div/coupon notes, transfers, …). Do **not** stuff the bare ticker into that slot — tags already identify the instrument. Empty note → tags only.
 5. **Never invent merchants.** Match existing Dzen counterparties only.
 
 ## Table
