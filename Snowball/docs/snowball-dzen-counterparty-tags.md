@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2909** tagged payee-rows from live (**137** counterparties) (2026-12-11 00:53 Europe/Moscow). Т_ИИС tags refresh.
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2909** tagged payee-rows from live (**139** counterparties) (2026-12-11 01:05 Europe/Moscow). Т_ИИС load refresh.
 
 ## Rules
 
@@ -26,7 +26,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #ALRS #RU000A10BJ02` | `RU000A10BJ02` | RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026 | 23 |
 | `#Assets #Bonds #AQUA #RU000A107W48` | `RU000A107W48` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 35 |
 | `#Assets #Bonds #AQUA #RU000A107W48 #Assets #Stocks #AQUA` | `AQUA` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 2 |
-| `#Assets #Bonds #BVW6 #RU000A10BVW6` | `RU000A10BVW6` | RU000A10BVW6 | 0 |
 | `#Assets #Bonds #EUTR #RU000A10CZB9` | `RU000A10CZB9` | RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год | 15 |
 | `#Assets #Bonds #GLRX #RU000A1053W3` | `RU000A1053W3` | RU000A1053W3 | 27 |
 | `#Assets #Bonds #GLRX #RU000A10ATR2` | `RU000A10ATR2` | RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год | 33 |
@@ -49,6 +48,8 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #RU000A10FAP5` | `RU000A10FAP5` | RU000A10FAP5 ВЭБ.РФ купон 36,82 до 17.06.2028 4 в год | 3 |
 | `#Assets #Bonds #SIBN #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 38 |
 | `#Assets #Bonds #SIBN #RU000A1017J5 #Assets #Bonds #ГазпромНефть #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 2 |
+| `#Assets #Bonds #SIBN #SIBN6P3` | `SIBN6P3` | SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год | 0 |
+| `#Assets #Bonds #SIBN #SIBN6P4` | `SIBN6P4` | SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год | 0 |
 | `#Assets #Bonds #SOFL #RU000A10EA08` | `RU000A10EA08` | RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год | 10 |
 | `#Assets #Bonds #WUSH #RU000A106HB4` | `RU000A106HB4` | RU000A106HB4 WUSH купон 29,42 до 02.07.2026 4 в год | 7 |
 | `#Assets #Bonds #WUSH #RU000A10E6D0` | `RU000A10E6D0` | RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год | 11 |
@@ -67,7 +68,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #ГазпромКапитал #RU000A10BPP2` | `RU000A10BPP2` | RU000A10BPP2 ГазпромКапитал  купон 5,96$ до 08.05.2029 12 в год | 32 |
 | `#Assets #Bonds #ГазпромНефть #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 8 |
 | `#Assets #Bonds #ГазпромНефть #RU000A10BK17` | `RU000A10BK17` | RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год | 6 |
-| `#Assets #Bonds #ГазпромНефть #SIBN6P2` | `SIBN6P2` | SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027 | 0 |
 | `#Assets #Bonds #Каршеринг #RU000A10CCG7` | `RU000A10CCG7` | RU000A10CCG7 Каршеринг Руссия | 12 |
 | `#Assets #Bonds #НовыеТехнологии #RU000A10CMQ5` | `RU000A10CMQ5` | RU000A10CMQ5 НовТехнологии купон 13,97 до 24.08.2027 12 в год | 26 |
 | `#Assets #Bonds #ОФЗ #26229` | `26229` | ОФЗ 26229 | 5 |
@@ -110,6 +110,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #GAZP` | `GAZP` | Газпром GAZP | 42 |
 | `#Assets #Stocks #GMKN` | `GMKN` | Норильский никель GMKN | 12 |
 | `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 50 |
+| `#Assets #Stocks #JETL` | `JETL` | JETL | 0 |
 | `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 36 |
 | `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 14 |
 | `#Assets #Stocks #MAGE` | `MAGE` | MAGE | 2 |
