@@ -2,7 +2,7 @@
 
 Generated: **2026-12-10 22:22 Europe/Moscow** (comments: tags + Snowball Note only; no invented «Выплата на 1 цб»)
 
-**Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
+**Snowball UI = source of truth. Loaded 2026-12-10 22:29 Europe/Moscow — see `docs/t-bonds-load.md`.**
 
 | | |
 |---|---|
@@ -17,7 +17,7 @@ Generated: **2026-12-10 22:22 Europe/Moscow** (comments: tags + Snowball Note on
 | Merchants created | **0** |
 | Col «Начисляется на другой счет» | **153** × `Да` (`qty>profit` proxy) |
 | External auto-transfer tickers | **none** |
-| Ready for load | **yes** — wait «Загружай» |
+| Ready for load | **loaded** |
 
 ## Fix: comments (same as Т_Акции)
 
@@ -92,7 +92,7 @@ Amort rows (6): CFK2 1330.60 / 1213.90 / 1177.70 + C3F4 786.84 / 616.14 / 508.02
 - [x] Амортизация → Погашение; Начисления = SB 44 765.07
 - [x] Comments: tags then Note (no ticker stuff)
 - [x] DO_NOT_LOAD (10); col «Начисляется на другой счет» 153 Да
-- [ ] Load — wait «Загружай»
+- [x] Load — 2026-12-10 22:29 Europe/Moscow
 
 ## Sources
 
