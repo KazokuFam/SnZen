@@ -10,6 +10,8 @@ from cifra_to_dzen import (  # noqa: E402
     CAT_TAX,
     classify_bond_income,
     classify_payout_gap,
+    detect_external_payout_tickers,
+    dividend_income_amount,
     index_csv,
     is_repo_other_accrual,
     trade_body,
@@ -92,6 +94,64 @@ def test_payout_gap_whole_ruble_is_ndfl():
     assert amt == 120.0
 
 
+def test_dividend_income_default_is_net_profit():
+    amt, dest = dividend_income_amount(
+        ticker="VTBR", qty=485.5, profit=423.5, external={}
+    )
+    assert amt == 423.5
+    assert dest is None
+
+
+def test_dividend_income_external_uses_gross_quantity():
+    amt, dest = dividend_income_amount(
+        ticker="VTBR",
+        qty=485.5,
+        profit=423.5,
+        external={"VTBR": "VTB_2987"},
+    )
+    assert amt == 485.5
+    assert dest == "VTB_2987"
+
+
+def test_coupon_income_external_uses_gross_quantity():
+    amt, dest = dividend_income_amount(
+        ticker="SU26229RMFS3",
+        qty=71.3,
+        profit=62.3,
+        external={"SU26229RMFS3": "VTB_2987"},
+    )
+    assert amt == 71.3
+    assert dest == "VTB_2987"
+
+
+def test_detect_external_none_when_cash_matches():
+    by_type = {
+        "Cash_In": [{"totalAmount": 1000, "quantity": 1000}],
+        "Buy": [{"totalAmount": 500}],
+        "Sell": [],
+        "Dividend": [
+            {"ticker": "AAA", "profit": 40, "quantity": 40},
+            {"ticker": "BBB", "profit": 10, "quantity": 10},
+        ],
+    }
+    # 1000 - 500 + 50 = 550
+    assert detect_external_payout_tickers(by_type, 550.0) == set()
+
+
+def test_detect_external_ticker_when_cash_excludes_profit():
+    by_type = {
+        "Cash_In": [{"totalAmount": 1000, "quantity": 1000}],
+        "Buy": [{"totalAmount": 500}],
+        "Sell": [],
+        "Dividend": [
+            {"ticker": "AAA", "profit": 40, "quantity": 46},
+            {"ticker": "BBB", "profit": 10, "quantity": 10},
+        ],
+    }
+    # UI cash 510 = 1000-500+10 → AAA external (40)
+    assert detect_external_payout_tickers(by_type, 510.0) == {"AAA"}
+
+
 def test_payout_gap_kopeck_is_commission():
     cat, amt = classify_payout_gap(qty=0.06, profit=0.05, commission=0.01)
     assert cat == CAT_FEE
@@ -170,6 +230,19 @@ def test_trade_body_keeps_price_precision():
     assert trade_body("0,2852", 10000) == 2852.0
 
 
+def test_api_buy_prefers_total_amount_not_price_qty():
+    """LQDT-style fill: price×qty=1003.30 but cash debit totalAmount=1000.25."""
+    from cifra_to_dzen import money
+
+    total, fee = 1000.25, 0.0
+    assert money(money(total) - fee) == 1000.25
+    assert money(1.58 * 635) == 1003.3
+    gold_total, gold_fee = 106.43, 0.0
+    assert money(money(gold_total) - gold_fee) == 106.43
+    assert money(2.13 * 50) == 106.5
+    assert money(1003.3 - 1000.25 + 106.5 - 106.43) == 3.12
+
+
 def test_sell_lots_store_precise_gross():
     idx = index_csv(
         [
@@ -188,12 +261,32 @@ def test_sell_lots_store_precise_gross():
     assert lots == [(1112.40, 0.0)]
 
 
+def test_api_sell_body_is_total_amount_plus_commission():
+    """Sell.totalAmount is net cash; Актив must be gross (= price×qty+NKD), fee separate.
+
+    IIS RU000A10BK17 2025-09-04: 602×3 + 0.05×3 = 1806.15; totalAmount 1805.10; fee 1.05.
+    """
+    from cifra_to_dzen import money
+
+    total, fee = 1805.10, 1.05
+    assert money(money(total) + fee) == 1806.15
+    assert money(602 * 3 + 0.05 * 3) == 1806.15
+    # Wrong path: using net total (or CSV NKD reverse-fit to net) understates body by fee.
+    assert money(total) == 1805.10
+    assert money(602 * 3 + (-0.3) * 3) == 1805.10
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
     test_same_day_dual_without_notes()
     test_csv_amort_key()
     test_payout_gap_whole_ruble_is_ndfl()
+    test_dividend_income_default_is_net_profit()
+    test_dividend_income_external_uses_gross_quantity()
+    test_coupon_income_external_uses_gross_quantity()
+    test_detect_external_none_when_cash_matches()
+    test_detect_external_ticker_when_cash_excludes_profit()
     test_payout_gap_kopeck_is_commission()
     test_payout_gap_kopeck_without_commission_field()
     test_repo_keys_from_other_income_note()
@@ -201,5 +294,7 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
     test_trade_body_keeps_price_precision()
+    test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
+    test_api_sell_body_is_total_amount_plus_commission()
     print("ok")

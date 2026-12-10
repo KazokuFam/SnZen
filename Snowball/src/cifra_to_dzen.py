@@ -30,6 +30,12 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 ACCOUNT = "И_Цифра"
+EXTERNAL_CASH = "Tinkoff"
+# Cash_In / Cash_Gain ops payee (Cifra broker). Empty for bank-broker accounts like VTB.
+CASH_PAYEE = "FFR"
+# Snowball «Начисляется на другой счёт»: ticker → Dzen cash account that receives net.
+# Those payouts book gross (quantity / «Всего получено») + НДФЛ, then transfer profit out.
+DIVIDEND_EXTERNAL: dict[str, str] = {}
 YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
 
 # Ops / export name → desired Dzen «Контрагент». Exact key match (ticker, holdings
@@ -68,6 +74,17 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
     "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
     "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
+    "SU26229RMFS3": "ОФЗ 26229",
+    "SU26238RMFS4": "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год",
+    "ОФЗ-ПД 26238 15/05/2041 SU26238RMFS4": (
+        "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год"
+    ),
+    "RU000A10BK17": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
+    "Газпром нефть БО 003P-15R": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
+    "RU000A106AT1": "Газпром капитал БО-001Р-06 RU000A106AT1",
+    "Газпром капитал ООО БО-001Р-06": "Газпром капитал БО-001Р-06 RU000A106AT1",
+    "RU000A10E6D0": "ВУШ БО 001P-05 RU000A10E6D0",
+    "ВУШ БО 001P-05": "ВУШ БО 001P-05 RU000A10E6D0",
     "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5": (
         "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
     ),
@@ -88,7 +105,6 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "RU000A1094F2": "RU000A1094F2",
     "RU000A10AA02": "RU000A10AA02",
 }
-EXTERNAL_CASH = "Tinkoff"
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
 CAT_REDEEM = "Инвестиции / Погашение"
@@ -457,6 +473,25 @@ def classify_payout_gap(qty: float, profit: float, commission: float = 0.0) -> t
     return CAT_FEE, raw
 
 
+def dividend_income_amount(
+    *,
+    ticker: str,
+    qty: float,
+    profit: float,
+    external: dict[str, str] | None = None,
+) -> tuple[float, str | None]:
+    """Pick Дивиденды/Купоны amount and optional external cash account.
+
+    Default (Cifra): API ``profit`` (net after withheld tax).
+    «Начисляется на другой счёт»: Snowball UI «Всего получено» = ``quantity``
+    (gross); net ``profit`` is later transferred to ``external[ticker]``.
+    """
+    dest = (external or DIVIDEND_EXTERNAL).get(ticker)
+    if dest:
+        return qty if qty > 0 else profit, dest
+    return profit, None
+
+
 def is_repo_other_accrual(
     *,
     date: str,
@@ -687,6 +722,9 @@ def build_rows(
             )
         else:
             cat = CAT_DIV
+        income_amt, payout_dest = dividend_income_amount(
+            ticker=ticker, qty=qty, profit=profit
+        )
         comment = dividend_comment(ticker, price, qty, profit, note, cat, who)
         rows = [
             {
@@ -695,7 +733,7 @@ def build_rows(
                 "cat": cat,
                 "debit": None,
                 "credit": ACCOUNT,
-                "amount": profit,
+                "amount": income_amt,
                 "amount_in": None,
                 "payee": who,
                 "comment": comment,
@@ -722,9 +760,34 @@ def build_rows(
                     ),
                 }
             )
+        if payout_dest and profit > 0:
+            # Net cash left this portfolio («Начисляется на другой счёт»).
+            # Applies to both stock dividends and bond coupons via --dividend-external.
+            payout_label = "Купоны" if cat == CAT_COUPON else "Дивиденды"
+            tax_note = (
+                f" Удержан налог в размере {gap_amt:.2f} руб."
+                if gap_cat == CAT_TAX and gap_amt >= 0.01
+                else ""
+            )
+            rows.append(
+                {
+                    "date": date,
+                    "type": "Перевод",
+                    "cat": None,
+                    "debit": ACCOUNT,
+                    "credit": payout_dest,
+                    "amount": profit,
+                    "amount_in": profit,
+                    "payee": None,
+                    "comment": f"{ticker}. {payout_label} на другой счёт.{tax_note}",
+                }
+            )
         add_group(date, 0, ticker, rows)
 
     # --- Sells / full bond repayment / default ---
+    # Snowball Sell.totalAmount is net cash credited (gross body − commission).
+    # Dzen Актив must be gross (price×qty + NKD×qty); commission is a separate Расход.
+    # Prefer totalAmount+commission (mirrors Buy: totalAmount−commission).
     sell_keys: set[tuple[str, str, float]] = set()
     sell_lot_pool: dict[tuple[str, str, float, float], list[tuple[float, float]]] = {
         k: list(v) for k, v in (csv_idx.get("sell_lots") or {}).items()
@@ -739,13 +802,14 @@ def build_rows(
         note = note_for(csv_idx, d, ticker, price, qty)
         lot_key = (d, ticker, price, qty)
         pool = sell_lot_pool.get(lot_key)
-        if pool:
-            gross, nkd = pool.pop(0)
+        csv_lot = pool.pop(0) if pool else None
+        if t.get("totalAmount") is not None:
+            proceeds = money(money(t.get("totalAmount")) + comm)
+        elif csv_lot is not None:
+            gross, nkd = csv_lot
+            proceeds = money(gross + nkd)
         else:
-            # Post-CSV or unmatched: keep full API precision before final round.
-            gross = trade_body(t.get("price"), t.get("quantity"))
-            nkd = 0.0
-        proceeds = money(gross + nkd)
+            proceeds = trade_body(t.get("price"), t.get("quantity"))
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
             or REDM_RE.search(note or "")
@@ -954,12 +1018,16 @@ def build_rows(
                 ],
             )
 
-    # --- Buys from CSV ---
-    for r in csv_idx["by_event"].get("BUY", []):
-        date = parse_csv_date(r["Date"])
-        ticker = r.get("Symbol") or ""
-        fee = money(r.get("FeeTax"))
-        amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
+    # --- Buys: CSV first, but prefer API totalAmount−commission when matched ---
+    # Snowball cash debit is totalAmount (includes NKD / fill adjustments). price×qty
+    # alone can drift (e.g. LQDT 1003.30 vs paid 1000.25) and invent a false asset gap.
+    api_buy_pool: dict[tuple[str, str, float], list[dict]] = defaultdict(list)
+    for t in by_type.get("Buy", []):
+        ticker = t.get("ticker") or ""
+        d = str(t["date"])[:10]
+        api_buy_pool[(d, ticker, money(t.get("quantity")))].append(t)
+
+    def emit_buy(date: datetime, ticker: str, amount: float, fee: float) -> None:
         who = who_for(ticker)
         rows = [
             {
@@ -990,11 +1058,39 @@ def build_rows(
             )
         add_group(date, 0, ticker, rows)
 
+    for r in csv_idx["by_event"].get("BUY", []):
+        date = parse_csv_date(r["Date"])
+        ticker = r.get("Symbol") or ""
+        qty = money(r.get("Quantity"))
+        fee = money(r.get("FeeTax"))
+        amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
+        pool = api_buy_pool.get((date.date().isoformat(), ticker, qty))
+        if pool:
+            t = pool.pop(0)
+            fee = money(t.get("commission") or fee)
+            if t.get("totalAmount") is not None:
+                amount = money(money(t.get("totalAmount")) - fee)
+        emit_buy(date, ticker, amount, fee)
+
+    # API-only buys (after CSV cutoff / no CSV row).
+    for (d, ticker, _qty), pool in api_buy_pool.items():
+        for t in pool:
+            date = parse_api_date(t["date"])
+            fee = money(t.get("commission"))
+            if t.get("totalAmount") is not None:
+                amount = money(money(t.get("totalAmount")) - fee)
+            else:
+                amount = trade_body(t.get("price"), t.get("quantity"))
+            emit_buy(date, ticker, amount, fee)
+
     # --- Cash in from CSV ---
     for r in csv_idx["by_event"].get("CASH_IN", []):
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         note = clean_note(r.get("Note") or "") or "Пополнение брокерского счета"
+        cash_payee = (
+            bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+        )
         add_group(
             date,
             2,
@@ -1008,7 +1104,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": bind_payee("FFR", spr_names, new_payees),
+                    "payee": cash_payee,
                     "comment": note,
                 }
             ],
@@ -1019,6 +1115,9 @@ def build_rows(
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         note = clean_note(r.get("Note") or "") or "Компенсация комиссии"
+        cash_payee = (
+            bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+        )
         add_group(
             date,
             1,
@@ -1032,7 +1131,7 @@ def build_rows(
                     "credit": ACCOUNT,
                     "amount": amt,
                     "amount_in": None,
-                    "payee": bind_payee("FFR", spr_names, new_payees),
+                    "payee": cash_payee,
                     "comment": note,
                 }
             ],
@@ -1118,16 +1217,115 @@ def emit_missing_counterparties(out: Path, new_payees: set[str]) -> Path | None:
     print(f"new_counterparties={len(missing)}")
     for name in missing:
         print(f"  NEW\t{name}")
-    if not missing:
-        return None
     path = out.with_name(f"{out.stem}.missing-counterparties.txt")
+    if not missing:
+        if path.exists():
+            path.unlink()
+        return None
     path.write_text("\n".join(missing) + "\n", encoding="utf-8")
     print(f"wrote {path}")
     return path
 
 
+def _parse_dividend_external(values: list[str] | None) -> dict[str, str]:
+    """Parse repeated ``TICKER=Account`` specs into a ticker→account map."""
+    out: dict[str, str] = {}
+    for raw in values or []:
+        if "=" not in raw:
+            raise SystemExit(
+                f"--dividend-external expects TICKER=Account, got {raw!r}"
+            )
+        ticker, dest = raw.split("=", 1)
+        ticker, dest = ticker.strip(), dest.strip()
+        if not ticker or not dest:
+            raise SystemExit(
+                f"--dividend-external expects TICKER=Account, got {raw!r}"
+            )
+        out[ticker] = dest
+    return out
+
+
+def load_cash_balance(api_cache: Path) -> float | None:
+    """Read cashBalance from a GetPortfolioSummary dump in api-cache, if present."""
+    for path in sorted(api_cache.glob("*.txt")):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(data, dict) and "cashBalance" in data:
+            return money(data.get("cashBalance"))
+    return None
+
+
+def detect_external_payout_tickers(
+    by_type: dict[str, list[dict]],
+    cash_balance: float,
+) -> set[str]:
+    """Infer tickers with Snowball «Начисляется на другой счёт» via cash recon.
+
+    If treating every Dividend as portfolio cash (net ``profit``) overshoots
+    ``cashBalance``, find a minimal set of tickers whose profits explain the
+    excess (those payouts never stay in the portfolio).
+    """
+    cash = 0.0
+    for t in by_type.get("Cash_In", []):
+        cash = money(cash + money(t.get("totalAmount") or t.get("quantity")))
+    for t in by_type.get("Cash_Out", []):
+        cash = money(cash - money(t.get("totalAmount") or t.get("quantity")))
+    for t in by_type.get("Buy", []):
+        cash = money(cash - money(t.get("totalAmount")))
+    for t in by_type.get("Sell", []):
+        cash = money(cash + money(t.get("totalAmount")))
+
+    by_ticker: dict[str, float] = defaultdict(float)
+    for t in by_type.get("Dividend", []):
+        ticker = t.get("ticker") or ""
+        if not ticker:
+            continue
+        profit = money(t.get("profit"))
+        qty = money(t.get("quantity"))
+        by_ticker[ticker] = money(by_ticker[ticker] + (profit if profit > 0 else qty))
+
+    all_internal = money(cash + sum(by_ticker.values()))
+    excess = money(all_internal - cash_balance)
+    if excess < 0.02:
+        return set()
+
+    tickers = sorted(by_ticker)
+    # Prefer whole-ticker solutions (UI checkbox is per instrument series).
+    from itertools import combinations
+
+    for r in range(1, len(tickers) + 1):
+        for combo in combinations(tickers, r):
+            if abs(money(sum(by_ticker[t] for t in combo)) - excess) < 0.02:
+                return set(combo)
+    return set()
+
+
 def run(args: argparse.Namespace) -> int:
+    global ACCOUNT, EXTERNAL_CASH, CASH_PAYEE, DIVIDEND_EXTERNAL
+    ACCOUNT = args.account
+    EXTERNAL_CASH = args.external_cash
+    CASH_PAYEE = args.cash_payee
+    DIVIDEND_EXTERNAL = _parse_dividend_external(args.dividend_external)
+
     by_type = load_api_transactions(args.api_cache)
+    if args.auto_dividend_external:
+        cash_bal = args.snowball_cash
+        if cash_bal is None:
+            cash_bal = load_cash_balance(args.api_cache)
+        if cash_bal is None:
+            raise SystemExit(
+                "--auto-dividend-external needs --snowball-cash or a "
+                "GetPortfolioSummary dump with cashBalance in --api-cache"
+            )
+        detected = detect_external_payout_tickers(by_type, money(cash_bal))
+        for ticker in sorted(detected):
+            DIVIDEND_EXTERNAL.setdefault(ticker, args.auto_dividend_external)
+        print(
+            f"auto_dividend_external dest={args.auto_dividend_external!r} "
+            f"detected={sorted(detected) or '[]'}"
+        )
     csv_rows = load_csv_rows(args.csv)
     csv_idx = index_csv(csv_rows)
     asset, hname = load_holdings(args.holdings)
@@ -1151,7 +1349,15 @@ def run(args: argparse.Namespace) -> int:
     )
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
-    # Spot-check the amortisation case.
+    print(f"wrote {args.out} rows={len(rows)} account={ACCOUNT!r}")
+    emit_missing_counterparties(args.out, new_payees)
+    redeem_n = sum(1 for r in rows if r.get("cat") == CAT_REDEEM)
+    print(f"redeem_rows={redeem_n}")
+
+    if args.skip_amort_check:
+        return 0
+
+    # Spot-check the ЦИFРА amortisation case (RU000A10C3F4).
     hits = [
         r
         for r in rows
@@ -1166,8 +1372,6 @@ def run(args: argparse.Namespace) -> int:
         and abs(r["amount"] - 171.84) < 0.001
         and r["type"] == "Доход"
     ]
-    print(f"wrote {args.out} rows={len(rows)}")
-    emit_missing_counterparties(args.out, new_payees)
     print(
         "check 1354.72",
         [(r["cat"], (r.get("comment") or "")[:80]) for r in hits],
@@ -1176,8 +1380,6 @@ def run(args: argparse.Namespace) -> int:
         "check 171.84",
         [(r["cat"], (r.get("comment") or "")[:80]) for r in coupon],
     )
-    redeem_n = sum(1 for r in rows if r.get("cat") == CAT_REDEEM)
-    print(f"redeem_rows={redeem_n}")
     if not hits or hits[0]["cat"] != CAT_REDEEM:
         raise SystemExit("RU000A10C3F4 1354.72 was not classified as Погашение")
     if not coupon or coupon[0]["cat"] != CAT_COUPON:
@@ -1221,6 +1423,54 @@ def main(argv: list[str] | None = None) -> int:
         "--dzen-backup",
         type=Path,
         default=Path("/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-backup-2026-08-21_01-56-01.json"),
+    )
+    p.add_argument(
+        "--account",
+        default="И_Цифра",
+        help="Dzen account title written into Операции debit/credit",
+    )
+    p.add_argument(
+        "--external-cash",
+        default="Tinkoff",
+        help="Bank/cash account for Cash_In / Cash_Out transfers",
+    )
+    p.add_argument(
+        "--cash-payee",
+        default="FFR",
+        help="Ops payee for cash rows (empty string to omit; Cifra uses FFR)",
+    )
+    p.add_argument(
+        "--skip-amort-check",
+        action="store_true",
+        help="Skip ЦИFРА-only RU000A10C3F4 amortisation spot-check",
+    )
+    p.add_argument(
+        "--dividend-external",
+        action="append",
+        default=[],
+        metavar="TICKER=Account",
+        help=(
+            "Snowball «Начисляется на другой счёт» for a dividend or coupon ticker: "
+            "book gross quantity (UI «Всего получено») as Дивиденды/Купоны, keep НДФЛ "
+            "from quantity−profit, transfer net profit to Account. Repeatable, e.g. "
+            "--dividend-external VTBR=VTB_2987 --dividend-external SU26229RMFS3=VTB_2987"
+        ),
+    )
+    p.add_argument(
+        "--auto-dividend-external",
+        metavar="Account",
+        default=None,
+        help=(
+            "Infer «на другой счёт» tickers by reconciling API cash vs portfolio "
+            "cashBalance (from --snowball-cash or summary dump in --api-cache); "
+            "map each detected ticker to this Dzen cash account"
+        ),
+    )
+    p.add_argument(
+        "--snowball-cash",
+        type=float,
+        default=None,
+        help="Snowball cashBalance for --auto-dividend-external (optional if summary in cache)",
     )
     return run(p.parse_args(argv))
 
