@@ -44,30 +44,47 @@ Generated: **2026-12-10 18:12 Europe/Moscow** (DNL payees + stock-div→Диви
 | 2026-10-16 | GMKN | 92,50 | 80,50 | 12,00 |
 | **Σ** | | **9 921,66** | **8 665,66** | **1 256,00** |
 
-## DoNotAdjustCash / «Начисляется на другой счёт»
+## «Начисляется на другой счёт» / UI dotted underline
 
-Source CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Т_Акции_фонды_2026-12-10.csv`  
-Portfolio `019bb881-f5c3-75d4-99c7-dc9621d3fa7f`. Checked **2026-12-10 18:52 Europe/Moscow**.
+Checked **2026-12-10 19:08 Europe/Moscow**. Portfolio `019bb881-f5c3-75d4-99c7-dc9621d3fa7f`.
 
-**External payout (div/coupon «на другой счёт»): none.** All 61 DIVIDEND/COUPON rows have `DoNotAdjustCash=False`.
+### Field reality
+| Source | Field | Status |
+|---|---|---|
+| CSV import/export | `DoNotAdjustCash` | Documented = UI flag, but **Dec-10 broker exports are broken**: DIVIDEND/COUPON emit `False` + `FeeTax=0` even when UI is set. Proven: Сбер_421C6YE same coupon 2025-06-04 SU26238 — Oct CSV `True`/`FeeTax=9`, Dec CSV `False`/`FeeTax=0`. |
+| Transactions list API | *(absent)* | Dividend objects only have `date,ticker,type,price,quantity,totalAmount,currency,commission,profit` — **no** DoNotAdjustCash. |
+| UI | dotted amount | Margo: = «Начисляется на другой счёт». Shows **net** (`profit`). |
 
-`DoNotAdjustCash=True` = **12** rows — asset/cash transfers + balance adj (mapped to orange `DO_NOT_LOAD` in xlsx), not bank-side accruals:
+**Proxy used here:** API Dividend with `quantity` (gross) > `profit` (net). Matches UI examples (GMKN +80,50 / T +65,20 / BTBR +40,10). CSV DNA ignored for accruals.
 
-| Date | Type | Ticker | Amount ₽ | Note |
-|---|---|---|---:|---|
-| 2023-02-02 | CASH_IN | RUB | ~0 | корректировка баланса валюты |
-| 2025-07-18 | SELL | RU000A1017J5 | 36 880,90 | Перевод активов |
-| 2025-07-18 | SELL | RU000A1053W3 | 18 867,00 | Перевод активов |
-| 2025-07-18 | SELL | RU000A10C2L4 | 6 066,00 | Перевод активов |
-| 2025-07-18 | SELL | SU26233RMFS5 | 5 938,00 | Перевод активов |
-| 2025-07-18 | BUY | UNAC | 530,00 (xlsx 527) | Перевод активов |
-| 2025-07-18 | CASH_EXPENSE | RUB | 67 751,90 | Перевод активов (bonds) |
-| 2025-07-18 | CASH_GAIN | RUB | 5 596,60 | Перевод активов IRAO и UNAC |
-| 2025-07-18 | CASH_EXPENSE | RUB | 4,02 | Корректировка баланса |
-| 2025-08-18 | BUY | IRAO | 5 072,00 (xlsx 5 069,60) | Перевод активов |
-| 2026-03-11 | CASH_OUT | RUB | 100,00 | Перевод денег между счетами |
-| 2026-10-23 | SELL | SBERP | 0 | Перевод в Сбер |
+### All such ops (21) — Date · Ticker · gross / net / tax
 
-Amount ₽ for BUY/SELL = Price×Quantity from CSV.
+| Date | Ticker | Gross `quantity` | Net `profit` (=UI) | Tax |
+|---|---|---:|---:|---:|
+| 2025-07-22 | MTSS | 700,00 | 616,00 | 84,00 |
+| 2025-07-25 | MOEX | 522,20 | 454,20 | 68,00 |
+| 2025-07-25 | VTBR | 511,60 | 449,60 | 62,00 |
+| 2025-11-05 | EUTR | 81,80 | 70,80 | 11,00 |
+| 2026-01-29 | EUTR | 91,70 | 79,70 | 12,00 |
+| 2026-06-24 | IRAO | 771,42 | 672,42 | 99,00 |
+| 2026-07-13 | KZOS | 57,00 | 50,00 | 7,00 |
+| 2026-07-15 | LSRG | 156,00 | 136,00 | 20,00 |
+| 2026-07-15 | MRKV | 212,00 | 184,00 | 28,00 |
+| 2026-07-23 | MOEX | 391,40 | 340,40 | 51,00 |
+| 2026-07-24 | MTSS | 1 400,00 | 1 230,00 | 170,00 |
+| 2026-07-31 | SNGSP | 110,50 | 96,50 | 14,00 |
+| 2026-08-04 | DOMRF | 1 234,40 | 1 073,40 | 161,00 |
+| 2026-08-04 | RTKMP | 271,00 | 238,00 | 33,00 |
+| 2026-08-04 | SBERP | 2 446,60 | 2 131,60 | 315,00 |
+| 2026-08-04 | TRNFP | 408,34 | 359,34 | 49,00 |
+| 2026-08-04 | VTBR | 291,30 | 254,30 | 37,00 |
+| 2026-08-13 | T | 50,60 | 43,60 | 7,00 |
+| 2026-10-14 | BTBR | 46,10 | **40,10** | 6,00 |
+| 2026-10-15 | T | 75,20 | **65,20** | 10,00 |
+| 2026-10-16 | GMKN | 92,50 | **80,50** | 12,00 |
+| **Σ** | | **9 921,66** | **8 665,66** | **1 256,00** |
+
+Other DIVIDEND/COUPON (40): `profit=quantity`, CSV DNA False — no UI-net/tax crumb pattern.  
+CSV `DoNotAdjustCash=True` still only the 12 asset/cash xfer + bal-adj rows (→ orange DO_NOT_LOAD), not these accruals.
 
 Full narrative: store `docs/t-stocks-funds-export.md`.

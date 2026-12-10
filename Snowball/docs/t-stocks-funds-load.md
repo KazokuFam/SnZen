@@ -67,13 +67,9 @@ Excel abs **299 907,98** vs UI ПЕРЕВОДЫ **+299 707,98** gap **200** 
 
 **Every** Excel-only Актив buy/sell vs live Dzen is in the two tables above (7 orange rows). Market buys/sells match Dzen.
 
-## Snowball DoNotAdjustCash (Т_Акции)
+## «Начисляется на другой счёт» (UI dotted)
 
-**2026-12-10 18:52 Europe/Moscow.** CSV `Snowball_Export_Т_Акции_фонды_2026-12-10.csv`.
-
-**No** «Начисляется на другой счёт» div/coupon external payouts (61 DIVIDEND/COUPON all `DoNotAdjustCash=False`).
-
-12× `DoNotAdjustCash=True` = asset/cash xfers + bal adj → orange `DO_NOT_LOAD` (except Cash_Out 100 later posted). See export doc table (Date/Type/Ticker/Amount).
+**2026-12-10 19:08 Europe/Moscow.** Prior “DNA=False → none” was **wrong**: Dec CSV zeroes `DoNotAdjustCash`/`FeeTax` on accruals; list API has **no** DNA field. Proxy = API `quantity>profit` (UI shows net). **21** ops, Σ net **8 665,66** / tax **1 256** — full table in export doc (incl. GMKN 80,50 / T 65,20 / BTBR 40,10).
 
 ## Historical Dzen-only (at load 18:18 — no longer present)
 
