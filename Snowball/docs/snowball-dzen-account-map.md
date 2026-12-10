@@ -15,6 +15,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | Сбер_421HHZ3 (Акции) | `3314fe8e-07c0-432f-9505-dae7d3e3b311` | `И_Сбер_421HHZ3` | `dzenanalytics-import-2026-12-10-sber-421hhz3.xlsx` | 67 | 2026-12-10 00:29:00 | cash `Сбер`; loaded Δ=0 |
 | Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:40:00 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; loaded Δ=0 |
 | Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 268 | 2026-12-10 01:07:07 | gross accruals 48 150.86; NDFL 5 266.00; type Δ=0; merchants 0; 2026-12-10 01:06 Europe/Moscow|
+| Альфа_11348798 (БС) | `0197e6f9-ee64-7d33-a84e-de84133a3c82` | `И_Альфа_БС (RUR) 30601810800131348798` | — (blocked) | — | 2026-12-10 11:34 | prepare-only; cash `Альфа-банк`; **missing payees** MSNG, RU000A10CZB9, RU000A10EA08; CSV ready; no xlsx until merchants |
 
 ## Related
 

@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2446** txs, **2232** with leading `#tags` (2026-12-10 01:17 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2446** txs, **2232** with leading `#tags` (2026-12-10 01:17 Europe/Moscow). Alfa_БС prepare added tag rows for AKHT/AKMP/CBOM/MAGE + BLNG fix (2026-12-10 11:34 Europe/Moscow).
 
 ## Rules
 
@@ -84,6 +84,8 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #СэтлГрупп #RU000A10C2L4` | `RU000A10C2L4` | RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год | 9 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10CLX3` | `RU000A10CLX3` | RU000A10CLX3 УральскаяСталь купон 15,21 до 15.02.2028 12 в год | 8 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 38 |
+| `#Assets #ETF #AKHT` | `AKHT` | AKHT БПИФ Альфа Капитал ИТ Лидеры | 0 |
+| `#Assets #ETF #AKMP` | `AKMP` | AKMP БПИФ Альфа Денежный рынок Плюс | 0 |
 | `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 36 |
 | `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 78 |
 | `#Assets #ETF #RU000A1099U0` | `RU000A1099U0` | RU000A1099U0 Современный 9 | 3 |
@@ -95,7 +97,9 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #AFKS` | `AFKS` | АФК Система AFKS | 9 |
 | `#Assets #Stocks #ALRS` | `ALRS` | АЛРОСА ALRS | 51 |
 | `#Assets #Stocks #BANEP` | `BANEP` | Башнефть BANEP | 16 |
+| `#Assets #Stocks #BLNG` | `BLNG` | BLNG Белон | 1 |
 | `#Assets #Stocks #BTBR` | `BTBR` | В2В-РТС BTBR | 1 |
+| `#Assets #Stocks #CBOM` | `CBOM` | CBOM МКБ | 0 |
 | `#Assets #Stocks #DOMRF` | `DOMRF` | ДОМ.РФ DOMRF | 1 |
 | `#Assets #Stocks #ETLN` | `ETLN` | Эталон ETLN | 4 |
 | `#Assets #Stocks #EUTR` | `EUTR` | ЕвроТранс EUTR | 2 |
@@ -105,6 +109,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 1 |
 | `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 29 |
 | `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 11 |
+| `#Assets #Stocks #MAGE` | `MAGE` | MAGE | 0 |
 | `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 22 |
 | `#Assets #Stocks #MRKP` | `MRKP` | Россети Центр и Приволжье MRKP | 8 |
 | `#Assets #Stocks #MRKV` | `MRKV` | Россети Волга MRKV | 1 |
@@ -136,7 +141,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Token #ВИС` | `ВИС` | ЦФА ВИС купон 59.18 до 21.03.2026 | 12 |
 | `#Assets #Token #Медскан` | `Медскан` | Медскан 3 18% до 05.03.2027 14,79 | 4 |
 | `#Assets #Token #Медскан` | `Медскан` | Медскан 4 17,5% до 30.04.2027 14,38 | 3 |
-| `#BLNG` | `BLNG` | BLNG Белон | 1 |
 | `#RU000A106JC8` | `RU000A106JC8` | RU000A106JC8 Роял купон 37,4 до 08.07.2026 4 в год | 19 |
 | `#Богословка` | `Богословка` | Богословка | 1 |
 | `#НДФЛ_2025` | `НДФЛ_2025` | НДФЛ 2025 | 2 |
