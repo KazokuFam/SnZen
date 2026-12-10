@@ -266,7 +266,23 @@ COUNTERPARTY_MAP: dict[str, str] = {
         "RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год"
     ),
     "SU26233RMFS5": "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год",
+    # Т_Облигации — merchants created by Margo 2026-12-10 (exact live names).
+    "RU000A10BVW6": "RU000A10BVW6",
+    "ЕвроТранс 01": "RU000A10BVW6",
+    "ЕвроТранс 01 RU000A10BVW6": "RU000A10BVW6",
+    "SIBN6P2": "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027",
+    "Газпром Нефть 006Р-02R": "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027",
+    "Газпром Нефть 006Р-02R SIBN6P2": (
+        "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027"
+    ),
+    "UNAC": "UNAC Объединенная авиастроительная корпорация",
+    "Об.авиастр.корп.": "UNAC Объединенная авиастроительная корпорация",
+    "Об.авиастр.корп. UNAC": "UNAC Объединенная авиастроительная корпорация",
 }
+# Holdings «Custom» / non-ISIN tickers that are still bonds (coupons, not dividends).
+FORCE_BOND_TICKERS = frozenset({"SIBN6P2"})
+COL_EXTERNAL_ACCRUAL = 12
+HEADER_EXTERNAL_ACCRUAL = "Начисляется на другой счет"
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
 CAT_REDEEM = "Инвестиции / Погашение"
@@ -727,6 +743,8 @@ def is_bond_maturity_sell(
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
     if not ticker:
         return False
+    if ticker in FORCE_BOND_TICKERS:
+        return True
     at = asset.get(ticker) or ""
     # Trust holdings assetType over ISIN shape (ETF/Stock ISINs also start RU000).
     if at in ("ETF", "Stock", "Token", "Currency", "Crypto"):
@@ -1252,6 +1270,9 @@ def build_rows(
             ticker=ticker, qty=qty, profit=profit
         )
         comment = dividend_comment(ticker, price, qty, profit, note, cat, who)
+        # Dec broker CSV DoNotAdjustCash is unreliable; UI dotted / «на другой счёт»
+        # proxy = API quantity > profit (net left the invest account).
+        external_accrual = qty > profit + 0.005
         rows = [
             {
                 "date": date,
@@ -1263,6 +1284,7 @@ def build_rows(
                 "amount_in": None,
                 "payee": who,
                 "comment": comment,
+                "external_accrual": external_accrual,
             }
         ]
         if gap_cat and gap_amt >= 0.01:
@@ -1284,6 +1306,7 @@ def build_rows(
                     "comment": comment if gap_cat == CAT_TAX else (
                         f"Комиссия к выплате {ticker}".strip() if ticker else "Комиссия к выплате"
                     ),
+                    # NDFL/fee crumb stays on invest; flag only the income for bank Перевод.
                 }
             )
         if payout_dest and profit > 0:
@@ -1306,6 +1329,7 @@ def build_rows(
                     "amount_in": profit,
                     "payee": None,
                     "comment": f"{ticker}. {payout_label} на другой счёт.{tax_note}",
+                    "external_accrual": True,
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1948,7 +1972,12 @@ def write_workbook(
     shutil.copy(template, out)
     wb = openpyxl.load_workbook(out)
     ws = wb["Операции"]
-    for row in ws.iter_rows(min_row=2, max_row=max(ws.max_row, 2), max_col=11):
+    # Col 12 = Snowball «Начисляется на другой счет» (prepare flag for bank Перевод).
+    if not ws.cell(1, COL_EXTERNAL_ACCRUAL).value:
+        ws.cell(1, COL_EXTERNAL_ACCRUAL, HEADER_EXTERNAL_ACCRUAL)
+    for row in ws.iter_rows(
+        min_row=2, max_row=max(ws.max_row, 2), max_col=COL_EXTERNAL_ACCRUAL
+    ):
         for c in row:
             c.value = None
     date_fmt = r"dd\.mm\.yyyy"
@@ -1976,9 +2005,11 @@ def write_workbook(
         if check:
             cell = ws.cell(i, 11, check)
             if str(check).startswith("DO_NOT_LOAD"):
-                for col in range(1, 12):
+                for col in range(1, COL_EXTERNAL_ACCRUAL + 1):
                     ws.cell(i, col).fill = ORANGE_FILL
                 cell.value = check
+        if r.get("external_accrual"):
+            ws.cell(i, COL_EXTERNAL_ACCRUAL, "Да")
     wb.save(out)
     restore_dropdowns(template, out)
 
