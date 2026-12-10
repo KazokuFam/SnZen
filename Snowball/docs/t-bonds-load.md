@@ -45,6 +45,17 @@ Snowball = xlsx loadable (+ DNA matched nets in Перевод). Δ = Dzen − S
 
 Loadable xlsx fingerprint **639/639**. Coupons / redeem / NDFL / div / sells: **Δ 0**.
 
+## Discrepancy ops (Δ ≠ 0)
+
+| Дата | Тикер | Тип | Сумма | Сторона |
+|---|---|---|---:|---|
+| 2025-02-17 | GLRX | Актив (покупка) | 10 297,10 | Dzen-only — pre-existing (`aed5981b-…`); not in Snowball SoT |
+| 2025-02-17 | GLRX | Комиссия | 4,08 | Dzen-only — same-day fee (`fd25937f-…`) |
+| 2026-03-11 | — | Перевод | 100,00 | Dzen-only — IN from `И_Т_Акции` Cash_Out (`c0e0aed2-…`) |
+| 2025-06-26 | IRAO | DNA→Перевод (net) | 61,75 | Gap — invest gross+НДФЛ OK; no matching Tinkoff income to convert |
+
+These four rows fully explain type Δ: покупка **+10 297,10**, комиссия **+4,08**, перевод **+100**. Coupons / redeem / NDFL / div / sells: **0**. Fingerprint loadable xlsx **639/639**.
+
 ## Gaps / leftovers
 
 Fingerprint: xlsx matched **639/639**; Snowball-only **0**; Dzen-only **3** (includes DNA transfers counted separately in SoT + any pre-existing).
