@@ -99,7 +99,10 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #BTBR` | `BTBR` | В2В-РТС BTBR | 1 |
 | `#Assets #Stocks #CBOM` | `CBOM` | CBOM МКБ | 2 |
 | `#Assets #Stocks #DOMRF` | `DOMRF` | ДОМ.РФ DOMRF | 1 |
-| `#Assets #Stocks #ETLN` | `ETLN` | Эталон ETLN | 4 |
+| `#Assets #Stocks #ETLN` | `ETLN` | ETLN Эталон | 4 |
+| `#Assets #Stocks #MAGN` | `MAGN` | MAGN ММК | 2 |
+| `#Assets #Stocks #TATNP` | `TATNP` | TATNP Татнефть | 2 |
+| `#Assets #Stocks #TKVM` | `TKVM` | TKVM Квадратные метры | 2 |
 | `#Assets #Stocks #EUTR` | `EUTR` | ЕвроТранс EUTR | 2 |
 | `#Assets #Stocks #FLOT` | `FLOT` | Совкомфлот FLOT | 20 |
 | `#Assets #Stocks #GAZP` | `GAZP` | Газпром GAZP | 42 |

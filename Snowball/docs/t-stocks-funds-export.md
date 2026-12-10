@@ -1,6 +1,6 @@
 # Export prepare: `Т_Акции, фонды` → Dzen `И_Т_Акции`
 
-Generated: **2026-12-10 17:26 Europe/Moscow** (re-export after Margo corrections)
+Generated: **2026-12-10 17:32 Europe/Moscow** (merchants remapped after Margo create)
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -13,38 +13,26 @@ Generated: **2026-12-10 17:26 Europe/Moscow** (re-export after Margo corrections
 | External cash | `Tinkoff` |
 | Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-stocks-funds.xlsx` |
 | Ops rows | **410** (**398** loadable + **12** `DO_NOT_LOAD`) |
-| Missing payees / new merchants | **4** (blocker) |
+| Missing payees / new merchants | **0** |
 | Merchants created | **0** |
 | STOCK_AS_DIVIDEND | **0** |
-| External payouts | **none** detected |
-| Ready for load | **NO** — create 4 merchants; wait «Загружай» |
+| External payouts | **none** |
+| Ready for load | **yes** (wait for «Загружай») |
 
-## Corrections reflected in this re-export
+## Merchants (exact live Zenmoney names)
 
-Snowball API re-pulled 2026-12-10 17:25 Europe/Moscow (`transactionCount=304`).
+| Ticker | Контрагент | xlsx rows |
+|---|---|---:|
+| `TATNP` | `TATNP Татнефть` | 2 |
+| `MAGN` | `MAGN ММК` | 2 |
+| `ETLN` | `ETLN Эталон` | 4 |
+| `TKVM` | `TKVM Квадратные метры` | 2 |
 
-| Op Margo listed | Status in current Snowball |
-|---|---|
-| 2023-02-02 Cash_Out −9 592.81 balance adj | **Removed** from portfolio (no longer in API) |
-| 2023-02-02 Buy SBERP 71×157.97 balance adj | **Removed** from portfolio |
-| 2026-10-23 Sale SBERP 71 @0 «Перевод в Сбер» | **Present** — now marked `DO_NOT_LOAD\|ASSET_XFER` (was skipped before because proceeds=0) |
-
-## Blocker: missing Dzen merchants
-
-Never create. Still missing (backup + template):
-
-| Need | Suggested Контрагент |
-|---|---|
-| `TATNP` | `Татнефть TATNP` |
-| `MAGN` | `ММК MAGN` |
-| `ETLN` | `Эталон ETLN` |
-| `TKVM` | `Квадратные метры TKVM` |
-
-Xlsx still produced with these rows yellow/`NEW` in missing list; do not load until merchants exist.
+Verified via Zenmoney `search_merchants` (exact match). Never created.
 
 ## DO_NOT_LOAD — full list (12)
 
-Orange rows; column **Проверка**. Auto-detect via notes matching `корректировк*` / `Перевод активов` / `Перевод денег` / `Перевод в …`.
+Unchanged from prior re-export. Orange + Проверка column.
 
 | Date | Type in xlsx | Amount | Flag | Note |
 |---|---|---:|---|---|
@@ -59,12 +47,12 @@ Orange rows; column **Проверка**. Auto-detect via notes matching `кор
 | 2025-07-18 | Доход (Cash_Gain) | 5 596.60 | `ASSET_XFER` | Перевод активов IRAO и UNAC |
 | 2025-07-18 | Расход (Cash_Expense) | 67 751.90 | `ASSET_XFER` | Перевод активов (bond companion) |
 | 2025-07-18 | Расход (Cash_Expense) | 4.02 | `BALANCE_ADJ` | Корректировка баланса на 03.06.2026 |
-| 2023-02-02 | Перевод (Cash_In ~0) | 0.00 | `BALANCE_ADJ` | корректировки баланса по этой валюте (6.1e-07) |
+| 2023-02-02 | Перевод (Cash_In ~0) | 0.00 | `BALANCE_ADJ` | корректировки баланса по этой валюте |
 
 ## Summary by type (loadable xlsx vs live Dzen)
 
 Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции`.  
-Δ = Dzen − Snowball loadable. `DO_NOT_LOAD` excluded from Snowball side.
+Δ = Dzen − Snowball loadable.
 
 | Тип | Snowball (loadable) | Dzen | Δ |
 |---|---:|---:|---:|
@@ -78,22 +66,6 @@ Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции`.
 | Перевод | 299 807.98 | 298 807.98 | -1 000.00 |
 | **Σ** | **694 283.03** | **408 684.66** | **-285 598.37** |
 
-Перевод Δ −1 000: backup ends 2026-12-07 vs later Cash_In in Snowball.
-
-## Asset-level (qty from holdings; loadable S / Dzen≈0 / Δ)
-
-| Asset | qty | buy S/D/Δ | sell S/D/Δ | notes |
-|---|---:|---|---|---|
-| MTSS | 260 | 48 939.50 / 0 / −… | present | |
-| IRAO | 7700 | loadable buys only | transfer-in 1600 is DO_NOT_LOAD | |
-| SBERP | 0 | real buys loadable | **71 @0 transfer DO_NOT_LOAD** | |
-| TATNP | 30 | 15 780 / 0 / −… | — | merchant missing |
-| MAGN | 50 | 1 218 / 0 / −… | — | merchant missing |
-| ETLN | 0 | buy+sell loadable | — | merchant missing |
-| TKVM | 180 | 657 / 0 / −… | — | merchant missing |
-| UNAC | 1000 | — | — | only transfer buy → DO_NOT_LOAD |
-| Bonds (1017J5/1053W3/C2L4/26233) | 0 | buys loadable | transfer sells DO_NOT_LOAD | |
-
 ## Xlsx composition
 
 | | n |
@@ -106,10 +78,9 @@ Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции`.
 
 ## Ready checklist
 
-- [x] Re-fetched Snowball API cache after Margo corrections
-- [x] Synth CSV + `DO_NOT_LOAD` (incl. SBERP «Перевод в Сбер» @0)
-- [x] Zero-proceeds transfer sells no longer dropped
-- [ ] Merchants TATNP/MAGN/ETLN/TKVM — still missing
+- [x] Snowball API cache (post-correction)
+- [x] DO_NOT_LOAD flags (12) incl. SBERP «Перевод в Сбер»
+- [x] Merchants mapped exact live names; **0** new / **0** yellow
 - [x] Type reconcile in this report
 - [x] Account-map row refreshed
 - [ ] Load — wait «Загружай»
