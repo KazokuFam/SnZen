@@ -25,7 +25,19 @@ Generated: **2026-12-10 18:18 Europe/Moscow** · leftovers listed **2026-12-10 1
 | Перевод | 299 807,98 | 299 807,98 | 0 |
 | **Σ** | **696 795,03** | **717 328,27** | **+20 533,24** |
 
-Fingerprint: **419**/419 loadable xlsx matched in Dzen; **10** Dzen-only ops = full Δ (explain-only, not deleted).
+Fingerprint (at load): **419**/419 loadable xlsx matched; **10** Dzen-only ops. Margo: «НДФЛ исправлен» (not re-fingerprinted this turn).
+
+## Перевод ±100 ₽ (if counting DO_NOT_LOAD)
+
+Loadable Перевод: Snowball **299 807,98** = Dzen **299 807,98** (Δ **0**).  
+If Snowball total includes orange `DO_NOT_LOAD` transfer rows → **299 907,98** → apparent Δ **±100**.
+
+| Дата | Amount | Side | Flag | Debit → Credit | Comment |
+|---|---:|---|---|---|---|
+| 2026-03-11 | **100,00** | Snowball only (not in Dzen) | `DO_NOT_LOAD\|CASH_XFER` | `И_Т_Акции` → `Tinkoff` | Перевод денег между счетами. Вывод ДС по поручению клиента |
+
+Also DNL (amount 0, no Σ effect): 2023-02-02 `DO_NOT_LOAD\|BALANCE_ADJ` balance-correction note.  
+Other 100 ₽ transfers **matched** on both sides: 2025-09-16 and 2026-07-17 «Пополнение брокерского счета» (Tinkoff → И_Т_Акции). Explain-only — no deletes.
 
 ## Dzen-only ops behind Δ
 
