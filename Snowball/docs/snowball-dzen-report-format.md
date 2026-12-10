@@ -31,4 +31,4 @@ Cell format: `Snow/Dzen/Δ` or `—` if both zero.
 4. **Gaps** — list Dzen-only / Snowball-only ops that drive nonzero Δ (id/date/amount/comment).
 5. **Merchant** — existing only; never create; ticker/ISIN match.
 
-Reference examples: `docs/cifra-dzen-reconcile.md`, `docs/vtb-1h108-load.md`.
+Filled amount reports are not kept in git; write them only when Margo asks for a run report.
