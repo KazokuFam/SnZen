@@ -266,7 +266,117 @@ COUNTERPARTY_MAP: dict[str, str] = {
         "RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год"
     ),
     "SU26233RMFS5": "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год",
+    # Т_Облигации — merchants created by Margo 2026-12-10 (exact live names).
+    "RU000A10BVW6": "RU000A10BVW6",
+    "ЕвроТранс 01": "RU000A10BVW6",
+    "ЕвроТранс 01 RU000A10BVW6": "RU000A10BVW6",
+    "SIBN6P2": "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027",
+    "Газпром Нефть 006Р-02R": "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027",
+    "Газпром Нефть 006Р-02R SIBN6P2": (
+        "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027"
+    ),
+    "UNAC": "UNAC Объединенная авиастроительная корпорация",
+    "Об.авиастр.корп.": "UNAC Объединенная авиастроительная корпорация",
+    "Об.авиастр.корп. UNAC": "UNAC Объединенная авиастроительная корпорация",
+    # Т_ИИС → И_Т_ИИС: existing live Dzen merchants (2026-12-10).
+    "SU26245RMFS9": "ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год",
+    "ОФЗ-ПД 26245 26/09/35 SU26245RMFS9": (
+        "ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год"
+    ),
+    "SU26252RMFS5": "ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год",
+    "ОФЗ-ПД 26252 12/10/2033 SU26252RMFS5": (
+        "ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год"
+    ),
+    "SU26253RMFS3": "ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год",
+    "ОФЗ-ПД 26253 06/10/2038 SU26253RMFS3": (
+        "ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год"
+    ),
+    "SU26254RMFS1": "ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год",
+    "ОФЗ-ПД 26254 03/10/2040 SU26254RMFS1": (
+        "ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год"
+    ),
+    # Т_ИИС merchants now live in Dzen (exact names, rechecked 2026-12-11).
+    "JETL": "JETL",
+    "Джетленд Холдинг": "JETL",
+    "Джетленд Холдинг JETL": "JETL",
+    "RU000A106UB7": "RU000A106UB7",
+    "RU000A108405": "RU000A108405 Хромос",
+    "RU000A109KX6": "RU000A109KX6 ВИС КС+3,25 до 22.09.2027 4 в год",
+    "RU000A10B3Q2": (
+        "RU000A10B3Q2 Биннофарм купон 15,62 до 05.03.2028 12 в год"
+    ),
+    "RU000A10B3S8": (
+        "RU000A10B3S8 Аэрофьюэлз купон 61,71 до 19.03.2027 4 в год"
+    ),
+    "RU000A10B4J5": (
+        "RU000A10B4J5 Полипласт купон 1,13$ до 11.03.2027 12 в год"
+    ),
+    "RU000A10B933": "RU000A10B933 SELG купон 19,11 до 25.09.2027 12 в год",
+    "RU000A10B9Q9": "RU000A10B9Q9 GLRX купон 20,96 до 24.03.2028 12 в год",
+    "RU000A10BFG2": (
+        "RU000A10BFG2 Атомэнергопром купон 43,13 до 11.04.2030 4 в год"
+    ),
+    "RU000A10BPF3": "RU000A10BPF3 ТГК купон 53,6 до 23.05.2030 4 в год",
+    "RU000A10BQV8": (
+        "RU000A10BQV8 ИнвестКЦ купон 0,99$ до 19.06.2028 12 в год"
+    ),
+    "RU000A10BS76": "RU000A10BS76 WUSH купон 16,64 до 26.05.2028 12 в год",
+    "RU000A10BU07": (
+        "RU000A10BU07 Полипласт купон 1,06$ до 07.12.2027 12 в год"
+    ),
+    "RU000A10BW96": "RU000A10BW96 SMLT купон 19,73 до 06.06.2029 12 в год",
+    "RU000A10CH11": (
+        "RU000A10CH11 Полипласт купон 0,92$ до 07.02.2028 12 в год"
+    ),
+    "RU000A10CZA1": "RU000A10CZA1 SMLT",
+    "RU000A10DHX9": "RU000A10DHX9 AQUA купон 12,95 до 03.11.2028 12 в год",
+    "RU000A10DYG9": (
+        "RU000A10DYG9 Атомэнергопром купон 37,77 до 18.06.2031 4 в год"
+    ),
+    "RU000A10DZU7": "RU000A10DZU7 А101 купон 13,97 до 16.12.2027 12 в год",
+    "RU000A10ER66": "RU000A10ER66 PHOR купон 11,3 до 16.04.2029 12 в год",
+    "RU000A10EST2": (
+        "RU000A10EST2 ЭталонФинанс купон 16,44 до 25.03.2029 12 в год"
+    ),
+    "RU000A10EYX2": (
+        "RU000A10EYX2 Мегафон купон КС+1,25 до 11.02.2029 12 в год"
+    ),
+    "RU000A10F7R7": (
+        "RU000A10F7R7 Сбербанк купон 11,01 до 16.06.2029 12 в год"
+    ),
+    "RU000A10FG84": "RU000A10FG84 Алиум купон 14,38 до 07.06.2028 12 в год",
+    "RU000A10FGU2": "RU000A10FGU2 WUSH купон 18,49 до 05.10.2029 12 в год",
+    "RU000A10FGX6": (
+        "RU000A10FGX6 АвтоФинансБанк купон 11,67 до 07.06.2029 12 в год"
+    ),
+    "RU000A10FMQ8": "RU000A10FMQ8 GLRX купон 16,03 до 21.12.2029 12 в год",
+    "RU000A10FWR5": (
+        "RU000A10FWR5 ИП ТБ купон 12,45 до 25.02.2059 12 в год"
+    ),
+    "RU000A10FZ16": (
+        "RU000A10FZ16 ДелоПортс купон 14,01 до 12.08.2029 12 в год"
+    ),
+    "RU000A10FZF3": (
+        "RU000A10FZF3 СФО ТБ купон 13,36 до 27.03.2035 12 в год"
+    ),
+    "RU000A10G270": "RU000A10G270 ПКБ купон 14,38 до 29.10.2029 12 в год",
+    "RU000A10GN92": "RU000A10GN92 А7 купон 14,38 до 16.11.2028 12 в год",
+    "RU000A10GR15": "RU000A10GR15 ВЭБ.РФ купон  до 04.06.2030 4 в год",
+    "SIBN6P3": "SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год",
+    "Газпром Нефть 006Р-03": "SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год",
+    "Газпром Нефть 006Р-03 SIBN6P3": (
+        "SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год"
+    ),
+    "SIBN6P4": "SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год",
+    "Газпром Нефть 006Р-04": "SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год",
+    "Газпром Нефть 006Р-04 SIBN6P4": (
+        "SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год"
+    ),
 }
+# Holdings «Custom» / non-ISIN tickers that are still bonds (coupons, not dividends).
+FORCE_BOND_TICKERS = frozenset({"SIBN6P2", "SIBN6P3", "SIBN6P4"})
+COL_EXTERNAL_ACCRUAL = 12
+HEADER_EXTERNAL_ACCRUAL = "Начисляется на другой счет"
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
 CAT_REDEEM = "Инвестиции / Погашение"
@@ -441,6 +551,22 @@ def flag_do_not_load(row: dict, kind: str, note: str | None = None) -> dict:
     return row
 
 
+def normalize_tag_prefix(tags: str) -> str:
+    """Keep a single ``#Assets …`` run (drop accidental duplicated tag blocks)."""
+    parts = (tags or "").split()
+    if not parts or not parts[0].startswith("#"):
+        return (tags or "").strip()
+    out: list[str] = []
+    assets_seen = 0
+    for p in parts:
+        if p == "#Assets":
+            assets_seen += 1
+            if assets_seen > 1:
+                break
+        out.append(p)
+    return " ".join(out)
+
+
 def load_counterparty_tags(path: Path | None) -> dict[str, str]:
     """Parse ``snowball-dzen-counterparty-tags.md`` → counterparty title → tag prefix."""
     out: dict[str, str] = {}
@@ -452,9 +578,15 @@ def load_counterparty_tags(path: Path | None) -> dict[str, str]:
         parts = [c.strip() for c in line.strip("|").split("|")]
         if len(parts) < 3:
             continue
-        tags = parts[0].strip("`")
+        tags = normalize_tag_prefix(parts[0].strip("`"))
         counterparty = parts[2]
-        if tags.startswith("#") and counterparty:
+        if not (tags.startswith("#") and counterparty):
+            continue
+        # Prefer a clean/shorter prefix when the same merchant appears twice.
+        prev = out.get(counterparty)
+        if prev is None or len(tags) < len(prev) or (
+            "#Assets" in prev[1:] and "#Assets" not in tags[1:]
+        ):
             out[counterparty] = tags
     return out
 
@@ -517,15 +649,17 @@ def tags_for_payee(
     tag_by_payee: dict[str, str],
 ) -> str:
     if payee and payee in tag_by_payee:
-        return tag_by_payee[payee]
+        return normalize_tag_prefix(tag_by_payee[payee])
     # Shared stock merchant: prefer ticker-specific row when present.
     if ticker:
         for cp, tags in tag_by_payee.items():
+            tags = normalize_tag_prefix(tags)
             if tags.endswith(f"#{ticker}") or f"#{ticker}" in tags.split():
                 if ticker in cp or cp == payee:
                     return tags
         # Exact instrument tag ending
         for cp, tags in tag_by_payee.items():
+            tags = normalize_tag_prefix(tags)
             parts = tags.split()
             if parts and parts[-1] == f"#{ticker}":
                 return tags
@@ -588,8 +722,28 @@ def apply_invest_comment_tags(
             row["comment"] = prefix_comment_tags(tags, row.get("comment"))
 
 
+def _remember_note(
+    notes: dict[tuple[str, str, float], str],
+    notes_by_dt: dict[tuple[str, str], list[str]],
+    d: str,
+    sym: str,
+    note: str,
+    *amounts: float,
+) -> None:
+    """Index Snowball Note by (date, symbol, amount) and by (date, symbol)."""
+    if not (note and sym):
+        return
+    for amt in amounts:
+        notes[(d, sym, money(amt))] = note
+    bucket = notes_by_dt.setdefault((d, sym), [])
+    if note not in bucket:
+        bucket.append(note)
+
+
 def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
+    # Fallback when API price/qty does not line up with CSV keys (still one Note/day).
+    notes_by_dt: dict[tuple[str, str], list[str]] = {}
     amort_keys: set[tuple[str, str, float]] = set()
     repay_keys: set[tuple[str, str, float]] = set()
     # Sell lots keyed by money-rounded (date, ticker, price, qty) for API matching.
@@ -624,15 +778,12 @@ def index_csv(rows: list[dict]) -> dict:
             exclude_keys[(d, event, sym, money(qty))] = (kind, note)
             exclude_keys[(d, event, sym, money(amt))] = (kind, note)
             if note:
-                notes[(d, sym, price)] = note
-                notes[(d, sym, qty)] = note
-                notes[(d, sym, money(amt))] = note
+                _remember_note(notes, notes_by_dt, d, sym, note, price, qty, amt)
         if sym and re.search(r"РЕПО", note or "", re.I) and event in ("OTHER_INCOME", "DIVIDEND"):
             repo_keys.add((d, sym))
         # Buy/Sell notes (incl. non-transfer) → trade comment after tags.
         if note and sym and event in ("BUY", "SELL"):
-            notes[(d, sym, price)] = note
-            notes[(d, sym, qty)] = note
+            _remember_note(notes, notes_by_dt, d, sym, note, price, qty)
         # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
         if (
             note
@@ -641,8 +792,7 @@ def index_csv(rows: list[dict]) -> dict:
             and not re.search(r"РЕПО", note, re.I)
         ):
             # Dividend/amort CSV: Quantity is cash total, Price is per unit.
-            notes[(d, sym, price)] = note
-            notes[(d, sym, qty)] = note
+            _remember_note(notes, notes_by_dt, d, sym, note, price, qty)
         if event == "AMORTISATION" and sym:
             amort_keys.add((d, sym, price))
             amort_keys.add((d, sym, qty))
@@ -662,6 +812,7 @@ def index_csv(rows: list[dict]) -> dict:
             )
     return {
         "notes": notes,
+        "notes_by_dt": notes_by_dt,
         "amort_keys": amort_keys,
         "repay_keys": repay_keys,
         "sell_lots": sell_lots,
@@ -727,6 +878,8 @@ def is_bond_maturity_sell(
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
     if not ticker:
         return False
+    if ticker in FORCE_BOND_TICKERS:
+        return True
     at = asset.get(ticker) or ""
     # Trust holdings assetType over ISIN shape (ETF/Stock ISINs also start RU000).
     if at in ("ETF", "Stock", "Token", "Currency", "Crypto"):
@@ -1032,10 +1185,24 @@ def is_repo_other_accrual(
 
 
 def note_for(csv_idx: dict, date: str, ticker: str, price: float, qty: float) -> str:
+    """Resolve Snowball Примечание for an API op.
+
+    Prefer exact (date, ticker, price|qty) keys; if API cash price/qty does not
+    line up with CSV, fall back to the unique Note for (date, ticker).
+    Never invent text here — empty means tags-only comment.
+    """
     notes = csv_idx["notes"]
-    for key in ((date, ticker, price), (date, ticker, qty)):
+    for key in (
+        (date, ticker, money(price)),
+        (date, ticker, money(qty)),
+        (date, ticker, price),
+        (date, ticker, qty),
+    ):
         if key in notes:
             return notes[key]
+    alts = csv_idx.get("notes_by_dt", {}).get((date, ticker)) or []
+    if len(alts) == 1:
+        return alts[0]
     return ""
 
 
@@ -1048,8 +1215,15 @@ def classify_bond_income(
     note: str,
     csv_idx: dict,
     sibling_prices: list[float],
+    sibling_qtys: list[float] | None = None,
 ) -> str:
-    """Return CAT_REDEEM or CAT_COUPON for a bond cash credit."""
+    """Return CAT_REDEEM or CAT_COUPON for a bond cash credit.
+
+    Same-day dual Dividend rows (coupon + amort): when per-share ``price`` is
+    set, the larger price is amortisation. Cash-denominated API rows often have
+    ``price=0`` and put cash in ``quantity`` — then the larger qty is amort
+    (Snowball UI «Амортизация» → Dzen Погашение).
+    """
     if (date, ticker, price) in csv_idx["amort_keys"] or (date, ticker, qty) in csv_idx["amort_keys"]:
         return CAT_REDEEM
     if DRAW_RE.search(note or ""):
@@ -1062,35 +1236,46 @@ def classify_bond_income(
     if sibling_prices and len(sibling_prices) >= 2:
         hi = max(sibling_prices)
         lo = min(sibling_prices)
-        if hi > lo * 1.5 and abs(price - hi) < 1e-6:
-            return CAT_REDEEM
-        if abs(price - lo) < 1e-6:
-            return CAT_COUPON
+        if hi > 0 and hi > lo * 1.5:
+            if abs(price - hi) < 1e-6:
+                return CAT_REDEEM
+            if abs(price - lo) < 1e-6:
+                return CAT_COUPON
+        # Cash-denominated duals (all prices 0): larger cash qty = amort.
+        qtys = sibling_qtys or []
+        if hi == 0 and len(qtys) >= 2:
+            q_hi = max(qtys)
+            q_lo = min(qtys)
+            if q_hi > q_lo * 1.5:
+                if abs(qty - q_hi) < 1e-6:
+                    return CAT_REDEEM
+                if abs(qty - q_lo) < 1e-6:
+                    return CAT_COUPON
     return CAT_COUPON
 
 
 def synthetic_draw_comment(payee: str, price: float, fix_date: str | None = None) -> str:
-    who = payee or "Эмитент"
-    # Keep DRAW marker so re-classification from comment alone stays robust.
+    """Legacy DRAW body — kept for callers/tests; export must not invent this.
+
+    Prefer Snowball Note via ``dividend_comment`` / ``trade_comment``.
+    """
+    del payee  # call-site compat; tags carry the instrument
     fix = f" Дата фиксации реестра: {fix_date}." if fix_date else ""
     return (
-        f'{who}, Тип КД: DRAW Частичное досрочное погашение основного долга.'
+        f"Тип КД: DRAW Частичное досрочное погашение основного долга."
         f"{fix} Размер выплаты на 1 цб (в руб.) - {price:.2f}"
     )
 
 
-def dividend_comment(ticker: str, price: float, qty: float, profit: float, note: str, cat: str, payee: str) -> str:
-    if note:
-        return note
-    if cat == CAT_REDEEM:
-        return synthetic_draw_comment(payee, price)
-    n = shares_of(price, qty)
-    if n:
-        return (
-            f"{ticker}. Выплата на 1 цб {price:.2f} руб., {n:g} шт. "
-            f"Начислено {qty:.2f}, к зачислению {profit:.2f}"
-        )
-    return f"{ticker}. Выплата на 1 цб {price:.2f} руб. К зачислению {profit:.2f}"
+def dividend_comment(ticker: str, price: float, qty: float, profit: float, note: str, cat: str, payee: str) -> str | None:
+    """Coupon/div/amort comment body before tags = Snowball Note only.
+
+    Never invent «Выплата на 1 цб…» / DRAW text from price/qty/profit — tags
+    already identify the instrument; empty Note → tags-only comment.
+    """
+    del ticker, price, qty, profit, cat, payee  # amounts/class live in columns
+    n = clean_note(note or "")
+    return n or None
 
 
 def restore_dropdowns(template: Path, out: Path) -> None:
@@ -1155,14 +1340,16 @@ def build_rows(
                 return hit
         return None
 
-    # Precompute sibling bond dividend prices by day.
-    bond_day_prices: dict[tuple[str, str], list[float]] = defaultdict(list)
+    # Precompute sibling bond dividend (price, qty) by day for amort vs coupon.
+    bond_day_siblings: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
     for t in by_type.get("Dividend", []):
         ticker = t.get("ticker") or ""
         if not is_bond(ticker, asset):
             continue
         d = str(t["date"])[:10]
-        bond_day_prices[(d, ticker)].append(money(t.get("price")))
+        bond_day_siblings[(d, ticker)].append(
+            (money(t.get("price")), money(t.get("quantity")))
+        )
 
     # --- Dividends / coupons / amortisation / РЕПО other-accrual ---
     api_repo_emitted: set[tuple[str, str]] = set()
@@ -1237,6 +1424,7 @@ def build_rows(
         if qty > profit and (n is not None or price == 0):
             gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
         if is_bond(ticker, asset):
+            sibs = bond_day_siblings.get((d, ticker), [])
             cat = classify_bond_income(
                 date=d,
                 ticker=ticker,
@@ -1244,7 +1432,8 @@ def build_rows(
                 qty=qty,
                 note=note,
                 csv_idx=csv_idx,
-                sibling_prices=bond_day_prices.get((d, ticker), []),
+                sibling_prices=[p for p, _ in sibs],
+                sibling_qtys=[q for _, q in sibs],
             )
         else:
             cat = CAT_DIV
@@ -1252,6 +1441,9 @@ def build_rows(
             ticker=ticker, qty=qty, profit=profit
         )
         comment = dividend_comment(ticker, price, qty, profit, note, cat, who)
+        # Dec broker CSV DoNotAdjustCash is unreliable; UI dotted / «на другой счёт»
+        # proxy = API quantity > profit (net left the invest account).
+        external_accrual = qty > profit + 0.005
         rows = [
             {
                 "date": date,
@@ -1263,6 +1455,7 @@ def build_rows(
                 "amount_in": None,
                 "payee": who,
                 "comment": comment,
+                "external_accrual": external_accrual,
             }
         ]
         if gap_cat and gap_amt >= 0.01:
@@ -1284,6 +1477,7 @@ def build_rows(
                     "comment": comment if gap_cat == CAT_TAX else (
                         f"Комиссия к выплате {ticker}".strip() if ticker else "Комиссия к выплате"
                     ),
+                    # NDFL/fee crumb stays on invest; flag only the income for bank Перевод.
                 }
             )
         if payout_dest and profit > 0:
@@ -1305,7 +1499,8 @@ def build_rows(
                     "amount": profit,
                     "amount_in": profit,
                     "payee": None,
-                    "comment": f"{ticker}. {payout_label} на другой счёт.{tax_note}",
+                    "comment": f"{payout_label} на другой счёт.{tax_note}",
+                    "external_accrual": True,
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1391,7 +1586,7 @@ def build_rows(
                         "amount": proceeds,
                         "amount_in": None,
                         "payee": who_for(ticker),
-                        "comment": note or f"{ticker}. Погашение {qty:g} шт. × {price:.2f}",
+                        "comment": trade_comment(note, ticker),
                     }
                 ],
             )
@@ -1948,7 +2143,12 @@ def write_workbook(
     shutil.copy(template, out)
     wb = openpyxl.load_workbook(out)
     ws = wb["Операции"]
-    for row in ws.iter_rows(min_row=2, max_row=max(ws.max_row, 2), max_col=11):
+    # Col 12 = Snowball «Начисляется на другой счет» (prepare flag for bank Перевод).
+    if not ws.cell(1, COL_EXTERNAL_ACCRUAL).value:
+        ws.cell(1, COL_EXTERNAL_ACCRUAL, HEADER_EXTERNAL_ACCRUAL)
+    for row in ws.iter_rows(
+        min_row=2, max_row=max(ws.max_row, 2), max_col=COL_EXTERNAL_ACCRUAL
+    ):
         for c in row:
             c.value = None
     date_fmt = r"dd\.mm\.yyyy"
@@ -1976,9 +2176,11 @@ def write_workbook(
         if check:
             cell = ws.cell(i, 11, check)
             if str(check).startswith("DO_NOT_LOAD"):
-                for col in range(1, 12):
+                for col in range(1, COL_EXTERNAL_ACCRUAL + 1):
                     ws.cell(i, col).fill = ORANGE_FILL
                 cell.value = check
+        if r.get("external_accrual"):
+            ws.cell(i, COL_EXTERNAL_ACCRUAL, "Да")
     wb.save(out)
     restore_dropdowns(template, out)
 
@@ -2124,9 +2326,22 @@ def run(args: argparse.Namespace) -> int:
     )
     # DO_NOT_LOAD rows: keep Snowball instrument/payee text when present for
     # human review, but never treat them as merchants to create (not loaded).
+    # Only drop a new payee when it appears on DNL rows and on no loadable row
+    # (shared names like UNAC buy+transfer must still block --forbid-new-payees).
+    loadable_payees = {
+        r.get("payee")
+        for r in rows
+        if r.get("payee")
+        and not str(r.get("check") or "").startswith("DO_NOT_LOAD")
+    }
     for r in rows:
-        if str(r.get("check") or "").startswith("DO_NOT_LOAD") and r.get("payee") in new_payees:
-            new_payees.discard(r["payee"])
+        payee = r.get("payee")
+        if (
+            str(r.get("check") or "").startswith("DO_NOT_LOAD")
+            and payee in new_payees
+            and payee not in loadable_payees
+        ):
+            new_payees.discard(payee)
 
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 

@@ -445,12 +445,12 @@ def test_apply_invest_comment_tags_fee_and_redeem():
         {
             "cat": CAT_REDEEM,
             "payee": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026",
-            "comment": "RU000A10BJ02. Погашение 3 шт. × 7499.95",
+            "comment": "Погашение 3 шт. × 7499.95",
         },
     ]
     apply_invest_comment_tags(rows, asset={"RU000A10BJ02": "Bond"}, hname={}, tag_by_payee=tags)
     assert rows[0]["comment"] == "#Assets #Bonds #ALRS #RU000A10BJ02"
-    assert rows[1]["comment"].startswith("#Assets #Bonds #ALRS #RU000A10BJ02 ")
+    assert rows[1]["comment"] == "#Assets #Bonds #ALRS #RU000A10BJ02 Погашение 3 шт. × 7499.95"
 
 
 def test_trade_comment_prefers_snowball_note():
@@ -484,6 +484,124 @@ def test_trade_comment_prefers_snowball_note():
     assert rows[0]["comment"] == "#Assets #Stocks #IRAO Перевод активов"
 
 
+def test_dividend_comment_note_only_no_invented_payout():
+    from cifra_to_dzen import (
+        CAT_COUPON,
+        CAT_REDEEM,
+        apply_invest_comment_tags,
+        dividend_comment,
+        index_csv,
+        note_for,
+        prefix_comment_tags,
+    )
+
+    # No Snowball Note → no invented «Выплата на 1 цб…».
+    assert (
+        dividend_comment(
+            "RU000A10CR50", 0.0, 202.5, 176.5, "", CAT_COUPON, "RU000A10CR50 ГТЛК купон"
+        )
+        is None
+    )
+    tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", None)
+    assert tagged == "#Assets #Bonds #ГТЛК #RU000A10CR50"
+
+    # Real Snowball Note kept as-is — even when it itself mentions «на 1 цб».
+    note = (
+        "09.12.26 выплачены купоны по облигациям ГТЛК 2P-10 "
+        "(ISIN RU000A10CR50) 176,50р (13,5р на 1 цб) на банковский счёт"
+    )
+    body = dividend_comment(
+        "RU000A10CR50", 0.0, 202.5, 176.5, note, CAT_COUPON, "payee"
+    )
+    assert body == note
+    assert "К зачислению" not in body  # our synthetic marker, not Snowball
+    tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", body)
+    assert tagged == f"#Assets #Bonds #ГТЛК #RU000A10CR50 {note}"
+
+    rows = [
+        {
+            "cat": CAT_COUPON,
+            "payee": "RU000A10CR50 ГТЛК купон",
+            "comment": body,
+        }
+    ]
+    apply_invest_comment_tags(
+        rows,
+        asset={"RU000A10CR50": "Bond"},
+        hname={},
+        tag_by_payee={"RU000A10CR50 ГТЛК купон": "#Assets #Bonds #ГТЛК #RU000A10CR50"},
+    )
+    assert rows[0]["comment"] == f"#Assets #Bonds #ГТЛК #RU000A10CR50 {note}"
+
+    # note_for: CSV Note survives API price=0 vs CSV per-share mismatch via dt fallback.
+    csv_idx = index_csv(
+        [
+            {
+                "Event": "DIVIDEND",
+                "Date": "2026-12-09",
+                "Symbol": "RU000A10CR50",
+                "Price": "13.5",
+                "Quantity": "202.5",
+                "Note": note,
+            }
+        ]
+    )
+    assert note_for(csv_idx, "2026-12-09", "RU000A10CR50", 0.0, 202.5) == note
+    assert note_for(csv_idx, "2026-12-09", "RU000A10CR50", 99.0, 1.0) == note
+
+    # Amort without Note: still no invented DRAW / per-share text.
+    assert (
+        dividend_comment(
+            "RU000A10C3F4",
+            0.0,
+            508.02,
+            508.02,
+            "",
+            CAT_REDEEM,
+            "RU000A10C3F4 СплитФинанс купон",
+        )
+        is None
+    )
+
+
+def test_normalize_tag_prefix_strips_duplicate_assets():
+    from cifra_to_dzen import normalize_tag_prefix
+
+    assert (
+        normalize_tag_prefix(
+            "#Assets #Bonds #AQUA #RU000A107W48 #Assets #Stocks #AQUA"
+        )
+        == "#Assets #Bonds #AQUA #RU000A107W48"
+    )
+
+
+def test_same_day_dual_cash_qty_without_prices():
+    """API cash-denominated duals (price=0): larger qty = Амортизация → Погашение."""
+    csv_idx = {"amort_keys": set(), "repay_keys": set(), "notes": {}}
+    amort = classify_bond_income(
+        date="2026-11-30",
+        ticker="RU000A10C3F4",
+        price=0.0,
+        qty=508.02,
+        note="",
+        csv_idx=csv_idx,
+        sibling_prices=[0.0, 0.0],
+        sibling_qtys=[508.02, 64.44],
+    )
+    coupon = classify_bond_income(
+        date="2026-11-30",
+        ticker="RU000A10C3F4",
+        price=0.0,
+        qty=64.44,
+        note="",
+        csv_idx=csv_idx,
+        sibling_prices=[0.0, 0.0],
+        sibling_qtys=[508.02, 64.44],
+    )
+    assert amort == CAT_REDEEM
+    assert coupon == CAT_COUPON
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -514,6 +632,9 @@ if __name__ == "__main__":
     test_etf_isin_not_treated_as_bond()
     test_apply_invest_comment_tags_fee_and_redeem()
     test_trade_comment_prefers_snowball_note()
+    test_dividend_comment_note_only_no_invented_payout()
+    test_normalize_tag_prefix_strips_duplicate_assets()
+    test_same_day_dual_cash_qty_without_prices()
     _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
     _p.mkdir(parents=True, exist_ok=True)
     test_load_api_transactions_splits_mixed_pages(_p)

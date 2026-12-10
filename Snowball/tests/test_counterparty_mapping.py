@@ -256,3 +256,19 @@ def test_ticker_required_in_stock_merchant():
     name2, is_new2 = resolve_counterparty("Интер РАО", spr, ticker="IRAO")
     assert not is_new2
     assert name2 == "Интер РАО IRAO"
+
+
+def test_t_bonds_merchants_and_force_bond():
+    from cifra_to_dzen import COUNTERPARTY_MAP, is_bond, FORCE_BOND_TICKERS
+
+    assert COUNTERPARTY_MAP["RU000A10BVW6"] == "RU000A10BVW6"
+    assert COUNTERPARTY_MAP["SIBN6P2"] == (
+        "SIBN6P2 Газпром Нефть купон 6,16¥ до 16.01.2027"
+    )
+    assert COUNTERPARTY_MAP["UNAC"] == (
+        "UNAC Объединенная авиастроительная корпорация"
+    )
+    assert "SIBN6P2" in FORCE_BOND_TICKERS
+    # Holdings may label SIBN6P2 as Custom — still a bond (coupons).
+    assert is_bond("SIBN6P2", {"SIBN6P2": "Custom"}) is True
+    assert is_bond("UNAC", {"UNAC": "Stock"}) is False
