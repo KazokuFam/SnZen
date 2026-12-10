@@ -1011,9 +1011,11 @@ def is_repo_other_accrual(
     if re.search(r"РЕПО", note or "", re.I):
         return True
     if price == 0 and total == 0:
-        # Coupons sometimes land with blank price/total but qty == profit (cash).
-        # Only treat as РЕПО when there is no positive coupon cash signal.
-        if qty > 0 and profit > 0 and abs(qty - profit) < 0.015:
+        # Cash-denominated Dividend/coupon rows (qty = «Всего получено»).
+        # qty≈profit → untaxed coupon/div; qty>profit with whole-ruble gap → taxed
+        # dividend/coupon. Neither is РЕПО — real РЕПО is keyed via CSV Note /
+        # OTHER_INCOME (repo_keys) or an explicit «РЕПО» note above.
+        if qty > 0 and profit > 0:
             return False
         return True
     # After CSV cutoff: tiny totalAmount + commission crumbs, profit ≈ qty − commission.
@@ -1230,7 +1232,9 @@ def build_rows(
 
         n = shares_of(price, qty)
         gap_cat, gap_amt = (None, 0.0)
-        if n is not None and qty > profit:
+        # Per-share payouts (price>0, shares known) or cash-denominated rows
+        # (price==0: qty=gross, profit=net) → split qty−profit into НДФЛ/fee.
+        if qty > profit and (n is not None or price == 0):
             gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
         if is_bond(ticker, asset):
             cat = classify_bond_income(
@@ -2118,11 +2122,11 @@ def run(args: argparse.Namespace) -> int:
         maturity=maturity,
         tag_by_payee=tag_by_payee,
     )
-    # DO_NOT_LOAD rows must not invent merchants (transfers/adjustments).
+    # DO_NOT_LOAD rows: keep Snowball instrument/payee text when present for
+    # human review, but never treat them as merchants to create (not loaded).
     for r in rows:
         if str(r.get("check") or "").startswith("DO_NOT_LOAD") and r.get("payee") in new_payees:
             new_payees.discard(r["payee"])
-            r["payee"] = None
 
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 

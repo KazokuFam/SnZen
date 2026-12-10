@@ -242,6 +242,24 @@ def test_bond_coupon_blank_price_total_not_repo():
     )
 
 
+def test_taxed_stock_dividend_blank_price_not_repo():
+    """Т_Акции stock dividends: price=total=0, qty>profit (NDFL) — not РЕПО."""
+    assert not is_repo_other_accrual(
+        date="2025-07-22",
+        ticker="MTSS",
+        price=0.0,
+        qty=700.0,
+        total=0.0,
+        profit=616.0,
+        commission=0.0,
+        note="",
+        repo_keys=set(),
+    )
+    cat, amt = classify_payout_gap(700.0, 616.0, 0.0)
+    assert cat == "Госуслуги  / НДФЛ"
+    assert amt == 84.0
+
+
 def test_stock_as_dividend_buy_c6ye_signature():
     """API Buy with profit==totalAmount is UI «Выплата в виде акций»."""
     assert is_stock_as_dividend_buy(
@@ -484,6 +502,7 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
     test_bond_coupon_blank_price_total_not_repo()
+    test_taxed_stock_dividend_blank_price_not_repo()
     test_stock_as_dividend_buy_c6ye_signature()
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
