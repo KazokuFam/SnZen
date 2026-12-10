@@ -44,4 +44,30 @@ Generated: **2026-12-10 18:12 Europe/Moscow** (DNL payees + stock-div→Диви
 | 2026-10-16 | GMKN | 92,50 | 80,50 | 12,00 |
 | **Σ** | | **9 921,66** | **8 665,66** | **1 256,00** |
 
+## DoNotAdjustCash / «Начисляется на другой счёт»
+
+Source CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Т_Акции_фонды_2026-12-10.csv`  
+Portfolio `019bb881-f5c3-75d4-99c7-dc9621d3fa7f`. Checked **2026-12-10 18:52 Europe/Moscow**.
+
+**External payout (div/coupon «на другой счёт»): none.** All 61 DIVIDEND/COUPON rows have `DoNotAdjustCash=False`.
+
+`DoNotAdjustCash=True` = **12** rows — asset/cash transfers + balance adj (mapped to orange `DO_NOT_LOAD` in xlsx), not bank-side accruals:
+
+| Date | Type | Ticker | Amount ₽ | Note |
+|---|---|---|---:|---|
+| 2023-02-02 | CASH_IN | RUB | ~0 | корректировка баланса валюты |
+| 2025-07-18 | SELL | RU000A1017J5 | 36 880,90 | Перевод активов |
+| 2025-07-18 | SELL | RU000A1053W3 | 18 867,00 | Перевод активов |
+| 2025-07-18 | SELL | RU000A10C2L4 | 6 066,00 | Перевод активов |
+| 2025-07-18 | SELL | SU26233RMFS5 | 5 938,00 | Перевод активов |
+| 2025-07-18 | BUY | UNAC | 530,00 (xlsx 527) | Перевод активов |
+| 2025-07-18 | CASH_EXPENSE | RUB | 67 751,90 | Перевод активов (bonds) |
+| 2025-07-18 | CASH_GAIN | RUB | 5 596,60 | Перевод активов IRAO и UNAC |
+| 2025-07-18 | CASH_EXPENSE | RUB | 4,02 | Корректировка баланса |
+| 2025-08-18 | BUY | IRAO | 5 072,00 (xlsx 5 069,60) | Перевод активов |
+| 2026-03-11 | CASH_OUT | RUB | 100,00 | Перевод денег между счетами |
+| 2026-10-23 | SELL | SBERP | 0 | Перевод в Сбер |
+
+Amount ₽ for BUY/SELL = Price×Quantity from CSV.
+
 Full narrative: store `docs/t-stocks-funds-export.md`.
