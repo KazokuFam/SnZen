@@ -16,7 +16,7 @@ Generated: **2026-12-11 01:14 Europe/Moscow**
 | Tags refresh | **139** counterparties; **2909** tagged / **3106** invest txs |
 | Posted this load | **992** created |
 | Skipped | **52** already in Dzen + **0** DO_NOT_LOAD |
-| DNA convert | **11/13** nets → Перевод Σ **5 677.69**; misses **[{'date': '2025-01-13', 'ticker': 'OZPH', 'gross': 12.6, 'tax': 2.0, 'net': 10.6, 'payee': 'Озон Фармацевтика OZPH', 'comment': '#Assets #Stocks #OZPH', 'cat': 'Инвестиции / Дивиденды'}, {'date': '2024-06-28', 'ticker': 'MOEX', 'gross': 867.5, 'tax': 113.0, 'net': 754.5, 'payee': 'Московская биржа MOEX', 'comment': '#Assets #Stocks #MOEX', 'cat': 'Инвестиции / Дивиденды'}]** |
+| DNA convert | **reverted** (was 11/13→Перевод Σ5 677.69; invest OUTs **0**; Tinkoff Дивиденды); misses **[{'date': '2025-01-13', 'ticker': 'OZPH', 'gross': 12.6, 'tax': 2.0, 'net': 10.6, 'payee': 'Озон Фармацевтика OZPH', 'comment': '#Assets #Stocks #OZPH', 'cat': 'Инвестиции / Дивиденды'}, {'date': '2024-06-28', 'ticker': 'MOEX', 'gross': 867.5, 'tax': 113.0, 'net': 754.5, 'payee': 'Московская биржа MOEX', 'comment': '#Assets #Stocks #MOEX', 'cat': 'Инвестиции / Дивиденды'}]** |
 | Post-load fix | OZPH **10** txs remapped Дивиденды→Актив/Комиссия/НДФЛ (Dzen auto-reclass); merchants **0** |
 | Errors / blockers | none (merchants **0**) |
 
@@ -237,20 +237,18 @@ Amounts: Snowball / Dzen / Δ. DNA transfers omitted from per-asset (no merchant
 
 ## Transfer reconcile (Перевод)
 
-See also: [t-iis-transfer-reconcile.md](t-iis-transfer-reconcile.md).
+See also: [t-iis-transfer-reconcile.md](t-iis-transfer-reconcile.md) · [t-iis-dna-bank-convert.md](t-iis-dna-bank-convert.md).
 
-**UI bridge:** Snowball Перевод **7 267 587,11** (cash) vs Dzen ПЕРЕВОДЫ **+7 261 909,42** (**net** IN−OUT). Gap **5 677,69** = DNA bank convert OUT — not a missing cash transfer.
-
-Snowball SoT cash = xlsx loadable Перевод (**35**, Σ **7 267 587.11**, OUT **0**). DNA matched nets (**11**, Σ **5 677.69**) are Dzen OUTs only.
+**Correction 2026-12-11 01:31:** reverted **11** DNA Перевод legs on `И_Т_ИИС` (Σ **5 677.69**) → Tinkoff pure Дивиденды. Invest must not show DNA OUTs.
 
 | Metric | Snowball | Dzen | Δ |
 |---|---:|---:|---:|
 | IN | 7 267 587.11 | 7 267 587.11 | **0.00** |
-| OUT | 0 (+ DNA 5 677.69) | 5 677.69 | **0.00** vs DNA |
-| Net (IN−OUT) | 7 267 587.11 | **7 261 909.42** | −5 677.69 (= DNA) |
-| Abs (IN+OUT) | 7 267 587.11 | 7 273 264.80 | +5 677.69 |
+| OUT | 0.00 | **0.00** | **0.00** |
+| Net (IN−OUT) | 7 267 587.11 | **7 267 587.11** | **0.00** |
 
-Fingerprint: matched **46**/46 (35 xlsx + 11 DNA); Snowball-only **0**; Dzen-only **0**. DNA misses OZPH **10.60** + MOEX **754.50** not invented.
+Fingerprint: xlsx **35**/35; DNA invest OUTs **0**; mismatches beyond DNA **0**. Misses OZPH **10.60** + MOEX **754.50** not invented.
+
 
 
 ## Notes

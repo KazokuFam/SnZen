@@ -1,73 +1,68 @@
 # Transfer reconcile: `Т_ИИС` ↔ `И_Т_ИИС`
 
-Generated: **2026-12-11 01:29 Europe/Moscow**
+Generated: **2026-12-11 01:31 Europe/Moscow** (after DNA invest-OUT revert)
 
-**Snowball = source of truth. No invented bank Перевод.**
+**Snowball = source of truth. No invented bank Перевод. No DNA OUTs on invest.**
 
-## Screenshots bridge
+## Screenshots bridge (after fix)
 
 | Source | Number | Meaning |
 |---|---:|---|
-| Snowball UI **Перевод** | **7 267 587,11** | Cash transfers abs (loadable xlsx IN; **0** OUT in SoT cash) |
-| Dzen UI **ПЕРЕВОДЫ +** | **+7 261 909,42** | **Net** = IN − OUT (not gross abs) |
-| Gap SB − Dzen UI | **5 677,69** | Exactly DNA bank convert OUT Σ |
+| Snowball UI **Перевод** | **7 267 587,11** | Cash transfers (xlsx IN) |
+| Dzen UI **ПЕРЕВОДЫ +** | **+7 267 587,11** | **Net** IN − OUT (= cash IN; DNA outs removed) |
+| Gap | **0** | — |
 
-```
-Dzen net  7 261 909,42  =  IN 7 267 587,11  −  OUT 5 677,69 (DNA×11)
-Snowball  7 267 587,11  =  cash Перевод only (DNA dividends stay Дивиденды in SB)
-```
+Earlier screenshot **+7 261 909,42** was IN − DNA OUT **5 677,69**; those DNA legs are **reverted**.
 
 ## Net vs gross
 
-| Metric | Snowball SoT | Dzen live | Δ |
+| Metric | Snowball | Dzen live | Δ |
 |---|---:|---:|---:|
 | IN | 7 267 587.11 | 7 267 587.11 | **0.00** |
-| OUT | 0.00 (+ DNA expected 5 677.69 after convert) | 5 677.69 | **0.00** vs DNA matched |
-| **Net (IN−OUT)** | 7 267 587.11 | **7 261 909.42** | −5 677.69 (= DNA OUT) |
-| Abs (IN+OUT) | 7 267 587.11 | 7 273 264.80 | +5 677.69 (= DNA OUT) |
+| OUT | 0.00 | **0.00** | **0.00** |
+| **Net** | **7 267 587.11** | **7 267 587.11** | **0.00** |
 
-Fingerprint: xlsx transfers **35** + DNA OUT **11** = **46** Dzen ops; matched **46/46**; Dzen-only **0**; Snowball-only **0**.
+Fingerprint: **35**/35 xlsx; DNA invest OUTs **0**.
 
-## DNA bank conversions (11)
+## DNA policy
 
-Invest accruals kept as **Дивиденды + НДФЛ**. Matching Tinkoff incomes mutated → Перевод `И_Т_ИИС`→`Tinkoff`.
+- Invest: keep gross **Дивиденды + НДФЛ** — never convert invest accruals to Перевод.
+- Bank: DNA matching Tinkoff incomes stay **Дивиденды** (bank-side equivalent; dual-leg Перевод invest→bank would create forbidden invest OUT).
+- Misses: do not invent.
 
-| Date | Ticker | Gross | Tax | Net |
-|---|---|---:|---:|---:|
-| 2026-10-07 | OZPH | 34.3 | 4.0 | 30.3 |
-| 2026-08-04 | VTBR | 1116.65 | 142.0 | 974.65 |
-| 2026-07-23 | MOEX | 978.5 | 127.0 | 851.5 |
-| 2026-07-13 | OZPH | 18.9 | 3.0 | 15.9 |
-| 2026-06-08 | OZPH | 18.9 | 3.0 | 15.9 |
-| 2026-01-15 | OZPH | 18.9 | 2.0 | 16.9 |
-| 2025-10-09 | OZPH | 16.54 | 2.0 | 14.54 |
-| 2025-07-25 | MOEX | 1305.5 | 169.0 | 1136.5 |
-| 2025-07-25 | VTBR | 2941.7 | 353.0 | 2588.7 |
-| 2025-07-08 | OZPH | 19.6 | 3.0 | 16.6 |
-| 2025-06-09 | OZPH | 18.2 | 2.0 | 16.2 |
-| **Σ** | | | | **5677.69** |
+### Former convert (reverted)
 
-## DNA misses (not converted — do not invent)
+| Date | Ticker | Net | Status |
+|---|---|---:|---|
+| 2026-10-07 | OZPH | 30.3 | reverted → Tinkoff Дивиденды |
+| 2026-08-04 | VTBR | 974.65 | reverted → Tinkoff Дивиденды |
+| 2026-07-23 | MOEX | 851.5 | reverted → Tinkoff Дивиденды |
+| 2026-07-13 | OZPH | 15.9 | reverted → Tinkoff Дивиденды |
+| 2026-06-08 | OZPH | 15.9 | reverted → Tinkoff Дивиденды |
+| 2026-01-15 | OZPH | 16.9 | reverted → Tinkoff Дивиденды |
+| 2025-10-09 | OZPH | 14.54 | reverted → Tinkoff Дивиденды |
+| 2025-07-25 | MOEX | 1136.5 | reverted → Tinkoff Дивиденды |
+| 2025-07-25 | VTBR | 2588.7 | reverted → Tinkoff Дивиденды |
+| 2025-07-08 | OZPH | 16.6 | reverted → Tinkoff Дивиденды |
+| 2025-06-09 | OZPH | 16.2 | reverted → Tinkoff Дивиденды |
+| **Σ** | | **5677.69** | |
 
-Invest gross+НДФЛ OK on `И_Т_ИИС`. No matching Tinkoff Доход → **no** bank Перевод created.
+### DNA misses
 
 | Date | Ticker | Gross | Tax | Net |
 |---|---|---:|---:|---:|
 | 2025-01-13 | OZPH | 12.6 | 2.0 | 10.6 |
 | 2024-06-28 | MOEX | 867.5 | 113.0 | 754.5 |
-| **Σ** | | | | **765.10** |
-
-If those bank incomes appear later, convert in place; until then they correctly stay out of Перевод.
 
 ## Mismatches beyond DNA
 
-**None.** No Dzen-only / Snowball-only transfer ops outside xlsx cash + DNA matched nets.
+**None.**
 
 ## Checks
 
 | Check | Result |
 |---|---|
 | Invented bank Перевод | **0** |
-| DNA invest→Перевод on invest side | **never** (gross+НДФЛ kept) |
-| Dzen UI net = IN − DNA OUT | **yes** (= screenshot) |
-| SB UI = Dzen IN | **yes** |
+| DNA invest→Перевод OUT | **0** (reverted) |
+| Tinkoff DNA txs | **11**/11 pure Дивиденды + merchant + comment |
+| Dzen net = SB cash | **yes** |

@@ -1,34 +1,21 @@
-# DNA bank convert: `И_Т_ИИС` → `Tinkoff`
+# DNA bank convert — `И_Т_ИИС` / Tinkoff
 
-Generated: **2026-12-11 01:14 Europe/Moscow**
+Generated: **2026-12-11 01:31 Europe/Moscow**
 
-Invest accruals kept as Дивиденды + НДФЛ. Bank-side Доход matched by date+net → Перевод `И_Т_ИИС`→`Tinkoff`.
+## Policy (corrected)
 
-| | |
+Invest accruals stay **Дивиденды + НДФЛ** on `И_Т_ИИС`.  
+Do **not** create Перевод `И_Т_ИИС`→`Tinkoff` (that adds invest OUT).  
+Matching Tinkoff incomes remain **Дивиденды** (bank-side record of external payout).
+
+## History
+
+| Step | Result |
 |---|---|
-| DNA nets | **13** |
-| Converted | **11** Σ net **5 677.69** |
-| Misses | **2** |
-| Invented | **0** |
+| Initial convert 2026-12-11 01:05 | **11**/13 → dual-leg Перевод Σ **5 677.69** (misses 2) |
+| Revert 2026-12-11 01:31 | **11** → Tinkoff pure Дивиденды; merchants/comments restored; invest DNA OUTs **0** |
 
-## Converted
-
-| Date | Ticker | Gross | Tax | Net | Bank tx |
-|---|---|---:|---:|---:|---|
-| 2026-10-07 | OZPH | 34.3 | 4.0 | 30.3 | `741b0be6…` |
-| 2026-08-04 | VTBR | 1116.65 | 142.0 | 974.65 | `7c3d3cc2…` |
-| 2026-07-23 | MOEX | 978.5 | 127.0 | 851.5 | `4e472478…` |
-| 2026-07-13 | OZPH | 18.9 | 3.0 | 15.9 | `81d594a1…` |
-| 2026-06-08 | OZPH | 18.9 | 3.0 | 15.9 | `b656d866…` |
-| 2026-01-15 | OZPH | 18.9 | 2.0 | 16.9 | `d3eef7ef…` |
-| 2025-10-09 | OZPH | 16.54 | 2.0 | 14.54 | `166edac4…` |
-| 2025-07-25 | MOEX | 1305.5 | 169.0 | 1136.5 | `d742112b…` |
-| 2025-07-25 | VTBR | 2941.7 | 353.0 | 2588.7 | `14471159…` |
-| 2025-07-08 | OZPH | 19.6 | 3.0 | 16.6 | `9524db99…` |
-| 2025-06-09 | OZPH | 18.2 | 2.0 | 16.2 | `31cecf35…` |
-| **Σ** | | | | **5677.69** | |
-
-## Misses
+## Misses (never invented)
 
 | Date | Ticker | Gross | Tax | Net |
 |---|---|---:|---:|---:|
