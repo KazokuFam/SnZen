@@ -18,7 +18,7 @@ Generated: **2026-12-10 12:40 Europe/Moscow**
 | STOCK_AS_DIVIDEND | **0** |
 | External payouts | **none** (cash matches) |
 | Tags on invest ops | **73/73** start with `#Assets` |
-| Ready for load | **yes** (wait for «Загружай») |
+| Ready for load | **loaded** 2026-12-10 12:58 Europe/Moscow — see `alfa-iis-load.md` |
 
 ## Merchants (exact names)
 
@@ -82,7 +82,7 @@ Note: live CJ92 buy (2025-08-26) used wrong merchant `RU000A100Q35 ПР-Лизи
 - [x] External accruals: none
 - [x] Type + asset reconcile in this report
 - [x] Account-map row appended
-- [ ] Wait for Margo «Загружай» — **no Dzen post**
+- [x] Loaded — see `docs/alfa-iis-load.md` (Δ=0)
 
 ## Sources
 
