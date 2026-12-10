@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2263** txs, **2065** with leading `#tags` (2026-12-10 12:15 Europe/Moscow). Alfa_БС load ensure-rows included.
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2263** txs, **2065** with leading `#tags` (2026-12-10 12:15 Europe/Moscow). Alfa_БС load ensure-rows included. Alfa_ИИС prepare (2026-12-10 12:40 Europe/Moscow): tag rows for C6W2/CCG7/CJ92/DZK8/FWA1 (Margo merchants).
 
 ## Rules
 
@@ -49,9 +49,12 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #SOFL #RU000A10EA08` | `RU000A10EA08` | RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год | 0 |
 | `#Assets #Bonds #WUSH #RU000A106HB4` | `RU000A106HB4` | RU000A106HB4 WUSH купон 29,42 до 02.07.2026 4 в год | 2 |
 | `#Assets #Bonds #WUSH #RU000A10E6D0` | `RU000A10E6D0` | RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год | 11 |
+| `#Assets #Bonds #Абрау #RU000A10C6W2` | `RU000A10C6W2` | RU000A10C6W2 Абрау | 0 |
 | `#Assets #Bonds #АйДиКоллект #RU000A10D4V8` | `RU000A10D4V8` | RU000A10D4V8 АйДи купон 18,49 до 11.11.2027 12 в год | 19 |
 | `#Assets #Bonds #Алиум #RU000A10FWZ8` | `RU000A10FWZ8` | RU000A10FWZ8 АЛИУМ купон 14,79 до 10.08.2028 12 в год | 3 |
 | `#Assets #Bonds #Брусника #RU000A10EC63` | `RU000A10EC63` | RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год | 33 |
+| `#Assets #Bonds #Брусника #RU000A10FWA1` | `RU000A10FWA1` | RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год | 0 |
+| `#Assets #Bonds #Каршеринг #RU000A10CCG7` | `RU000A10CCG7` | RU000A10CCG7 Каршеринг Руссия | 0 |
 | `#Assets #Bonds #ВИС #RU000A102952` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 17 |
 | `#Assets #Bonds #ВИС #RU000A102952 #Assets #Bonds #ВИС #RU000A10292` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 1 |
 | `#Assets #Bonds #ВИС #RU000A1060Y4` | `RU000A1060Y4` | RU000A1060Y4 ВИС купон 32,16 до 31.03.2026 | 9 |
@@ -73,6 +76,8 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #ОйлРесурс #RU000A10AHU1` | `RU000A10AHU1` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 11 |
 | `#Assets #Bonds #ОйлРесурс #RU000A10AHU1 #Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 1 |
 | `#Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10BPN7 Полипласт купон 20,96 до 19.05.2027 12 в год | 35 |
+| `#Assets #Bonds #Полипласт #RU000A10DZK8` | `RU000A10DZK8` | RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год | 0 |
+| `#Assets #Bonds #ПР-Лизинг #RU000A10CJ92` | `RU000A10CJ92` | RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год | 0 |
 | `#Assets #Bonds #РВИЖН #RU000A10B7W1` | `RU000A10B7W1` | RU000A10B7W1 Р-ВИЖН купон 20,14 до 18.03.2028 12 в год | 8 |
 | `#Assets #Bonds #Роделен #RU000A10EQD0` | `RU000A10EQD0` | RU000A10EQD0 Роделен купон 18,08 до 20.03.2028 12 в год | 3 |
 | `#Assets #Bonds #СИБУР #RU000A10C8T4` | `RU000A10C8T4` | RU000A10C8T4 Сибур купон 11,47 до 11.02.2029 12 в год | 8 |

@@ -50,6 +50,20 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["RU000A10EA08"] == (
         "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
     )
+    assert COUNTERPARTY_MAP["RU000A10C6W2"] == "RU000A10C6W2 Абрау"
+    assert COUNTERPARTY_MAP["RU000A10CCG7"] == "RU000A10CCG7 Каршеринг Руссия"
+    assert COUNTERPARTY_MAP["RU000A10CJ92"] == (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10DZK8"] == (
+        "RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10FWA1"] == (
+        "RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год"
+    )
+    assert COUNTERPARTY_MAP["ПР-Лизинг ООО БО 002Р-03"] == (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    )
 
 
 def test_glrx_stock_not_coupon_merchant():

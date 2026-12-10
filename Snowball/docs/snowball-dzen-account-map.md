@@ -16,6 +16,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | Сбер_421HHYF (Инвесткопилка) | `6ff0599b-bd06-46ee-8e3b-6b17a6a42c95` | `И_Сбер_копилка` | `dzenanalytics-import-2026-12-10-sber-421hhyf.xlsx` | 66 | 2026-12-10 00:40:00 | cash `Сбер`; SAFE→`SAFE Фонд Консервативный смарт`; loaded Δ=0 |
 | Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 268 | 2026-12-10 01:07:07 | gross accruals 48 150.86; NDFL 5 266.00; type Δ=0; merchants 0; 2026-12-10 01:06 Europe/Moscow|
 | Альфа_11348798 (БС) | `0197e6f9-ee64-7d33-a84e-de84133a3c82` | `И_Альфа_БС (RUR) 30601810800131348798` | `dzenanalytics-import-2026-12-10-alfa-bs.xlsx` | 59 | 2026-12-10 12:15 | cash `Альфа-банк`; STOCK_AS_DIVIDEND 152.46→accruals; UI Buy/Accruals Δ=0; wait «Загружай» |
+| Альфа_11375658 (ИИС) | `0197e6fb-32ec-7621-bbc9-5d73cd8072ef` | `И_Альфа_ИИС (RUR) 30601810900131375658` | `dzenanalytics-import-2026-12-10-alfa-iis.xlsx` | 80 | 2026-12-10 12:39 | cash `Альфа-банк`; merchants 0 new; coupons 1580.22; no STOCK_AS_DIVIDEND; wait «Загружай» |
 
 ## Related
 

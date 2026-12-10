@@ -1,6 +1,6 @@
 # Export prepare: `Альфа_11375658 (ИИС)` → Dzen `И_Альфа_ИИС`
 
-Generated: **2026-12-10 12:35 Europe/Moscow**
+Generated: **2026-12-10 12:40 Europe/Moscow**
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -11,37 +11,29 @@ Generated: **2026-12-10 12:35 Europe/Moscow**
 | portfolioId | `0197e6fb-32ec-7621-bbc9-5d73cd8072ef` |
 | Dzen account | `И_Альфа_ИИС (RUR) 30601810900131375658` |
 | External cash | `Альфа-банк` |
-| Path | **blocked** — no xlsx until merchants exist |
-| Synth CSV | `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11375658_(ИИС)_2026-12-10.csv` (76 rows) |
-| API cache | `…/agent-tools-alfa-iis` |
-| Ops (expected) | **80** (76 CSV + 4 fee splits) |
-| Missing payees / new merchants | **3** |
-| Merchants created | **0** (never create) |
+| Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-iis.xlsx` |
+| Ops rows | **80** |
+| Missing payees / new merchants | **0** |
+| Merchants created | **0** |
 | STOCK_AS_DIVIDEND | **0** |
-| External payouts (`auto-dividend-external`) | **none** (cash already matches) |
-| Ready for load | **no** — blocked on merchants |
+| External payouts | **none** (cash matches) |
+| Tags on invest ops | **73/73** start with `#Assets` |
+| Ready for load | **yes** (wait for «Загружай») |
 
-## Blocker: create 3 coupon-format merchants
+## Merchants (exact names)
 
-Directory (`Справочники!Контрагенты` as of alfa-bs xlsx 2026-12-10) has no ISIN match for these bonds. **Stop.** Do not reuse same-issuer merchants with a different ISIN.
+| ISIN | Контрагент |
+|---|---|
+| `RU000A10C6W2` | `RU000A10C6W2 Абрау` |
+| `RU000A10CCG7` | `RU000A10CCG7 Каршеринг Руссия` |
+| `RU000A10CJ92` | `RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год` |
+| `RU000A10DZK8` | `RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год` |
+| `RU000A10EC63` | `RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год` |
+| `RU000A10FWA1` | `RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год` |
 
-| ISIN | Snowball name | Proposed Dzen Контрагент | Why not reuse |
-|---|---|---|---|
-| `RU000A10CJ92` | ПР-Лизинг ООО БО 002Р-03 | `RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год` | Live Dzen buy 2025-08-26 wrongly used `RU000A100Q35 ПР-Лизинг` |
-| `RU000A10DZK8` | Полипласт АО П02-БО-13 | `RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год` | `RU000A10BPN7 Полипласт…` is another issue |
-| `RU000A10FWA1` | Брусника 002Р-09 | `RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год` | Separate from `RU000A10EC63 Брусника…` (002Р-06) |
+## Summary by type (xlsx vs live Dzen)
 
-Already OK in directory:
-
-- `RU000A10C6W2 Абрау`
-- `RU000A10CCG7 Каршеринг Руссия`
-- `RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год`
-
-After Margo creates the three names: map them in `COUNTERPARTY_MAP`, refresh tags, write `dzenanalytics-import-2026-12-10-alfa-iis.xlsx`, append account-map, then wait for «Загружай».
-
-## Summary by type (expected xlsx vs live Dzen)
-
-Dry-run exporter totals (Snowball SoT) vs backup `dzenanalytics-backup-2026-12-07_23-29-54` ops on `И_Альфа_ИИС` (11 ops). Δ = Dzen − Snowball.
+Δ = Dzen − Snowball. Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` (11 ops on account).
 
 | Тип | Snowball | Dzen | Δ |
 |---|---:|---:|---:|
@@ -55,7 +47,7 @@ Dry-run exporter totals (Snowball SoT) vs backup `dzenanalytics-backup-2026-12-0
 | Перевод | 7 100.00 | 7 100.00 | 0.00 |
 | **Σ** | **20 480.81** | **10 112.74** | **-10 368.07** |
 
-Live Dzen only has early transfers + 3 first buys + 1 coupon; remaining ops not loaded yet. Buy card = body+NKD (fees split out); no gift/STOCK_AS_DIVIDEND lots.
+Live Dzen only has early transfers + 3 first buys + 1 coupon; rest not loaded yet.
 
 ## Asset-level (qty from holdings; Snow / Dzen / Δ)
 
@@ -68,7 +60,9 @@ Live Dzen only has early transfers + 3 first buys + 1 coupon; remaining ops not 
 | RU000A10EC63 | 2 | 2008.98 / 0 / -2008.98 | — | — | 299.20 / 0 / -299.20 | 6.01 / 0 / -6.01 | — | — |
 | RU000A10FWA1 | 1 | 1000 / 0 / -1000 | — | — | 53.64 / 0 / -53.64 | — | — | — |
 
-## Xlsx composition (expected after merchants)
+Note: live CJ92 buy (2025-08-26) used wrong merchant `RU000A100Q35 ПР-Лизинг` — fix on load/reconcile.
+
+## Xlsx composition
 
 | Type / category | n |
 |---|---:|
@@ -81,18 +75,18 @@ Live Dzen only has early transfers + 3 first buys + 1 coupon; remaining ops not 
 
 ## Ready checklist
 
-- [x] Snowball API cache fetched (`agent-tools-alfa-iis`)
-- [x] Synth CSV written (76 rows); no STOCK_AS_DIVIDEND
-- [x] External accruals: none to convert
-- [x] Type + asset reconcile drafted (prepare vs live)
-- [ ] **Margo creates 3 coupon-format merchants** (table above)
-- [ ] Map new merchants in `cifra_to_dzen.py` `COUNTERPARTY_MAP`
-- [ ] Refresh `snowball-dzen-counterparty-tags.md` from Dzen
-- [ ] Write final xlsx (0 new / 0 yellow) + append account-map
+- [x] Snowball API cache (`agent-tools-alfa-iis`)
+- [x] Synth CSV (76 rows); no STOCK_AS_DIVIDEND
+- [x] Merchants mapped (exact names); **0** new / **0** yellow
+- [x] Tags refreshed (C6W2/CCG7/CJ92/DZK8/FWA1 rows); invest comments tagged
+- [x] External accruals: none
+- [x] Type + asset reconcile in this report
+- [x] Account-map row appended
 - [ ] Wait for Margo «Загружай» — **no Dzen post**
 
 ## Sources
 
-- API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-alfa-iis`
+- Xlsx: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-iis.xlsx`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11375658_(ИИС)_2026-12-10.csv`
-- Tags (refresh before load): `docs/snowball-dzen-counterparty-tags.md`
+- API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-alfa-iis`
+- Tags: `docs/snowball-dzen-counterparty-tags.md`
