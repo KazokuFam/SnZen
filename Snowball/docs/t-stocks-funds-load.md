@@ -39,14 +39,34 @@ Purchases / commissions / coupons / NDFL / transfers: **all match**. Former GLRX
 
 Excel abs **299 907,98** vs UI ПЕРЕВОДЫ **+299 707,98** gap **200** = abs−net on this one OUT 100 (not missing ops).
 
+## Excel Актив pivot vs Dzen UI (orange DNL)
+
+**2026-12-10 18:48 Europe/Moscow.** Excel includes orange `DO_NOT_LOAD|ASSET_XFER` rows in Инвестиции/Актив; Dzen UI (and load) does **not**.
+
+| | Excel (all rows) | Loadable / Dzen UI | Gap = DNL only |
+|---|---:|---:|---:|
+| ДОХОДЫ (sell / Актив доход) | **101 859,80** | **34 107,90** | **+67 751,90** |
+| РАСХОДЫ (buy / Актив расход) | **344 782,36** | **339 185,76** | **+5 596,60** |
+
+### Transfer sells **2025-07-18** (Σ **67 751,90**)
+
+| Дата | Ticker / ISIN | Amount | Контрагент | Comment |
+|---|---|---:|---|---|
+| 2025-07-18 | `RU000A1017J5` | 36 880,90 | RU000A1017J5 SIBN… | ASSET_XFER Перевод активов |
+| 2025-07-18 | `RU000A1053W3` | 18 867,00 | RU000A1053W3 | ASSET_XFER Перевод активов |
+| 2025-07-18 | `RU000A10C2L4` | 6 066,00 | RU000A10C2L4 Сэтл… | ASSET_XFER Перевод активов |
+| 2025-07-18 | `SU26233RMFS5` | 5 938,00 | ОФЗ 26233… | ASSET_XFER Перевод активов |
+| 2026-10-23 | `SBERP` | 0,00 | Сбербанк SBER SBERP | ASSET_XFER Перевод в Сбер |
+
+### Transfer buys UNAC / IRAO (Σ **5 596,60**)
+
+| Дата | Ticker | Amount | Контрагент | Comment |
+|---|---|---:|---|---|
+| 2025-07-18 | `UNAC` | 527,00 | Об.авиастр.корп. UNAC | ASSET_XFER Перевод активов |
+| 2025-08-18 | `IRAO` | 5 069,60 | Интер РАО IRAO | ASSET_XFER Перевод активов |
+
+**Every** Excel-only Актив buy/sell vs live Dzen is in the two tables above (7 orange rows). Market buys/sells match Dzen.
+
 ## Historical Dzen-only (at load 18:18 — no longer present)
 
-Were pre-existing; removed after load (ops 429→420 with Cash_Out + cleanup). Listed for audit:
-
-**Актив (покупка)** — 2023-07-28 TMOS 386,70 · 2023-09-27 GLRX БО-01 8 861,22 · 2023-10-06 GLRX БО-01 9 767,90
-
-**Комиссия** — 2023-09-27 GLRX 3,50 · 2023-10-06 GLRX 3,83 · 2024-02-21 LQDT 26,99
-
-**Купоны** — 2024-11-19 GLRX БО-01 663,10
-
-**НДФЛ** — 2024-01-10 ФНС 63 · 2025-01-01 ФНС 7 + 750
+Were pre-existing; removed after load. Audit: TMOS/GLRX buys+fees, LQDT fee, GLRX coupon, ФНС НДФЛ — see store doc.
