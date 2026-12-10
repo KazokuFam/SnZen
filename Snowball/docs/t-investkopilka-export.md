@@ -18,7 +18,7 @@ Generated: **2026-12-10 13:57 Europe/Moscow**
 | STOCK_AS_DIVIDEND | **0** |
 | External payouts | **none** |
 | Tags on invest ops | **132/132** start with `#Assets #ETF #TRUR` |
-| Ready for load | **yes** (wait for «Загружай») |
+| Ready for load | **loaded** 2026-12-10 14:50 Europe/Moscow — see `t-investkopilka-load.md` |
 
 ## Merchants (exact names)
 
@@ -69,7 +69,7 @@ On load, expect transfers + НДФЛ skipped as already in Dzen; post **132** TR
 - [x] External accruals: none
 - [x] Type + asset reconcile in this report
 - [x] Account-map row appended
-- [ ] Load — wait «Загружай»
+- [x] Loaded — see `docs/t-investkopilka-load.md` (Δ=0)
 
 ## Sources
 

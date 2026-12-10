@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **1989** tagged payee-rows from live (**126** counterparties) (2026-12-10 12:58 Europe/Moscow). Alfa_ИИС load ensure-rows for C6W2/CCG7/CJ92/DZK8/FWA1. T_Инвесткопилка ensure-row for `TRUR Вечный портфель` (2026-12-10 13:55 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2322** tagged payee-rows from live (**126** counterparties) (2026-12-10 14:50 Europe/Moscow). T_Инвесткопилка load ensure-row for `TRUR Вечный портфель`.
 
 ## Rules
 
@@ -22,9 +22,10 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 
 | Tags (line prefix) | Instrument | Контрагент (Dzen) | txs |
 |---|---|---|---:|
-| `#Assets #Bonds #AKRN #RU000A10BGH8` | `RU000A10BGH8` | RU000A10BGH8 AKRN купон 6,53$ до 10.11.2027 12 в год | 21 |
-| `#Assets #Bonds #ALRS #RU000A10BJ02` | `RU000A10BJ02` | RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026 | 15 |
+| `#Assets #Bonds #AKRN #RU000A10BGH8` | `RU000A10BGH8` | RU000A10BGH8 AKRN купон 6,53$ до 10.11.2027 12 в год | 33 |
+| `#Assets #Bonds #ALRS #RU000A10BJ02` | `RU000A10BJ02` | RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026 | 23 |
 | `#Assets #Bonds #AQUA #RU000A107W48` | `RU000A107W48` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 28 |
+| `#Assets #Bonds #AQUA #RU000A107W48 #Assets #Stocks #AQUA` | `AQUA` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 2 |
 | `#Assets #Bonds #EUTR #RU000A10CZB9` | `RU000A10CZB9` | RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год | 15 |
 | `#Assets #Bonds #GLRX #RU000A1053W3` | `RU000A1053W3` | RU000A1053W3 | 12 |
 | `#Assets #Bonds #GLRX #RU000A10ATR2` | `RU000A10ATR2` | RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год | 9 |
@@ -44,111 +45,117 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #Bonds #RU000A10AA02` | `RU000A10AA02` | RU000A10AA02 | 17 |
 | `#Assets #Bonds #RU000A10C6M3` | `RU000A10C6M3` | RU000A10C6M3 | 18 |
 | `#Assets #Bonds #RU000A10FAP5` | `RU000A10FAP5` | RU000A10FAP5 ВЭБ.РФ купон 36,82 до 17.06.2028 4 в год | 3 |
-| `#Assets #Bonds #SIBN #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 33 |
+| `#Assets #Bonds #SIBN #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 34 |
 | `#Assets #Bonds #SOFL #RU000A10EA08` | `RU000A10EA08` | RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год | 10 |
 | `#Assets #Bonds #WUSH #RU000A106HB4` | `RU000A106HB4` | RU000A106HB4 WUSH купон 29,42 до 02.07.2026 4 в год | 2 |
 | `#Assets #Bonds #WUSH #RU000A10E6D0` | `RU000A10E6D0` | RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год | 11 |
-| `#Assets #Bonds #Абрау #RU000A10C6W2` | `RU000A10C6W2` | RU000A10C6W2 Абрау | 0 |
-| `#Assets #Bonds #АйДиКоллект #RU000A10D4V8` | `RU000A10D4V8` | RU000A10D4V8 АйДи купон 18,49 до 11.11.2027 12 в год | 16 |
+| `#Assets #Bonds #Абрау #RU000A10C6W2` | `RU000A10C6W2` | RU000A10C6W2 Абрау | 17 |
+| `#Assets #Bonds #АйДиКоллект #RU000A10D4V8` | `RU000A10D4V8` | RU000A10D4V8 АйДи купон 18,49 до 11.11.2027 12 в год | 19 |
 | `#Assets #Bonds #Алиум #RU000A10FWZ8` | `RU000A10FWZ8` | RU000A10FWZ8 АЛИУМ купон 14,79 до 10.08.2028 12 в год | 3 |
-| `#Assets #Bonds #Брусника #RU000A10EC63` | `RU000A10EC63` | RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год | 28 |
-| `#Assets #Bonds #Брусника #RU000A10FWA1` | `RU000A10FWA1` | RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год | 0 |
+| `#Assets #Bonds #Брусника #RU000A10EC63` | `RU000A10EC63` | RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год | 43 |
+| `#Assets #Bonds #Брусника #RU000A10FWA1` | `RU000A10FWA1` | RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год | 4 |
 | `#Assets #Bonds #ВИС #RU000A102952` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 17 |
-| `#Assets #Bonds #ВИС #RU000A1060Y4` | `RU000A1060Y4` | RU000A1060Y4 ВИС купон 32,16 до 31.03.2026 | 6 |
+| `#Assets #Bonds #ВИС #RU000A102952 #Assets #Bonds #ВИС #RU000A10292` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 1 |
+| `#Assets #Bonds #ВИС #RU000A1060Y4` | `RU000A1060Y4` | RU000A1060Y4 ВИС купон 32,16 до 31.03.2026 | 9 |
 | `#Assets #Bonds #ВИС #RU000A106EZ0` | `RU000A106EZ0` | RU000A106EZ0 ВИС купон 34,28 до 25.08.2026 4 р год | 16 |
 | `#Assets #Bonds #ВИС #RU000A107D33` | `RU000A107D33` | RU000A107D33 ВИС купон 47,37 до 09.12.2027 4 в год | 1 |
 | `#Assets #Bonds #ВИС #RU000A10DA41` | `RU000A10DA41` | RU000A10DA41 ВИС купон КС+3,75 до 12.10.2028 12 в год | 8 |
+| `#Assets #Bonds #ГТЛК #RU000A10CR50` | `RU000A10CR50` | RU000A10CR50 ГТЛК купон КС+2,5% до 30.08.2028 12 в год | 36 |
 | `#Assets #Bonds #ГазпромКапитал #RU000A106AT1` | `RU000A106AT1` | RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год | 7 |
-| `#Assets #Bonds #ГазпромКапитал #RU000A10BPP2` | `RU000A10BPP2` | RU000A10BPP2 ГазпромКапитал  купон 5,96$ до 08.05.2029 12 в год | 20 |
+| `#Assets #Bonds #ГазпромКапитал #RU000A10BPP2` | `RU000A10BPP2` | RU000A10BPP2 ГазпромКапитал  купон 5,96$ до 08.05.2029 12 в год | 32 |
+| `#Assets #Bonds #ГазпромНефть #RU000A1017J5` | `RU000A1017J5` | RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год | 8 |
 | `#Assets #Bonds #ГазпромНефть #RU000A10BK17` | `RU000A10BK17` | RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год | 6 |
-| `#Assets #Bonds #ГТЛК #RU000A10CR50` | `RU000A10CR50` | RU000A10CR50 ГТЛК купон КС+2,5% до 30.08.2028 12 в год | 26 |
-| `#Assets #Bonds #Каршеринг #RU000A10CCG7` | `RU000A10CCG7` | RU000A10CCG7 Каршеринг Руссия | 0 |
+| `#Assets #Bonds #Каршеринг #RU000A10CCG7` | `RU000A10CCG7` | RU000A10CCG7 Каршеринг Руссия | 12 |
 | `#Assets #Bonds #НовыеТехнологии #RU000A10CMQ5` | `RU000A10CMQ5` | RU000A10CMQ5 НовТехнологии купон 13,97 до 24.08.2027 12 в год | 9 |
-| `#Assets #Bonds #ОйлРесурс #RU000A10AHU1` | `RU000A10AHU1` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 9 |
 | `#Assets #Bonds #ОФЗ #26229` | `26229` | ОФЗ 26229 | 5 |
 | `#Assets #Bonds #ОФЗ #26241` | `26241` | ОФЗ 26241 купон 47,37 до 17.11.2032 2 в год | 34 |
 | `#Assets #Bonds #ОФЗ #26244` | `26244` | ОФЗ 26244 купон 56,1 до 15.03.2034 2 в год | 22 |
 | `#Assets #Bonds #ОФЗ #SU26233RMFS5` | `SU26233RMFS5` | ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год | 61 |
-| `#Assets #Bonds #ОФЗ #SU26238RMFS4` | `SU26238RMFS4` | ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год | 12 |
+| `#Assets #Bonds #ОФЗ #SU26238RMFS4` | `SU26238RMFS4` | ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год | 16 |
 | `#Assets #Bonds #ОФЗ #SU29021RMFS1` | `SU29021RMFS1` | ОФЗ 29021 купон RUONIA до 27.11.2030 4 в год | 17 |
-| `#Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10BPN7 Полипласт купон 20,96 до 19.05.2027 12 в год | 19 |
-| `#Assets #Bonds #Полипласт #RU000A10DZK8` | `RU000A10DZK8` | RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год | 0 |
-| `#Assets #Bonds #ПР-Лизинг #RU000A10CJ92` | `RU000A10CJ92` | RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год | 0 |
+| `#Assets #Bonds #ОйлРесурс #RU000A10AHU1` | `RU000A10AHU1` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 11 |
+| `#Assets #Bonds #ОйлРесурс #RU000A10AHU1 #Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 1 |
+| `#Assets #Bonds #ПР-Лизинг #RU000A10CJ92` | `RU000A10CJ92` | RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год | 18 |
+| `#Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10BPN7 Полипласт купон 20,96 до 19.05.2027 12 в год | 35 |
+| `#Assets #Bonds #Полипласт #RU000A10DZK8` | `RU000A10DZK8` | RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год | 12 |
 | `#Assets #Bonds #РВИЖН #RU000A10B7W1` | `RU000A10B7W1` | RU000A10B7W1 Р-ВИЖН купон 20,14 до 18.03.2028 12 в год | 8 |
 | `#Assets #Bonds #Роделен #RU000A10EQD0` | `RU000A10EQD0` | RU000A10EQD0 Роделен купон 18,08 до 20.03.2028 12 в год | 3 |
-| `#Assets #Bonds #Сбербанк #RU000A10DS74` | `RU000A10DS74` | RU000A10DS74 Сбербанк купон 12,21 до 03.06.2028 12 в год | 6 |
 | `#Assets #Bonds #СИБУР #RU000A10C8T4` | `RU000A10C8T4` | RU000A10C8T4 Сибур купон 11,47 до 11.02.2029 12 в год | 8 |
 | `#Assets #Bonds #СИБУР #RU000A10CMR3` | `RU000A10CMR3` | RU000A10CMR3 Сибур купон 0,55$ до 08.08.2030 12 в год | 9 |
+| `#Assets #Bonds #СФО #RU000A10CFK2` | `RU000A10CFK2` | RU000A10CFK2 СФО ТБ купон 13,59 до 23.08.2027 12 в год | 5 |
+| `#Assets #Bonds #СФО #RU000A10CFK2 #RU000A10CFK2` | `RU000A10CFK2` | RU000A10CFK2 СФО ТБ купон 13,59 до 23.08.2027 12 в год | 3 |
+| `#Assets #Bonds #СФО #RU000A10FQV9` | `RU000A10FQV9` | RU000A10FQV9 СФО ТБ купон 13,8 до 21.12.2033 12 в год | 2 |
+| `#Assets #Bonds #Сбербанк #RU000A10DS74` | `RU000A10DS74` | RU000A10DS74 Сбербанк купон 12,21 до 03.06.2028 12 в год | 6 |
 | `#Assets #Bonds #СплитФинанс #RU000A10AAQ4` | `RU000A10AAQ4` | RU000A10AAQ4 СплитФинанс купон 10,29 до 27.12.2028 12 в год | 1 |
 | `#Assets #Bonds #СплитФинанс #RU000A10C3F4` | `RU000A10C3F4` | RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год | 27 |
-| `#Assets #Bonds #СФО #RU000A10CFK2` | `RU000A10CFK2` | RU000A10CFK2 СФО ТБ купон 13,59 до 23.08.2027 12 в год | 5 |
-| `#Assets #Bonds #СФО #RU000A10FQV9` | `RU000A10FQV9` | RU000A10FQV9 СФО ТБ купон 13,8 до 21.12.2033 12 в год | 2 |
+| `#Assets #Bonds #СплитФинанс #RU000A10C3F4 #Assets #Bonds` | `RU000A10C3F4` | RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год | 1 |
 | `#Assets #Bonds #СэтлГрупп #RU000A10C2L4` | `RU000A10C2L4` | RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год | 9 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10CLX3` | `RU000A10CLX3` | RU000A10CLX3 УральскаяСталь купон 15,21 до 15.02.2028 12 в год | 8 |
-| `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 16 |
+| `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 25 |
 | `#Assets #Stocks #AFKS` | `AFKS` | АФК Система AFKS | 10 |
-| `#Assets #Stocks #ALRS` | `ALRS` | АЛРОСА ALRS | 48 |
-| `#Assets #Stocks #BANEP` | `BANEP` | Башнефть BANEP | 13 |
+| `#Assets #Stocks #ALRS` | `ALRS` | АЛРОСА ALRS | 51 |
+| `#Assets #Stocks #BANEP` | `BANEP` | Башнефть BANEP | 16 |
 | `#Assets #Stocks #BLNG` | `BLNG` | BLNG Белон | 2 |
 | `#Assets #Stocks #BTBR` | `BTBR` | В2В-РТС BTBR | 1 |
 | `#Assets #Stocks #CBOM` | `CBOM` | CBOM МКБ | 2 |
 | `#Assets #Stocks #DOMRF` | `DOMRF` | ДОМ.РФ DOMRF | 1 |
 | `#Assets #Stocks #ETLN` | `ETLN` | Эталон ETLN | 4 |
 | `#Assets #Stocks #EUTR` | `EUTR` | ЕвроТранс EUTR | 2 |
-| `#Assets #Stocks #FLOT` | `FLOT` | Совкомфлот FLOT | 16 |
+| `#Assets #Stocks #FLOT` | `FLOT` | Совкомфлот FLOT | 20 |
 | `#Assets #Stocks #GAZP` | `GAZP` | Газпром GAZP | 42 |
 | `#Assets #Stocks #GMKN` | `GMKN` | Норильский никель GMKN | 9 |
-| `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 8 |
-| `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 27 |
-| `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 8 |
+| `#Assets #Stocks #IRAO` | `IRAO` | Интер РАО IRAO | 9 |
+| `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 29 |
+| `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 11 |
 | `#Assets #Stocks #MAGE` | `MAGE` | MAGE | 2 |
-| `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 19 |
-| `#Assets #Stocks #MRKP` | `MRKP` | Россети Центр и Приволжье MRKP | 6 |
+| `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 22 |
+| `#Assets #Stocks #MRKP` | `MRKP` | Россети Центр и Приволжье MRKP | 8 |
 | `#Assets #Stocks #MRKV` | `MRKV` | Россети Волга MRKV | 1 |
 | `#Assets #Stocks #MSNG` | `MSNG` | MSNG Мосэнерго | 2 |
-| `#Assets #Stocks #MTSS` | `MTSS` | МТС MTSS | 159 |
-| `#Assets #Stocks #NMTP` | `NMTP` | НМТП NMTP | 23 |
+| `#Assets #Stocks #MTSS` | `MTSS` | МТС MTSS | 163 |
+| `#Assets #Stocks #NMTP` | `NMTP` | НМТП NMTP | 26 |
 | `#Assets #Stocks #OZPH` | `OZPH` | Озон Фармацевтика OZPH | 8 |
 | `#Assets #Stocks #RASP` | `RASP` | Распадская RASP | 6 |
-| `#Assets #Stocks #ROSN` | `ROSN` | Роснефть ROSN | 34 |
+| `#Assets #Stocks #ROSN` | `ROSN` | Роснефть ROSN | 39 |
 | `#Assets #Stocks #RUAL` | `RUAL` | RUAL | 12 |
 | `#Assets #Stocks #SELG` | `SELG` | Селигдар SELG | 2 |
 | `#Assets #Stocks #SGZH` | `SGZH` | Сегежа SGZH | 15 |
-| `#Assets #Stocks #SIBN` | `SIBN` | Газпром нефть SIBN | 5 |
+| `#Assets #Stocks #SIBN` | `SIBN` | Газпром нефть SIBN | 10 |
 | `#Assets #Stocks #SNGSP` | `SNGSP` | Сургутнефтегаз SNGSP | 1 |
+| `#Assets #Stocks #T` | `T` | Т-Технологии T | 2 |
 | `#Assets #Stocks #TRNFP` | `TRNFP` | Транснефть TRNFP | 1 |
-| `#Assets #Stocks #VTBR` | `VTBR` | ВТБ VTBR | 12 |
+| `#Assets #Stocks #VTBR` | `VTBR` | ВТБ VTBR | 14 |
 | `#Assets #Stocks #WUSH` | `WUSH` | ВУШ WUSH | 8 |
 | `#Assets #Stocks #Глоракс #GLRX` | `GLRX` | GLRX Глоракс | 10 |
-| `#Assets #Stocks #Ростелеком` | `` | Ростелеком RTKM RTKMP | 1 |
-| `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 305 |
-| `#Assets #ETF #AKHT` | `ETF` | AKHT БПИФ Альфа Капитал ИТ Лидеры | 1 |
-| `#Assets #ETF #AKMP` | `ETF` | AKMP БПИФ Альфа Денежный рынок Плюс | 1 |
-| `#Assets #ETF #GOLD` | `ETF` | GOLD БПИФ Золото.Биржевой УК ВИМ | 26 |
-| `#Assets #ETF #LQDT` | `ETF` | LQDT БПИФ Ликвидность УК ВИМ | 46 |
+| `#Assets #Stocks #Ростелеком` | `Ростелеком` | Ростелеком RTKM RTKMP | 1 |
+| `#Assets #Stocks #Сбербанк #SBER` | `SBER` | Сбербанк SBER SBERP | 12 |
+| `#Assets #Stocks #Сбербанк #SBERP` | `SBERP` | Сбербанк SBER SBERP | 319 |
+| `#Assets #ETF #AKHT` | `AKHT` | AKHT БПИФ Альфа Капитал ИТ Лидеры | 1 |
+| `#Assets #ETF #AKMP` | `AKMP` | AKMP БПИФ Альфа Денежный рынок Плюс | 1 |
+| `#Assets #ETF #GOLD` | `GOLD` | GOLD БПИФ Золото.Биржевой УК ВИМ | 26 |
+| `#Assets #ETF #LQDT` | `LQDT` | LQDT БПИФ Ликвидность УК ВИМ | 46 |
 | `#Assets #ETF #RU000A1099U0` | `RU000A1099U0` | RU000A1099U0 Современный 9 | 3 |
-| `#Assets #ETF #SAFE` | `ETF` | SAFE Фонд Консервативный смарт | 44 |
-| `#Assets #ETF #SBLB` | `ETF` | SBLB Фонд Долгосрочные гособлигации | 3 |
-| `#Assets #ETF #SBMX` | `ETF` | SBMX Фонд Топ Российских акций | 10 |
-| `#Assets #ETF #SBRB` | `ETF` | SBRB Фонд Корпоративные облигации | 5 |
-| `#Assets #ETF #TPAY` | `ETF` | TPAY Пассивный доход | 4 |
-| `#Assets #ETF #TRUR` | `ETF` | TRUR Вечный портфель | 0 |
-| `#Assets #Token #Binnopharm` | `` | Binnopharm купон 14,79 до 19.03.2027 12 в год | 12 |
-| `#Assets #Token #Ozon` | `` | Ozon купон 15,29 до 09.10.2026 12 в год | 5 |
-| `#Assets #Token #Restore` | `` | Restore купон 13,97 до 15.02.2027 12 в год | 16 |
-| `#Assets #Token #T` | `` | Т-Проекты 11 купон 12,33 до 05.03.2027 12 в год | 2 |
-| `#Assets #Token #T` | `` | Т-Проекты 4 купон 12,33 до 15.02.2027 12 в год | 4 |
-| `#Assets #Token #T` | `` | Т-СП 13% ЦФА | 18 |
-| `#Assets #Token #T` | `` | Т-Технологии T | 17 |
-| `#Assets #Token #YDEX` | `YDEX` | Яндекс YDEX | 8 |
+| `#Assets #ETF #SAFE` | `SAFE` | SAFE Фонд Консервативный смарт | 44 |
+| `#Assets #ETF #SBLB` | `SBLB` | SBLB Фонд Долгосрочные гособлигации | 3 |
+| `#Assets #ETF #SBMX` | `SBMX` | SBMX Фонд Топ Российских акций | 10 |
+| `#Assets #ETF #SBRB` | `SBRB` | SBRB Фонд Корпоративные облигации | 5 |
+| `#Assets #ETF #TPAY` | `TPAY` | TPAY Пассивный доход | 4 |
+| `#Assets #ETF #TRUR` | `TRUR` | TRUR Вечный портфель | 132 |
+| `#Assets #Token #Binnopharm` | `Binnopharm` | Binnopharm купон 14,79 до 19.03.2027 12 в год | 12 |
+| `#Assets #Token #Ozon` | `Ozon` | Ozon купон 15,29 до 09.10.2026 12 в год | 5 |
+| `#Assets #Token #Restore` | `Restore` | Restore купон 13,97 до 15.02.2027 12 в год | 16 |
+| `#Assets #Token #T` | `T` | Т-Проекты 11 купон 12,33 до 05.03.2027 12 в год | 2 |
+| `#Assets #Token #T` | `T` | Т-Проекты 4 купон 12,33 до 15.02.2027 12 в год | 4 |
+| `#Assets #Token #T` | `T` | Т-СП 13% ЦФА | 18 |
+| `#Assets #Token #T` | `T` | Т-Технологии T | 25 |
+| `#Assets #Token #YDEX` | `YDEX` | Яндекс YDEX | 13 |
 | `#Assets #Token #YDEX` | `YDEX` | Яндекс Финтех 78,01 р до 01.04.2027 2 в год | 2 |
-| `#Assets #Token #ВИС` | `` | ЦФА ВИС купон 59.18 до 21.03.2026 | 12 |
-| `#Assets #Token #Медскан` | `` | Медскан 3 18% до 05.03.2027 14,79 | 4 |
-| `#Assets #Token #Медскан` | `` | Медскан 4 17,5% до 30.04.2027 14,38 | 3 |
+| `#Assets #Token #ВИС` | `ВИС` | ЦФА ВИС купон 59.18 до 21.03.2026 | 12 |
+| `#Assets #Token #Медскан` | `Медскан` | Медскан 3 18% до 05.03.2027 14,79 | 4 |
+| `#Assets #Token #Медскан` | `Медскан` | Медскан 4 17,5% до 30.04.2027 14,38 | 3 |
 | `#RU000A106JC8` | `RU000A106JC8` | RU000A106JC8 Роял купон 37,4 до 08.07.2026 4 в год | 19 |
-| `#Богословка` | `` | Богословка | 1 |
-| `#Полбина` | `` | Данила В. | 2 |
-| `#Полбина` | `` | Полбина 56 | 53 |
+| `#НДФЛ_2025` | `НДФЛ_2025` | НДФЛ 2025 | 1 |
+| `#НДФЛ_2025` | `НДФЛ_2025` | Федеральная Налоговая Служба | 1 |
 
 ## Maintenance
 
