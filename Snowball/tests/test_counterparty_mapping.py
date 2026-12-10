@@ -242,6 +242,7 @@ if __name__ == "__main__":
 def test_do_not_load_note_kinds():
     assert do_not_load_kind("Перевод активов") == "ASSET_XFER"
     assert do_not_load_kind("Перевод в Сбер") == "ASSET_XFER"
+    assert do_not_load_kind("Перевод в Альфа") == "ASSET_XFER"
     assert do_not_load_kind("Перевод денег между счетами") == "CASH_XFER"
     assert do_not_load_kind("корректировки баланса по этому активу") == "BALANCE_ADJ"
     assert do_not_load_kind("Пополнение счета") is None

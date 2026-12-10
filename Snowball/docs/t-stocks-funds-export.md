@@ -1,6 +1,6 @@
 # Export prepare: `Т_Акции, фонды` → Dzen `И_Т_Акции`
 
-Generated: **2026-12-10 15:05 Europe/Moscow**
+Generated: **2026-12-10 17:26 Europe/Moscow** (re-export after Margo corrections)
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -12,62 +12,63 @@ Generated: **2026-12-10 15:05 Europe/Moscow**
 | Dzen account | `И_Т_Акции` |
 | External cash | `Tinkoff` |
 | Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-stocks-funds.xlsx` |
-| Ops rows | **411** (399 loadable + **12** `DO_NOT_LOAD`) |
-| Missing payees / new merchants | **4** (blocker — see below) |
+| Ops rows | **410** (**398** loadable + **12** `DO_NOT_LOAD`) |
+| Missing payees / new merchants | **4** (blocker) |
 | Merchants created | **0** |
 | STOCK_AS_DIVIDEND | **0** |
 | External payouts | **none** detected |
-| Ready for load | **NO** — create 4 merchants, then re-prepare; wait «Загружай» |
+| Ready for load | **NO** — create 4 merchants; wait «Загружай» |
+
+## Corrections reflected in this re-export
+
+Snowball API re-pulled 2026-12-10 17:25 Europe/Moscow (`transactionCount=304`).
+
+| Op Margo listed | Status in current Snowball |
+|---|---|
+| 2023-02-02 Cash_Out −9 592.81 balance adj | **Removed** from portfolio (no longer in API) |
+| 2023-02-02 Buy SBERP 71×157.97 balance adj | **Removed** from portfolio |
+| 2026-10-23 Sale SBERP 71 @0 «Перевод в Сбер» | **Present** — now marked `DO_NOT_LOAD\|ASSET_XFER` (was skipped before because proceeds=0) |
 
 ## Blocker: missing Dzen merchants
 
-Never create. Please add (or confirm exact names) in Dzen, then re-run prepare:
+Never create. Still missing (backup + template):
 
-| Need (instrument) | Suggested Контрагент | Why |
-|---|---|---|
-| `TATNP` | `Татнефть TATNP` | Buy 2026-12-07; must contain ticker (not АЗС «Татнефть») |
-| `MAGN` | `ММК MAGN` | Buy 2025-11-17 |
-| `ETLN` | `Эталон ETLN` | Buy/Sell 2026 |
-| `TKVM` | `Квадратные метры TKVM` | Buys 2025-03 |
+| Need | Suggested Контрагент |
+|---|---|
+| `TATNP` | `Татнефть TATNP` |
+| `MAGN` | `ММК MAGN` |
+| `ETLN` | `Эталон ETLN` |
+| `TKVM` | `Квадратные метры TKVM` |
 
-## DO_NOT_LOAD — transfers & balance adjustments
+Xlsx still produced with these rows yellow/`NEW` in missing list; do not load until merchants exist.
 
-Orange rows in xlsx; column **Проверка** = `DO_NOT_LOAD|…`. **Not in load set.**
+## DO_NOT_LOAD — full list (12)
 
-### Balance adjustments (Margo)
+Orange rows; column **Проверка**. Auto-detect via notes matching `корректировк*` / `Перевод активов` / `Перевод денег` / `Перевод в …`.
 
-| Date | Snowball | Amount | Flag | Note |
+| Date | Type in xlsx | Amount | Flag | Note |
 |---|---|---:|---|---|
-| 2023-02-02 | Cash_Out / Withdrawal RUB | 9 592.81 | `BALANCE_ADJ` | корректировки баланса по этой валюте |
-| 2023-02-02 | Buy SBERP 71 × 157.97 | 11 215.87 | `BALANCE_ADJ` | корректировки баланса по этому активу |
-| 2025-07-18 | Cash_Expense | 4.02 | `BALANCE_ADJ` | Корректировка баланса на 03.06.2026 |
-
-### Asset / cash transfers
-
-| Date | Kind | Instrument / cash | Amount | Flag | Note |
-|---|---|---|---:|---|---|
-| 2025-07-18 | Sell | `RU000A1017J5` ×47 | 36 880.90 | `ASSET_XFER` | Перевод активов (→ likely Сбер / bonds) |
-| 2025-07-18 | Sell | `RU000A1053W3` ×19 | 18 867.00 | `ASSET_XFER` | Перевод активов |
-| 2025-07-18 | Sell | `RU000A10C2L4` ×6 | 6 066.00 | `ASSET_XFER` | Перевод активов |
-| 2025-07-18 | Sell | `SU26233RMFS5` ×10 | 5 938.00 | `ASSET_XFER` | Перевод активов |
-| 2025-07-18 | Cash_Expense | RUB | 67 751.90 | `ASSET_XFER` | Перевод активов (bond companion) |
-| 2025-07-18 | Buy | `UNAC` ×1000 | 527.00 | `ASSET_XFER` | Перевод активов |
-| 2025-07-18 | Cash_Gain | RUB | 5 596.60 | `ASSET_XFER` | Перевод активов IRAO и UNAC |
-| 2025-08-18 | Buy | `IRAO` ×1600 | 5 069.60 | `ASSET_XFER` | Перевод активов |
-| 2026-03-11 | Cash_Out | RUB | 100.00 | `CASH_XFER` | Перевод денег между счетами |
-
-Screenshot phrase «Перевод в Сбер» is not a separate Snowball note in the capital CSV; the 2025-07-18 bond outs are the matching asset transfers out of this portfolio.
-
-**Skip Σ in prepare file:** buys 16 812.47 + sells 67 751.90 + cash adj/xfer 9 696.83 (incl. 9 592.81 + 100 + 4.02) + cash companions 73 348.50 (gain/expense legs already listed).
+| 2026-10-23 | Доход / Актив (SBERP ×71 @0) | 0.00 | `ASSET_XFER` | Перевод в Сбер |
+| 2026-03-11 | Перевод (Cash_Out) | 100.00 | `CASH_XFER` | Перевод денег между счетами |
+| 2025-08-18 | Расход / Актив (IRAO ×1600) | 5 069.60 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Доход / Актив (RU000A1017J5 ×47) | 36 880.90 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Доход / Актив (RU000A1053W3 ×19) | 18 867.00 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Доход / Актив (RU000A10C2L4 ×6) | 6 066.00 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Доход / Актив (SU26233RMFS5 ×10) | 5 938.00 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Расход / Актив (UNAC ×1000) | 527.00 | `ASSET_XFER` | Перевод активов |
+| 2025-07-18 | Доход (Cash_Gain) | 5 596.60 | `ASSET_XFER` | Перевод активов IRAO и UNAC |
+| 2025-07-18 | Расход (Cash_Expense) | 67 751.90 | `ASSET_XFER` | Перевод активов (bond companion) |
+| 2025-07-18 | Расход (Cash_Expense) | 4.02 | `BALANCE_ADJ` | Корректировка баланса на 03.06.2026 |
+| 2023-02-02 | Перевод (Cash_In ~0) | 0.00 | `BALANCE_ADJ` | корректировки баланса по этой валюте (6.1e-07) |
 
 ## Summary by type (loadable xlsx vs live Dzen)
 
-Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции` (**200** ops).  
-Δ = Dzen − Snowball loadable. Excludes `DO_NOT_LOAD` rows from Snowball side.
+Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции`.  
+Δ = Dzen − Snowball loadable. `DO_NOT_LOAD` excluded from Snowball side.
 
 | Тип | Snowball (loadable) | Dzen | Δ |
 |---|---:|---:|---:|
-| Актив (продажа) | 63 582.24 | 0.00 | -63 582.24 |
+| Актив (продажа) | 42 773.56 | 0.00 | -42 773.56 |
 | Актив (покупка) | 339 185.76 | 100 738.34 | -238 447.42 |
 | Комиссия | 147.35 | 65.33 | -82.02 |
 | Дивиденды | 157.76 | 3.51 | -154.25 |
@@ -75,51 +76,42 @@ Live = backup `dzenanalytics-backup-2026-12-07_23-29-54` on `И_Т_Акции` (
 | Погашение | 0.00 | 0.00 | 0.00 |
 | НДФЛ | 1 622.00 | 820.00 | -802.00 |
 | Перевод | 299 807.98 | 298 807.98 | -1 000.00 |
-| **Σ** | **715 091.71** | **408 684.66** | **-306 407.05** |
+| **Σ** | **694 283.03** | **408 684.66** | **-285 598.37** |
 
-Перевод Δ −1 000: backup ends 2026-12-07; Snowball still has a later +1 000 Cash_In.
+Перевод Δ −1 000: backup ends 2026-12-07 vs later Cash_In in Snowball.
 
-## Asset-level (qty from holdings; loadable S / Dzen 0 / Δ)
+## Asset-level (qty from holdings; loadable S / Dzen≈0 / Δ)
 
-Top instruments (Dzen invest side mostly empty → Δ ≈ −Snowball):
-
-| Asset | qty | buy S/D/Δ | sell S/D/Δ | div S/D/Δ | coupon S/D/Δ | fee S/D/Δ |
-|---|---:|---|---|---|---|---|
-| MTSS | 260 | 48 939.50 / 0 / -48 939.50 | 1 846 / 0 / -1 846 | — | — | 19.58 / 0 / -19.58 |
-| RU000A1017J5 | 0 | 36 927.61 / 0 / -36 927.61 | — | — | 5 277.68 / 0 / -5 277.68 | 14.67 / 0 / -14.67 |
-| RU000A1053W3 | 0 | 29 743.62 / 0 / -29 743.62 | 13 384 / 0 / -13 384 | — | 4 641.70 / 0 / -4 641.70 | 13.11 / 0 / -13.11 |
-| RUAL | 480 | 22 728.35 / 0 / -22 728.35 | 6 934.50 / 0 / -6 934.50 | — | — | 15.17 / 0 / -15.17 |
-| IRAO | 7700 | 19 799.70 / 0 / -19 799.70 | 5 109.42 / 0 / -5 109.42 | — | — | 9.69 / 0 / -9.69 |
-| MOEX | 120 | 18 550 / 0 / -18 550 | 794.60 / 0 / -794.60 | — | — | 7.42 / 0 / -7.42 |
-| TATNP | 30 | 15 780 / 0 / -15 780 | — | — | — | 6.31 / 0 / -6.31 |
-| TMOS | 2272 | 12 992.45 / 0 / -12 992.45 | — | — | — | — |
-
-Bond buys stay in loadable history; transfer **sells** are `DO_NOT_LOAD` (positions left this Snowball account without a real market sell).
+| Asset | qty | buy S/D/Δ | sell S/D/Δ | notes |
+|---|---:|---|---|---|
+| MTSS | 260 | 48 939.50 / 0 / −… | present | |
+| IRAO | 7700 | loadable buys only | transfer-in 1600 is DO_NOT_LOAD | |
+| SBERP | 0 | real buys loadable | **71 @0 transfer DO_NOT_LOAD** | |
+| TATNP | 30 | 15 780 / 0 / −… | — | merchant missing |
+| MAGN | 50 | 1 218 / 0 / −… | — | merchant missing |
+| ETLN | 0 | buy+sell loadable | — | merchant missing |
+| TKVM | 180 | 657 / 0 / −… | — | merchant missing |
+| UNAC | 1000 | — | — | only transfer buy → DO_NOT_LOAD |
+| Bonds (1017J5/1053W3/C2L4/26233) | 0 | buys loadable | transfer sells DO_NOT_LOAD | |
 
 ## Xlsx composition
 
-| Type / category | n |
+| | n |
 |---|---:|
-| Перевод (cash, loadable) | 107 |
-| Перевод / cash `DO_NOT_LOAD` | 2 |
-| Инвестиции / Актив (loadable) | 142 |
-| Инвестиции / Актив `DO_NOT_LOAD` | 8 |
-| Инвестиции / Комиссия | 106 |
-| Инвестиции / Дивиденды | 23 |
-| Инвестиции / Купоны | 17 |
-| Госуслуги / НДФЛ | 4 |
-| Uncategorised cash gain/expense `DO_NOT_LOAD` | 2 |
-| **Σ** | **411** |
+| Loadable | 398 |
+| `DO_NOT_LOAD\|ASSET_XFER` | 9 |
+| `DO_NOT_LOAD\|CASH_XFER` | 1 |
+| `DO_NOT_LOAD\|BALANCE_ADJ` | 2 |
+| **Σ** | **410** |
 
 ## Ready checklist
 
-- [x] Snowball API cache (`agent-tools-t-stocks-funds`)
-- [x] Synth CSV with transfer/adj Notes
-- [x] `DO_NOT_LOAD` flags (orange + Проверка) for transfers + balance adj
-- [ ] Merchants: **4 missing** — stop
-- [ ] Tags refresh after merchants exist
-- [x] Type + asset reconcile in this report
-- [x] Account-map row appended
+- [x] Re-fetched Snowball API cache after Margo corrections
+- [x] Synth CSV + `DO_NOT_LOAD` (incl. SBERP «Перевод в Сбер» @0)
+- [x] Zero-proceeds transfer sells no longer dropped
+- [ ] Merchants TATNP/MAGN/ETLN/TKVM — still missing
+- [x] Type reconcile in this report
+- [x] Account-map row refreshed
 - [ ] Load — wait «Загружай»
 
 ## Sources
@@ -127,4 +119,4 @@ Bond buys stay in loadable history; transfer **sells** are `DO_NOT_LOAD` (positi
 - Xlsx: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-stocks-funds.xlsx`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Т_Акции_фонды_2026-12-10.csv`
 - API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-t-stocks-funds`
-- Tags: `docs/snowball-dzen-counterparty-tags.md`
+- PR: https://github.com/KazokuFam/SnZen/pull/3

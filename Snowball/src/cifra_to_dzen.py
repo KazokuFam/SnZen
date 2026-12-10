@@ -40,7 +40,7 @@ YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="s
 # Asset/cash transfers and balance adjustments: keep in prepare xlsx, skip on load.
 ORANGE_FILL = PatternFill(start_color="F4B183", end_color="F4B183", fill_type="solid")
 DO_NOT_LOAD_NOTE_RE = re.compile(
-    r"перевод\s+актив|перевод\s+в\s+сбер|перевод\s+денег|корректировк",
+    r"перевод\s+актив|перевод\s+в\s+\S+|перевод\s+денег|корректировк",
     re.I,
 )
 
@@ -391,6 +391,7 @@ def do_not_load_kind(note: str | None) -> str | None:
         return "BALANCE_ADJ"
     if re.search(r"перевод\s+денег", n, re.I):
         return "CASH_XFER"
+    # «Перевод активов», «Перевод в Сбер», … — not market P&L.
     return "ASSET_XFER"
 
 
@@ -1307,7 +1308,13 @@ def build_rows(
             or (price == 0 and is_bond(ticker, asset))
         )
 
-        if price == 0 and is_bond(ticker, asset):
+        excl = lookup_exclude(d, "SELL", ticker, qty, proceeds, price)
+        if not excl:
+            kind = do_not_load_kind(note)
+            if kind:
+                excl = (kind, note)
+
+        if price == 0 and is_bond(ticker, asset) and not excl:
             # Sample: defaulted bond → token income «Инвестиции / Погашение» / Дефолт.
             add_group(
                 date,
@@ -1329,10 +1336,12 @@ def build_rows(
             )
             continue
 
-        if proceeds <= 0:
+        # Zero-price asset transfers (e.g. SBERP «Перевод в Сбер») must still
+        # appear as DO_NOT_LOAD rows; only skip empty non-transfer sells.
+        if proceeds <= 0 and not excl:
             continue
 
-        if is_repay and price > 0:
+        if is_repay and price > 0 and not excl:
             add_group(
                 date,
                 0,
@@ -1374,7 +1383,6 @@ def build_rows(
             continue
 
         sell_who = who_for(ticker)
-        excl = lookup_exclude(d, "SELL", ticker, qty, proceeds, price)
         note_excl = excl[1] if excl else note
         row = {
             "date": date,
@@ -1382,7 +1390,7 @@ def build_rows(
             "cat": CAT_ASSET,
             "debit": None,
             "credit": ACCOUNT,
-            "amount": proceeds,
+            "amount": proceeds if proceeds > 0 else 0.0,
             "amount_in": None,
             "payee": sell_who,
             "comment": ticker,
