@@ -33,20 +33,36 @@ Fingerprint (at load): **419**/419 loadable xlsx matched; **10** Dzen-only ops. 
 
 | | |
 |---|---|
-| Posted | **2026-03-11** **100,00** `И_Т_Акции` → `Tinkoff` |
+| Posted | **2026-03-11** **100,00** out of `И_Т_Акции` |
 | Comment | Перевод денег между счетами. Вывод ДС по поручению клиента |
 | Dzen id | `c0e0aed2-09ad-5584-ae48-9cd5c4935fd6` (created) |
 | Merchants | **0** created |
 | Tags refresh | skipped (cash xfer, no invest payee) |
 
-### Перевод reconcile (after this post)
+### Excel abs **299 907,98** vs Dzen UI ПЕРЕВОДЫ **+299 707,98** → gap **200**
 
-| | Snowball (incl. this xfer) | Dzen | Δ |
+Not two missing ops. **One** 100 ₽ outflow; Excel sums **|amounts|**, UI shows **net** (+in −out).
+
+| Metric | Formula | Amount |
+|---|---|---:|
+| Excel / abs Σ | inflows + outflows | **299 907,98** |
+| Dzen UI ПЕРЕВОДЫ | inflows − outflows | **+299 707,98** |
+| Gap | abs − net = **2 × outflow** | **200** = 2 × **100** |
+
+| Дата | Amount | Direction | Excel (xlsx) | Dzen live | Comment |
+|---|---:|---|---|---|---|
+| **2026-03-11** | **100** | **OUT** | `И_Т_Акции` → `Tinkoff` | `И_Т_Акции` → **`И_Т_Облигации`** | Вывод ДС по поручению клиента |
+
+Inflows only (both sides): **299 807,98**. Other 100 ₽ rows are **IN** and cancel in the gap math: 2025-09-16, 2026-07-17 Tinkoff→И_Т_Акции «Пополнение…».
+
+**Note:** live counterparty is `И_Т_Облигации` (`e6509031-…`), not Excel/`Tinkoff` (`56446950-…`) — flag for Margo; explain-only this turn.
+
+### Abs reconcile (MCP, after post)
+
+| | Snowball abs | Dzen abs | Δ |
 |---|---:|---:|---:|
 | Перевод | **299 907,98** | **299 907,98** | **0** |
-| Transfer ops | 107 (106 loadable + this) | **107** | 0 |
-
-Still DNL amount 0 (no Σ): 2023-02-02 `DO_NOT_LOAD\|BALANCE_ADJ`. Matched 100 ₽ loads: 2025-09-16, 2026-07-17 пополнения.
+| Transfer ops | 107+DNL0 | **107** | — |
 
 ## Dzen-only ops behind Δ
 
