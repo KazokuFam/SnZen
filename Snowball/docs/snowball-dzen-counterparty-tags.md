@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **1989** tagged payee-rows from live (**126** counterparties) (2026-12-10 12:58 Europe/Moscow). Alfa_ИИС load ensure-rows for C6W2/CCG7/CJ92/DZK8/FWA1.
+Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01…2030-12-31 — **1989** tagged payee-rows from live (**126** counterparties) (2026-12-10 12:58 Europe/Moscow). Alfa_ИИС load ensure-rows for C6W2/CCG7/CJ92/DZK8/FWA1. T_Инвесткопилка ensure-row for `TRUR Вечный портфель` (2026-12-10 13:55 Europe/Moscow).
 
 ## Rules
 
@@ -132,6 +132,7 @@ Source snapshot: Zenmoney MCP Инвестиции leaf categories, 2018-01-01�
 | `#Assets #ETF #SBMX` | `ETF` | SBMX Фонд Топ Российских акций | 10 |
 | `#Assets #ETF #SBRB` | `ETF` | SBRB Фонд Корпоративные облигации | 5 |
 | `#Assets #ETF #TPAY` | `ETF` | TPAY Пассивный доход | 4 |
+| `#Assets #ETF #TRUR` | `ETF` | TRUR Вечный портфель | 0 |
 | `#Assets #Token #Binnopharm` | `` | Binnopharm купон 14,79 до 19.03.2027 12 в год | 12 |
 | `#Assets #Token #Ozon` | `` | Ozon купон 15,29 до 09.10.2026 12 в год | 5 |
 | `#Assets #Token #Restore` | `` | Restore купон 13,97 до 15.02.2027 12 в год | 16 |

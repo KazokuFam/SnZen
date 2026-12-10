@@ -17,6 +17,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | Сбер_421C6YE (Облигации) | `1bd818ac-19f2-4128-a3be-129656014dda` | `И_Сбер_421C6YE` | `dzenanalytics-import-2026-12-10-sber-421c6ye.xlsx` | 268 | 2026-12-10 01:07:07 | gross accruals 48 150.86; NDFL 5 266.00; type Δ=0; merchants 0; 2026-12-10 01:06 Europe/Moscow|
 | Альфа_11348798 (БС) | `0197e6f9-ee64-7d33-a84e-de84133a3c82` | `И_Альфа_БС (RUR) 30601810800131348798` | `dzenanalytics-import-2026-12-10-alfa-bs.xlsx` | 59 | 2026-12-10 12:15 | cash `Альфа-банк`; STOCK_AS_DIVIDEND 152.46→accruals; UI Buy/Accruals Δ=0; wait «Загружай» |
 | Альфа_11375658 (ИИС) | `0197e6fb-32ec-7621-bbc9-5d73cd8072ef` | `И_Альфа_ИИС (RUR) 30601810900131375658` | `dzenanalytics-import-2026-12-10-alfa-iis.xlsx` | 80 | 2026-12-10 12:39 | cash `Альфа-банк`; loaded Δ=0; merchants 0; CJ92 merchant fixed; 2026-12-10 12:58 Europe/Moscow |
+| T_Инвесткопилка | `8c555f9f-ae80-4b9b-872b-4f6640b396c4` | `И_Т_Копилка` | `dzenanalytics-import-2026-12-10-t-investkopilka.xlsx` | 669 | 2026-12-10 13:57 | cash `Tinkoff`; TRUR→`TRUR Вечный портфель`; wait «Загружай»; merchants 0; 2026-12-10 13:57 Europe/Moscow |
 
 ## Related
 

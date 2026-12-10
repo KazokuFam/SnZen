@@ -166,6 +166,10 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "SAFE": "SAFE Фонд Консервативный смарт",
     "БПИФ Первая Консерватив": "SAFE Фонд Консервативный смарт",
     "БПИФ Первая Консерватив SAFE": "SAFE Фонд Консервативный смарт",
+    # T_Инвесткопилка: TRUR ETF → Margo-created merchant 2026-12-10.
+    "TRUR": "TRUR Вечный портфель",
+    "TRUR ETF ALL-WEATHER RUB": "TRUR Вечный портфель",
+    "TRUR Вечный портфель": "TRUR Вечный портфель",
     # Альфа_11348798 (БС): Margo-created merchants 2026-12-10.
     "MSNG": "MSNG Мосэнерго",
     "МосЭнерго": "MSNG Мосэнерго",

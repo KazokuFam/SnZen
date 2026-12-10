@@ -43,6 +43,8 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["БПИФ Первая Консерватив SAFE"] == (
         "SAFE Фонд Консервативный смарт"
     )
+    assert COUNTERPARTY_MAP["TRUR"] == "TRUR Вечный портфель"
+    assert COUNTERPARTY_MAP["TRUR ETF ALL-WEATHER RUB"] == "TRUR Вечный портфель"
     assert COUNTERPARTY_MAP["MSNG"] == "MSNG Мосэнерго"
     assert COUNTERPARTY_MAP["RU000A10CZB9"] == (
         "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
