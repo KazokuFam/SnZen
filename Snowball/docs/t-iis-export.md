@@ -1,10 +1,8 @@
 # Export prepare: `Т_ИИС` → Dzen `И_Т_ИИС`
 
-Generated: **2026-12-10 23:59 Europe/Moscow** (comments: tags + Snowball Note only; no invented «Выплата на 1 цб»)
+Generated: **2026-12-11 00:55 Europe/Moscow** (re-export: exact live merchant names + refreshed tags)
 
 **Snowball UI = source of truth. Prepare-only — do NOT load until Margo says «Загружай».**
-
-**Merchants (2026-12-11 00:53 Europe/Moscow recheck):** all **36** previously missing now exist in live Dzen (exact/coupon-format names). Tags map refreshed (**137** counterparties / **2909** tagged rows). Re-export with updated `COUNTERPARTY_MAP` before load if yellow cells remain in the current xlsx.
 
 | | |
 |---|---|
@@ -15,19 +13,26 @@ Generated: **2026-12-10 23:59 Europe/Moscow** (comments: tags + Snowball Note on
 | External cash | `Tinkoff` |
 | Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-iis.xlsx` |
 | Ops rows | **1044** (**1044** loadable + **0** `DO_NOT_LOAD`) |
-| Missing payees / new merchants | **0** still missing (was 36; all found live 2026-12-11) |
-| Merchants created | **0** (by this agent) |
+| Missing payees / new merchants | **0** (`--forbid-new-payees` OK) |
+| Merchants created | **0** |
 | Col «Начисляется на другой счет» | **13** × `Да` (`qty>profit` proxy) |
 | External auto-transfer tickers | **none** (no invented bank Перевод rows) |
-| Ready for load | **wait «Загружай»** (re-export recommended so xlsx uses exact live merchant names) |
+| Tags map | refreshed **2026-12-11 00:53** — **137** cp / **2909** tagged |
+| Ready for load | **yes** — wait «Загружай» |
 
-## Formerly missing merchants — now live (exact Dzen names)
+## Merchants (exact live names)
 
-Rechecked via `search_merchants` **2026-12-11 00:53 Europe/Moscow** — **36/36 found**, **0** still missing.
+Recheck + re-export **2026-12-11**: formerly missing **36/36** mapped to live Dzen; yellow **0**.
 
-| Ticker | Live Контрагент |
+| Ticker | Контрагент |
 |---|---|
 | `JETL` | `JETL` |
+| `SIBN6P3` | `SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год` |
+| `SIBN6P4` | `SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год` |
+| `SU26245RMFS9` | `ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год` |
+| `SU26252RMFS5` | `ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год` |
+| `SU26253RMFS3` | `ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год` |
+| `SU26254RMFS1` | `ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год` |
 | `RU000A106UB7` | `RU000A106UB7` |
 | `RU000A108405` | `RU000A108405 Хромос` |
 | `RU000A109KX6` | `RU000A109KX6 ВИС КС+3,25 до 22.09.2027 4 в год` |
@@ -61,33 +66,20 @@ Rechecked via `search_merchants` **2026-12-11 00:53 Europe/Moscow** — **36/36 
 | `RU000A10G270` | `RU000A10G270 ПКБ купон 14,38 до 29.10.2029 12 в год` |
 | `RU000A10GN92` | `RU000A10GN92 А7 купон 14,38 до 16.11.2028 12 в год` |
 | `RU000A10GR15` | `RU000A10GR15 ВЭБ.РФ купон  до 04.06.2030 4 в год` |
-| `SIBN6P3` | `SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год` |
-| `SIBN6P4` | `SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год` |
 
-## Mapped to existing live merchants
+`SIBN6P3` / `SIBN6P4` → **Купоны** (`FORCE_BOND_TICKERS`).
 
-| Instrument | Контрагент |
-|---|---|
-| `SU26245RMFS9` | `ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год` |
-| `SU26252RMFS5` | `ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год` |
-| `SU26253RMFS3` | `ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год` |
-| `SU26254RMFS1` | `ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год` |
-| `RU000A109098` | `RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год` |
-| `RU000A1094F2` | `RU000A1094F2` |
-| `RU000A10CJ92` | `RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год` |
-| `RU000A10EA08` | `RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год` |
-
-`SIBN6P3` / `SIBN6P4` forced as **bonds** (`FORCE_BOND_TICKERS`) → Купоны, not Дивиденды.
+Also already mapped: `RU000A109098` Позитив, `RU000A1094F2`, `RU000A10CJ92` ПР-Лизинг, `RU000A10EA08` SOFL.
 
 ## Comments / categories
 
 - Comment = Dzen tags + Snowball Note as-is; empty Note → tags only. **0** synth «Выплата на 1 цб».
 - Амортизация / duals → Погашение where applicable; `redeem_rows=19`.
-- DO_NOT_LOAD: **0** (no transfer/adj notes in API/CSV for this portfolio).
+- DO_NOT_LOAD: **0**.
 
 ## «Начисляется на другой счет» (13)
 
-API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиденды + НДФЛ crumbs; **no** bank Перевод rows in xlsx.
+API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиденды + НДФЛ; **no** bank Перевод rows in xlsx.
 
 | Date | Ticker | Gross | Net | Tax |
 |---|---|---:|---:|---:|
@@ -106,7 +98,7 @@ API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиден
 | 2024-06-28 | MOEX | 867.50 | 754.50 | 113.00 |
 | **Σ** | | **7 347.79** | **6 422.79** | **925.00** |
 
-НДФЛ xlsx **925.00** = DNA tax sum (= SB `dividendTaxPaid`).
+НДФЛ xlsx **925.00** = DNA tax sum.
 
 ## Summary by type (xlsx loadable; Dzen=0 pre-load)
 
@@ -127,11 +119,11 @@ API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиден
 ## Ready checklist
 
 - [x] Pipeline `cifra_to_dzen.py` + NAS template
+- [x] Merchants 0 missing (`--forbid-new-payees`)
 - [x] Comments: tags then Note; 0 synth «Выплата на 1 цб»
 - [x] SIBN6P3/P4 → Купоны; DNA col 13 Да; НДФЛ 925
-- [x] Merchants 0 still missing (36/36 live as of 2026-12-11 00:53)
 - [x] Tags map refreshed (137 cp / 2909 tagged)
-- [ ] Re-export xlsx with exact live merchant names (recommended before load)
+- [x] Re-export with exact live merchant names — 2026-12-11 00:55 Europe/Moscow
 - [ ] Load — wait «Загружай»
 
 ## Sources
@@ -139,3 +131,4 @@ API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиден
 - Xlsx: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-iis.xlsx`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Т_ИИС_2026-12-10.csv`
 - API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-t-iis`
+- Tags: `docs/snowball-dzen-counterparty-tags.md`
