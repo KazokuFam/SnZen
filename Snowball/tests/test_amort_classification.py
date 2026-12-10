@@ -13,7 +13,10 @@ from cifra_to_dzen import (  # noqa: E402
     detect_external_payout_tickers,
     dividend_income_amount,
     index_csv,
+    is_bond_maturity_sell,
+    is_face_maturity,
     is_repo_other_accrual,
+    is_stock_as_dividend_buy,
     trade_body,
 )
 
@@ -94,11 +97,12 @@ def test_payout_gap_whole_ruble_is_ndfl():
     assert amt == 120.0
 
 
-def test_dividend_income_default_is_net_profit():
+def test_dividend_income_default_is_gross_quantity():
+    """Snowball UI Начисления = gross quantity; NDFL is a separate expense."""
     amt, dest = dividend_income_amount(
         ticker="VTBR", qty=485.5, profit=423.5, external={}
     )
-    assert amt == 423.5
+    assert amt == 485.5
     assert dest is None
 
 
@@ -223,6 +227,35 @@ def test_normal_dividend_not_repo():
     )
 
 
+def test_bond_coupon_blank_price_total_not_repo():
+    """Alfa CZB9 coupons: qty==profit with blank price/total — still coupons."""
+    assert not is_repo_other_accrual(
+        date="2025-12-02",
+        ticker="RU000A10CZB9",
+        price=0.0,
+        qty=17.26,
+        total=0.0,
+        profit=17.26,
+        commission=0.0,
+        note="",
+        repo_keys=set(),
+    )
+
+
+def test_stock_as_dividend_buy_c6ye_signature():
+    """API Buy with profit==totalAmount is UI «Выплата в виде акций»."""
+    assert is_stock_as_dividend_buy(
+        {"commission": 0, "totalAmount": 49.28, "profit": 49.28, "price": 6.16, "quantity": 8}
+    )
+    assert not is_stock_as_dividend_buy(
+        {"commission": 0.77, "totalAmount": 256.77, "profit": -23.62}
+    )
+    # Alfa gift buys lack profit==total; classified via CSV STOCK_AS_DIVIDEND.
+    assert not is_stock_as_dividend_buy(
+        {"commission": 0, "totalAmount": 22.83, "price": 1.52, "quantity": 15}
+    )
+
+
 def test_trade_body_keeps_price_precision():
     # SGZH 28.12.2024: 1.236 × 900 = 1112.40 (not money(1.236)×900 = 1116)
     assert trade_body("1,236", 900) == 1112.40
@@ -276,13 +309,139 @@ def test_api_sell_body_is_total_amount_plus_commission():
     assert money(602 * 3 + (-0.3) * 3) == 1805.10
 
 
+def test_stock_as_dividend_keys_indexed():
+    idx = index_csv(
+        [
+            {
+                "Event": "STOCK_AS_DIVIDEND",
+                "Date": "2026-02-08 00:00:00",
+                "Symbol": "RU000A1099U0",
+                "Price": "6,16",
+                "Quantity": "8",
+                "Note": "",
+                "NKD": "0",
+            }
+        ]
+    )
+    assert ("2026-02-08", "RU000A1099U0", 8.0) in idx["stock_div_keys"]
+    assert ("2026-02-08", "RU000A1099U0", 49.28) in idx["stock_div_keys"]
+
+
+def test_repayment_keys_include_non_par_price():
+    idx = index_csv(
+        [
+            {
+                "Event": "REPAYMENT",
+                "Date": "2026-04-27 00:00:00",
+                "Symbol": "RU000A10BJ02",
+                "Price": "7499,95",
+                "Quantity": "3",
+                "Note": "",
+                "NKD": "",
+            }
+        ]
+    )
+    assert ("2026-04-27", "RU000A10BJ02", 7499.95) in idx["repay_keys"]
+    assert ("2026-04-27", "RU000A10BJ02", 22499.85) in idx["repay_keys"]
+
+
+def test_bond_maturity_sell_via_holdings_date():
+    asset = {"RU000A10BJ02": "Bond"}
+    assert is_face_maturity("RU000A10BJ02", 7499.95, 0.0, asset) is False
+    assert is_bond_maturity_sell(
+        "RU000A10BJ02",
+        7499.95,
+        0.0,
+        asset,
+        "2026-04-27",
+        {"RU000A10BJ02": "2026-04-24"},
+    )
+    # Ordinary bond sell with commission stays a sell.
+    assert not is_bond_maturity_sell(
+        "RU000A10AHU1",
+        1020.0,
+        10.71,
+        {"RU000A10AHU1": "Bond"},
+        "2026-06-04",
+        {"RU000A10AHU1": "2029-12-02"},
+    )
+
+
+def test_etf_isin_not_treated_as_bond():
+    from cifra_to_dzen import is_bond
+
+    assert is_bond("RU000A1099U0", {"RU000A1099U0": "ETF"}) is False
+    assert is_bond("RU000A10BJ02", {"RU000A10BJ02": "Bond"}) is True
+
+
+def test_load_api_transactions_splits_mixed_pages(tmp_path):
+    from cifra_to_dzen import load_api_transactions
+
+    page = {
+        "page": 8,
+        "transactions": [
+            {
+                "type": "Dividend",
+                "date": "2026-01-01T00:00:00+03:00",
+                "ticker": "SBER",
+                "price": 1,
+                "quantity": 10,
+                "profit": 10,
+            },
+            {
+                "type": "Buy",
+                "date": "2026-02-08T00:00:00+03:00",
+                "ticker": "RU000A1099U0",
+                "price": 6.16,
+                "quantity": 8,
+                "totalAmount": 49.28,
+                "profit": 49.28,
+                "commission": 0,
+            },
+        ],
+    }
+    (tmp_path / "Dividend-p8.txt").write_text(
+        __import__("json").dumps(page), encoding="utf-8"
+    )
+    by_type = load_api_transactions(tmp_path)
+    assert len(by_type["Dividend"]) == 1
+    assert len(by_type["Buy"]) == 1
+    assert by_type["Buy"][0]["ticker"] == "RU000A1099U0"
+
+
+
+def test_apply_invest_comment_tags_fee_and_redeem():
+    from cifra_to_dzen import (
+        CAT_FEE,
+        CAT_REDEEM,
+        apply_invest_comment_tags,
+        load_counterparty_tags,
+    )
+    from pathlib import Path
+
+    tags = {
+        "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026": "#Assets #Bonds #ALRS #RU000A10BJ02",
+    }
+    rows = [
+        {"cat": CAT_FEE, "payee": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026", "comment": None},
+        {
+            "cat": CAT_REDEEM,
+            "payee": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026",
+            "comment": "RU000A10BJ02. Погашение 3 шт. × 7499.95",
+        },
+    ]
+    apply_invest_comment_tags(rows, asset={"RU000A10BJ02": "Bond"}, hname={}, tag_by_payee=tags)
+    assert rows[0]["comment"] == "#Assets #Bonds #ALRS #RU000A10BJ02"
+    assert rows[1]["comment"].startswith("#Assets #Bonds #ALRS #RU000A10BJ02 ")
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
     test_same_day_dual_without_notes()
     test_csv_amort_key()
     test_payout_gap_whole_ruble_is_ndfl()
-    test_dividend_income_default_is_net_profit()
+    test_dividend_income_default_is_gross_quantity()
     test_dividend_income_external_uses_gross_quantity()
     test_coupon_income_external_uses_gross_quantity()
     test_detect_external_none_when_cash_matches()
@@ -293,8 +452,18 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_csv_key()
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
+    test_bond_coupon_blank_price_total_not_repo()
+    test_stock_as_dividend_buy_c6ye_signature()
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
     test_api_sell_body_is_total_amount_plus_commission()
+    test_stock_as_dividend_keys_indexed()
+    test_repayment_keys_include_non_par_price()
+    test_bond_maturity_sell_via_holdings_date()
+    test_etf_isin_not_treated_as_bond()
+    test_apply_invest_comment_tags_fee_and_redeem()
+    _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
+    _p.mkdir(parents=True, exist_ok=True)
+    test_load_api_transactions_splits_mixed_pages(_p)
     print("ok")

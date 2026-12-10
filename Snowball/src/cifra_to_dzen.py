@@ -56,6 +56,7 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "RASP": "Распадская RASP",
     "Raspadskaya RASP": "Распадская RASP",
     "SBMX ETF MOEX Total Return": "SBMX",
+    "SBMX": "SBMX",
     "SGZH": "Сегежа SGZH",
     "Segezha Group SGZH": "Сегежа SGZH",
     "WUSH": "ВУШ WUSH",
@@ -69,11 +70,15 @@ COUNTERPARTY_MAP: dict[str, str] = {
         "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год"
     ),
     "ГруппаЧеркизово БО-001Р-07 RU000A1094F2": "RU000A1094F2",
+    "Черкизово": "RU000A1094F2",
+    "RU000A1094F2": "RU000A1094F2",
     "Концерн Покровский 001P-01 RU000A102S23": "RU000A102S23",
     "МВ ФИНАНС 001Р-02 RU000A103HT3": "RU000A103HT3",
     "МОНОПОЛИЯ 001P-02 RU000A10AA02": "RU000A10AA02",
     "Мобильные ТелеСистемы 001P-10 RU000A100HU7": "RU000A100HU7",
     "Мясничий БО-П03 RU000A1006B5": "RU000A1006B5",
+    "Мясничий": "RU000A1006B5",
+    "RU000A1006B5": "RU000A1006B5",
     "SU26229RMFS3": "ОФЗ 26229",
     "SU26238RMFS4": "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год",
     "ОФЗ-ПД 26238 15/05/2041 SU26238RMFS4": (
@@ -81,10 +86,27 @@ COUNTERPARTY_MAP: dict[str, str] = {
     ),
     "RU000A10BK17": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
     "Газпром нефть БО 003P-15R": "RU000A10BK17 SIBN купон 1,64 до 11.04.2030 12 в год",
-    "RU000A106AT1": "Газпром капитал БО-001Р-06 RU000A106AT1",
-    "Газпром капитал ООО БО-001Р-06": "Газпром капитал БО-001Р-06 RU000A106AT1",
-    "RU000A10E6D0": "ВУШ БО 001P-05 RU000A10E6D0",
-    "ВУШ БО 001P-05": "ВУШ БО 001P-05 RU000A10E6D0",
+    "RU000A106AT1": (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    ),
+    "Газпром капитал ООО БО-001Р-06": (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    ),
+    "Газпром капитал БО-001Р-06 RU000A106AT1": (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    ),
+    "Газпром капитал БО-001P-06 RU000A106AT1": (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    ),
+    "RU000A10E6D0": (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    ),
+    "ВУШ БО 001P-05": (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    ),
+    "ВУШ БО 001P-05 RU000A10E6D0": (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    ),
     "ОФЗ-ПД 26233 18/07/2035 SU26233RMFS5": (
         "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год"
     ),
@@ -96,14 +118,97 @@ COUNTERPARTY_MAP: dict[str, str] = {
     ),
     "ОФЗ-ПК 29021 27/11/30 SU29021RMFS1": "SU29021RMFS1",
     "РЕСО-Лизинг ООО БО-П-19 RU000A103F68": "RU000A103F68",
+    "РЕСО-Лизинг": "RU000A103F68",
+    "RU000A103F68": "RU000A103F68",
     "Роял Капитал БО-П06 RU000A104CE4": "RU000A104CE4",
     "РусГидро БО-002Р-01 RU000A10A349": "RU000A10A349",
     "Сбербанк 001Р-SBER15 RU000A101C89": "RU000A101C89",
+    "RU000A101C89": "RU000A101C89",
     "Уралкуз 001Р-01 RU000A10C6M3": "RU000A10C6M3",
+    "МВ ФИНАНС": "RU000A103HT3",
+    "RU000A103HT3": "RU000A103HT3",
+    "ИНАРКТИКА AQUA": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "Инарктика AQUA": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "RU000A107W48": "RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год",
+    "RU000A100VQ6": "RU000A100VQ6",
+    "RU000A102S23": "RU000A102S23",
     # Bare ISINs seen in ops when holdings/title is missing:
     "RU000A109098": "RU000A109098 Позитив купон КС+1,7 до 04.07.2027 12 в год",
-    "RU000A1094F2": "RU000A1094F2",
     "RU000A10AA02": "RU000A10AA02",
+    # Сбер_421HHZ3: ETF tickers Margo created as bare merchants; GLRX stock vs bond.
+    "SBRB": "SBRB",
+    "SBRB ETF RUB Corporate Bond": "SBRB",
+    "SBLB": "SBLB",
+    "БПИФ Первая Долгосроч. гособлиг.": "SBLB",
+    "БПИФ Первая Долгосроч. гособлиг. SBLB": "SBLB",
+    "GLRX": "GLRX Глоракс",
+    "ГЛОРАКС": "GLRX Глоракс",
+    "ГЛОРАКС GLRX": "GLRX Глоракс",
+    "RU000A10ATR2": (
+        "RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год"
+    ),
+    # Сбер_421C6YE bonds: ISIN → existing Dzen coupon/ETF merchants (Margo).
+    "RU000A1060Y4": "RU000A1060Y4 ВИС купон 32,16 до 31.03.2026",
+    "RU000A1099U0": "RU000A1099U0 Современный 9",
+    "RU000A10AHU1": "RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год",
+    "RU000A10BGH8": "RU000A10BGH8 AKRN купон 6,53$ до 10.11.2027 12 в год",
+    "RU000A10BJ02": "RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026",
+    "RU000A10BPN7": "RU000A10BPN7 Полипласт купон 20,96 до 19.05.2027 12 в год",
+    "RU000A10BPP2": "RU000A10BPP2 ГазпромКапитал  купон 5,96$ до 08.05.2029 12 в год",
+    "RU000A10CR50": "RU000A10CR50 ГТЛК купон КС+2,5% до 30.08.2028 12 в год",
+    "RU000A10D2Y6": "RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год",
+    "RU000A10D4V8": "RU000A10D4V8 АйДи купон 18,49 до 11.11.2027 12 в год",
+    "RU000A10EC63": "RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год",
+    "SBER": "Сбербанк SBER SBERP",
+    "SBERP": "Сбербанк SBER SBERP",
+    "SU26238RMFS4": "ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год",
+    # Сбер_421HHYF копилка: SAFE ETF → existing Dzen merchant (Margo).
+    "SAFE": "SAFE Фонд Консервативный смарт",
+    "БПИФ Первая Консерватив": "SAFE Фонд Консервативный смарт",
+    "БПИФ Первая Консерватив SAFE": "SAFE Фонд Консервативный смарт",
+    # T_Инвесткопилка: TRUR ETF → Margo-created merchant 2026-12-10.
+    "TRUR": "TRUR Вечный портфель",
+    "TRUR ETF ALL-WEATHER RUB": "TRUR Вечный портфель",
+    "TRUR Вечный портфель": "TRUR Вечный портфель",
+    # Альфа_11348798 (БС): Margo-created merchants 2026-12-10.
+    "MSNG": "MSNG Мосэнерго",
+    "МосЭнерго": "MSNG Мосэнерго",
+    "Мосэнерго": "MSNG Мосэнерго",
+    "RU000A10CZB9": (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    ),
+    "ЕвроТранс БО-001Р-08": (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    ),
+    "RU000A10EA08": (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    ),
+    "Софтлайн 002Р-02": (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    ),
+    # Альфа_11375658 (ИИС): Margo-created merchants 2026-12-10.
+    "RU000A10C6W2": "RU000A10C6W2 Абрау",
+    "Абрау – Дюрсо 002P-01": "RU000A10C6W2 Абрау",
+    "RU000A10CCG7": "RU000A10CCG7 Каршеринг Руссия",
+    "iКаршеринг Руссия 001P-07": "RU000A10CCG7 Каршеринг Руссия",
+    "RU000A10CJ92": (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    ),
+    "ПР-Лизинг ООО БО 002Р-03": (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    ),
+    "RU000A10DZK8": (
+        "RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год"
+    ),
+    "Полипласт АО П02-БО-13": (
+        "RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год"
+    ),
+    "RU000A10FWA1": (
+        "RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год"
+    ),
+    "Брусника 002Р-09": (
+        "RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год"
+    ),
 }
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
@@ -153,25 +258,32 @@ def parse_api_date(s: str) -> datetime:
 
 
 def load_api_transactions(api_cache: Path) -> dict[str, list[dict]]:
-    buckets: dict[tuple[str, int], list[dict]] = {}
-    for path in glob.glob(str(api_cache / "*.txt")):
+    """Load Snowball MCP dumps; bucket each tx by its own ``type``.
+
+    Pages can mix types (e.g. Dividend page ending with a STOCK_AS_DIVIDEND
+    Buy). Using only ``txs[0]["type"]`` for the whole page mis-classifies those
+    rows (Сбер_421C6YE: ETF buy qty=8 booked as an 8 ₽ coupon).
+    """
+    by_type: dict[str, list[dict]] = defaultdict(list)
+    seen: set[str] = set()
+    for path in sorted(glob.glob(str(api_cache / "*.txt"))):
         try:
             data = json.load(open(path, encoding="utf-8"))
         except Exception:
             continue
         if not isinstance(data, dict):
             continue
-        txs = data.get("transactions") or []
-        if not txs or not isinstance(txs[0], dict) or "type" not in txs[0]:
-            continue
-        typ = txs[0]["type"]
-        page = data.get("page")
-        if page is None:
-            continue
-        buckets[(typ, int(page))] = txs
-    by_type: dict[str, list[dict]] = defaultdict(list)
-    for (typ, _page), txs in sorted(buckets.items()):
-        by_type[typ].extend(txs)
+        for t in data.get("transactions") or []:
+            if not isinstance(t, dict):
+                continue
+            typ = t.get("type")
+            if not typ:
+                continue
+            key = json.dumps(t, sort_keys=True, ensure_ascii=False)
+            if key in seen:
+                continue
+            seen.add(key)
+            by_type[typ].append(t)
     return by_type
 
 
@@ -180,11 +292,15 @@ def load_csv_rows(csv_path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def load_holdings(holdings_path: Path | None) -> tuple[dict[str, str], dict[str, str]]:
+def load_holdings(
+    holdings_path: Path | None,
+) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    """Return (assetType, name, bondMaturityDate YYYY-MM-DD) maps by ticker."""
     asset: dict[str, str] = {}
     names: dict[str, str] = {}
+    maturity: dict[str, str] = {}
     if not holdings_path or not holdings_path.exists():
-        return asset, names
+        return asset, names, maturity
     data = json.load(open(holdings_path, encoding="utf-8"))
     for h in data.get("holdings") or []:
         ticker = h.get("ticker")
@@ -192,7 +308,10 @@ def load_holdings(holdings_path: Path | None) -> tuple[dict[str, str], dict[str,
             continue
         asset[ticker] = h.get("assetType") or ""
         names[ticker] = h.get("name") or ticker
-    return asset, names
+        mat = h.get("bondMaturityDate") or ""
+        if mat:
+            maturity[ticker] = str(mat)[:10]
+    return asset, names, maturity
 
 
 def load_dzen_payee_hints(dzen_backup: Path | None, account: str) -> dict[str, Counter]:
@@ -220,6 +339,153 @@ def clean_note(note: str) -> str:
     return note.replace("@*@", '"').replace("\t", " ").strip()
 
 
+def load_counterparty_tags(path: Path | None) -> dict[str, str]:
+    """Parse ``snowball-dzen-counterparty-tags.md`` → counterparty title → tag prefix."""
+    out: dict[str, str] = {}
+    if not path or not path.exists():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| `#"):
+            continue
+        parts = [c.strip() for c in line.strip("|").split("|")]
+        if len(parts) < 3:
+            continue
+        tags = parts[0].strip("`")
+        counterparty = parts[2]
+        if tags.startswith("#") and counterparty:
+            out[counterparty] = tags
+    return out
+
+
+def derive_instrument_tags(
+    ticker: str,
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    payee: str = "",
+) -> str:
+    """Build ``#Assets #Class #Issuer #Instrument`` when no durable map row exists."""
+    if not ticker and not payee:
+        return ""
+    tick = ticker or ""
+    if not tick:
+        m = ISIN_RE.search(payee or "")
+        if m:
+            tick = m.group(1)
+        else:
+            return ""
+    at = asset.get(tick) or ""
+    if at == "ETF" or (not at and "ETF" in (hname.get(tick) or "")):
+        klass = "ETF"
+    elif at == "Stock" or (tick.isalpha() and len(tick) <= 6 and not is_bond(tick, asset)):
+        klass = "Stocks"
+    elif is_bond(tick, asset) or at == "Bond":
+        klass = "Bonds"
+    else:
+        klass = "Bonds" if tick.startswith(("RU", "SU")) else "Stocks"
+    issuer = ""
+    # Prefer camel/latin issuer token from payee (e.g. ALRS in «RU000… ALRS купон…»).
+    for tok in re.split(r"[\s,;/]+", (payee or "").strip()):
+        if tok == tick:
+            continue
+        if re.fullmatch(r"[A-Za-zА-Яа-яЁё]{2,20}", tok) and tok.lower() not in {
+            "купон",
+            "до",
+            "в",
+            "год",
+            "шт",
+        }:
+            issuer = tok
+            break
+    if not issuer and tick.startswith("SU"):
+        issuer = "ОФЗ"
+    if klass == "ETF":
+        return f"#Assets #ETF #{tick}"
+    if issuer:
+        return f"#Assets #{klass} #{issuer} #{tick}"
+    return f"#Assets #{klass} #{tick}"
+
+
+def tags_for_payee(
+    payee: str,
+    ticker: str,
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    tag_by_payee: dict[str, str],
+) -> str:
+    if payee and payee in tag_by_payee:
+        return tag_by_payee[payee]
+    # Shared stock merchant: prefer ticker-specific row when present.
+    if ticker:
+        for cp, tags in tag_by_payee.items():
+            if tags.endswith(f"#{ticker}") or f"#{ticker}" in tags.split():
+                if ticker in cp or cp == payee:
+                    return tags
+        # Exact instrument tag ending
+        for cp, tags in tag_by_payee.items():
+            parts = tags.split()
+            if parts and parts[-1] == f"#{ticker}":
+                return tags
+    return derive_instrument_tags(ticker, asset=asset, hname=hname, payee=payee or "")
+
+
+def prefix_comment_tags(tags: str, comment: str | None) -> str | None:
+    """Ensure investment tags are the leading tokens of the comment."""
+    c = (comment or "").strip()
+    tags = (tags or "").strip()
+    if not tags:
+        return c or None
+    if c.startswith("#Assets") or c.startswith(tags):
+        # Already tagged — keep if prefix matches; else replace leading # run.
+        if c.startswith(tags):
+            return c
+        # Strip existing leading hashtags and re-apply canonical tags.
+        rest = c
+        while rest.startswith("#"):
+            parts = rest.split(None, 1)
+            rest = parts[1] if len(parts) > 1 else ""
+        return f"{tags} {rest}".strip() if rest else tags
+    return f"{tags} {c}".strip() if c else tags
+
+
+INVEST_CATS = {CAT_ASSET, CAT_FEE, CAT_COUPON, CAT_DIV, CAT_REDEEM, CAT_TAX}
+
+
+def apply_invest_comment_tags(
+    rows: list[dict],
+    *,
+    asset: dict[str, str],
+    hname: dict[str, str],
+    tag_by_payee: dict[str, str],
+) -> None:
+    """Prefix ``#Assets …`` on buy/sell/coupon/redeem/fee/ndfl/div comments."""
+    for row in rows:
+        cat = row.get("cat")
+        if cat not in INVEST_CATS:
+            continue
+        payee = row.get("payee") or ""
+        comment = row.get("comment") or ""
+        tick = ""
+        m = ISIN_RE.search(payee) or ISIN_RE.search(comment)
+        if m:
+            tick = m.group(1)
+        elif comment and re.fullmatch(r"[A-Z]{2,6}", comment.strip()):
+            tick = comment.strip()
+        elif payee:
+            # bare ticker payees (SBRB) or leading token
+            tok = payee.split()[0]
+            if re.fullmatch(r"[A-Z]{2,6}", tok) or ISIN_RE.fullmatch(tok):
+                tick = tok
+        tags = tags_for_payee(
+            payee, tick, asset=asset, hname=hname, tag_by_payee=tag_by_payee
+        )
+        if not tags and tick:
+            tags = derive_instrument_tags(tick, asset=asset, hname=hname, payee=payee)
+        if tags:
+            row["comment"] = prefix_comment_tags(tags, row.get("comment"))
+
+
 def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
     amort_keys: set[tuple[str, str, float]] = set()
@@ -229,6 +495,8 @@ def index_csv(rows: list[dict]) -> dict:
     sell_lots: dict[tuple[str, str, float, float], list[tuple[float, float]]] = defaultdict(list)
     # Snowball «Прочее начисление» / РЕПО (CSV OTHER_INCOME or Dividend+Note).
     repo_keys: set[tuple[str, str]] = set()
+    # Free shares from dividend: API often labels these Buy; must not debit Актив.
+    stock_div_keys: set[tuple[str, str, float]] = set()
     by_event: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         event = r["Event"]
@@ -256,6 +524,10 @@ def index_csv(rows: list[dict]) -> dict:
         if event == "REPAYMENT" and sym:
             repay_keys.add((d, sym, price))
             repay_keys.add((d, sym, money(price * qty) if price and qty else qty))
+        if event == "STOCK_AS_DIVIDEND" and sym:
+            stock_div_keys.add((d, sym, qty))
+            stock_div_keys.add((d, sym, price))
+            stock_div_keys.add((d, sym, money(price * qty) if price and qty else qty))
         if event == "SELL" and sym:
             p_raw = num(r.get("Price"))
             q_raw = num(r.get("Quantity"))
@@ -269,8 +541,26 @@ def index_csv(rows: list[dict]) -> dict:
         "repay_keys": repay_keys,
         "sell_lots": sell_lots,
         "repo_keys": repo_keys,
+        "stock_div_keys": stock_div_keys,
         "by_event": by_event,
     }
+
+
+def is_stock_as_dividend_buy(t: dict) -> bool:
+    """Snowball UI «Выплата в виде акций» / STOCK_AS_DIVIDEND.
+
+    API still types these as ``Buy``, but the UI card puts the valuation in
+    «Начисления» (accruals), not Buy. C6YE signature: commission 0 and
+    ``profit == totalAmount`` (free-share valuation).
+    """
+    commission = money(t.get("commission"))
+    total = money(t.get("totalAmount"))
+    if commission != 0 or total <= 0:
+        return False
+    profit = t.get("profit")
+    if profit is None:
+        return False
+    return abs(money(profit) - total) < 0.015
 
 
 def is_face_maturity(ticker: str, price: float, commission: float, asset: dict[str, str]) -> bool:
@@ -278,10 +568,44 @@ def is_face_maturity(ticker: str, price: float, commission: float, asset: dict[s
     return is_bond(ticker, asset) and abs(price - 1000.0) < 1e-9 and commission == 0
 
 
+def is_bond_maturity_sell(
+    ticker: str,
+    price: float,
+    commission: float,
+    asset: dict[str, str],
+    trade_date: str,
+    maturity: dict[str, str] | None = None,
+) -> bool:
+    """True when an API Sell is bond redemption (par or post-maturity settlement).
+
+    Snowball UI «Погашение» / CSV REPAYMENT can arrive as Sell with non-1000 price
+    (e.g. USD-denominated ALRS RU000A10BJ02 @ 7499.95). Face@1000 still covered;
+    otherwise match holdings bondMaturityDate within a few days of the trade.
+    """
+    if not is_bond(ticker, asset) or commission != 0:
+        return False
+    if is_face_maturity(ticker, price, commission, asset):
+        return True
+    mat = (maturity or {}).get(ticker) or ""
+    if not mat or not trade_date:
+        return False
+    try:
+        d0 = datetime.strptime(trade_date[:10], "%Y-%m-%d").date()
+        d1 = datetime.strptime(mat[:10], "%Y-%m-%d").date()
+    except ValueError:
+        return False
+    # Settlement can lag maturity by a few sessions (BJ02 mat 2026-04-24, cash 04-27).
+    return abs((d0 - d1).days) <= 7
+
+
 def is_bond(ticker: str, asset: dict[str, str]) -> bool:
     if not ticker:
         return False
-    if asset.get(ticker) == "Bond":
+    at = asset.get(ticker) or ""
+    # Trust holdings assetType over ISIN shape (ETF/Stock ISINs also start RU000).
+    if at in ("ETF", "Stock", "Token", "Currency", "Crypto"):
+        return False
+    if at == "Bond":
         return True
     return ticker.startswith("SU") or ticker.startswith("RU000")
 
@@ -401,14 +725,36 @@ def resolve_counterparty(
     mapped = COUNTERPARTY_MAP.get(ops)
     if mapped is None and tick:
         mapped = COUNTERPARTY_MAP.get(tick)
+    # Also map by ISIN token inside ops/holdings title (e.g. «… RU000A1006B5»).
+    if mapped is None:
+        for src in (ops, tick):
+            m = ISIN_RE.search(src or "")
+            if m and m.group(1) in COUNTERPARTY_MAP:
+                mapped = COUNTERPARTY_MAP[m.group(1)]
+                break
+            if m:
+                # Prefer bare ISIN when that is Margo's directory name.
+                mapped = m.group(1)
+                break
     candidate = mapped if mapped is not None else ops
 
     hit = match_directory(candidate, spr_names) if candidate else None
     if not hit and tick:
         hit = pick_spr_hit(tick, spr_names)
-    if not hit and ops and ops != candidate:
+    # When «должна быть как» / map produced a target, never fall back to the
+    # unmapped ops label in Справочники (that is what ignored Margo's names).
+    if not hit and mapped is None and ops and ops != candidate:
         hit = match_directory(ops, spr_names)
     if hit:
+        # If map asked for an ISIN / ticker target, do not accept a directory hit
+        # that drops it (e.g. «Мясничий» vs «RU000A1006B5», or «…MOEX…» vs «SBMX»).
+        if mapped is not None:
+            want_isin = ISIN_RE.search(mapped)
+            if want_isin and want_isin.group(1) not in hit:
+                return mapped, mapped not in set(spr_names)
+            want_tick = re.fullmatch(r"[A-Z]{2,6}", mapped.strip())
+            if want_tick and want_tick.group(0) not in _strong_tokens(hit) and mapped not in hit:
+                return mapped, mapped not in set(spr_names)
         return hit, False
     if not candidate:
         return "", False
@@ -482,14 +828,16 @@ def dividend_income_amount(
 ) -> tuple[float, str | None]:
     """Pick Дивиденды/Купоны amount and optional external cash account.
 
-    Default (Cifra): API ``profit`` (net after withheld tax).
-    «Начисляется на другой счёт»: Snowball UI «Всего получено» = ``quantity``
-    (gross); net ``profit`` is later transferred to ``external[ticker]``.
+    Snowball UI «Начисления» / «Всего получено» = API ``quantity`` (gross).
+    Withheld NDFL is a separate Расход (``quantity − profit``). Booking net
+    ``profit`` here understated coupons+div vs UI (e.g. 42884.86 vs 48150.86).
+
+    «Начисляется на другой счёт»: still book gross, then transfer net ``profit``
+    to ``external[ticker]``.
     """
     dest = (external or DIVIDEND_EXTERNAL).get(ticker)
-    if dest:
-        return qty if qty > 0 else profit, dest
-    return profit, None
+    gross = qty if qty > 0 else profit
+    return gross, dest
 
 
 def is_repo_other_accrual(
@@ -510,6 +858,10 @@ def is_repo_other_accrual(
     if re.search(r"РЕПО", note or "", re.I):
         return True
     if price == 0 and total == 0:
+        # Coupons sometimes land with blank price/total but qty == profit (cash).
+        # Only treat as РЕПО when there is no positive coupon cash signal.
+        if qty > 0 and profit > 0 and abs(qty - profit) < 0.015:
+            return False
         return True
     # After CSV cutoff: tiny totalAmount + commission crumbs, profit ≈ qty − commission.
     if (
@@ -621,9 +973,14 @@ def build_rows(
     hname: dict[str, str],
     spr_names: list[str],
     dzen_payee: dict[str, Counter],
+    maturity: dict[str, str] | None = None,
+    tag_by_payee: dict[str, str] | None = None,
 ) -> tuple[list[dict], set[str]]:
     groups: list[tuple[datetime, int, str, list[dict]]] = []
     new_payees: set[str] = set()
+    maturity = maturity or {}
+    tag_by_payee = tag_by_payee or {}
+    stock_div_keys: set[tuple[str, str, float]] = set(csv_idx.get("stock_div_keys") or ())
 
     def add_group(date: datetime, rank: int, ticker: str, rows: list[dict]) -> None:
         groups.append((date, rank, ticker or "", rows))
@@ -813,7 +1170,7 @@ def build_rows(
         is_repay = (
             (d, ticker, price) in csv_idx["repay_keys"]
             or REDM_RE.search(note or "")
-            or is_face_maturity(ticker, price, comm, asset)
+            or is_bond_maturity_sell(ticker, price, comm, asset, d, maturity)
             or (price == 0 and is_bond(ticker, asset))
         )
 
@@ -974,6 +1331,11 @@ def build_rows(
         )
 
     # --- Tax / tax return ---
+    # Payee follows --cash-payee (Cifra default FFR); empty for broker accounts
+    # that are not Freedom Finance (e.g. Альфа_БС).
+    tax_payee = (
+        bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+    )
     for t in by_type.get("Tax", []):
         date = parse_api_date(t["date"])
         profit = money(t.get("profit"))
@@ -991,7 +1353,7 @@ def build_rows(
                         "credit": None,
                         "amount": abs(profit),
                         "amount_in": None,
-                        "payee": bind_payee("FFR", spr_names, new_payees),
+                        "payee": tax_payee,
                         "comment": "Налоговое удержание",
                     }
                 ],
@@ -1010,7 +1372,7 @@ def build_rows(
                         "credit": ACCOUNT,
                         "amount": profit,
                         "amount_in": None,
-                        "payee": bind_payee("FFR", spr_names, new_payees),
+                        "payee": tax_payee,
                         "comment": "Возврат излишне удержанного НДФЛ за 2025 год"
                         if date.year >= 2025
                         else "Возврат излишне удержанного НДФЛ",
@@ -1058,23 +1420,48 @@ def build_rows(
             )
         add_group(date, 0, ticker, rows)
 
+    # Collect «Выплата в виде акций» buys to book under Начисления, never Buy.
+    api_stock_div_buys: list[dict] = []
+
     for r in csv_idx["by_event"].get("BUY", []):
         date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
         ticker = r.get("Symbol") or ""
         qty = money(r.get("Quantity"))
         fee = money(r.get("FeeTax"))
         amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
-        pool = api_buy_pool.get((date.date().isoformat(), ticker, qty))
+        pool = api_buy_pool.get((d, ticker, qty))
         if pool:
             t = pool.pop(0)
+            price = money(t.get("price"))
+            body = money(t.get("totalAmount") or price * qty)
+            if (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, price) in stock_div_keys
+                or (d, ticker, body) in stock_div_keys
+                or is_stock_as_dividend_buy(t)
+            ):
+                api_stock_div_buys.append(t)
+                continue
             fee = money(t.get("commission") or fee)
             if t.get("totalAmount") is not None:
                 amount = money(money(t.get("totalAmount")) - fee)
         emit_buy(date, ticker, amount, fee)
 
     # API-only buys (after CSV cutoff / no CSV row).
-    for (d, ticker, _qty), pool in api_buy_pool.items():
+    # Skip STOCK_AS_DIVIDEND free shares — Snowball UI excludes them from Buy.
+    for (d, ticker, qty), pool in api_buy_pool.items():
         for t in pool:
+            price = money(t.get("price"))
+            body = money(t.get("totalAmount") or price * qty)
+            if (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, price) in stock_div_keys
+                or (d, ticker, body) in stock_div_keys
+                or is_stock_as_dividend_buy(t)
+            ):
+                api_stock_div_buys.append(t)
+                continue
             date = parse_api_date(t["date"])
             fee = money(t.get("commission"))
             if t.get("totalAmount") is not None:
@@ -1110,14 +1497,20 @@ def build_rows(
             ],
         )
 
-    # --- Cash gain (depositary fee compensation) ---
+    # --- Cash gain (Snowball UI «Прочий доход»; NOT broker fee) ---
+    # Prior mapping to «Инвестиции / Комиссия» inflated fee totals (e.g. +2.32 on
+    # Сбер_421C6YE). Keep as uncategorised income so UI fee stays expense-only.
+    cash_gain_seen: set[tuple[str, float]] = set()
     for r in csv_idx["by_event"].get("CASH_GAIN", []):
         date = parse_csv_date(r["Date"])
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
-        note = clean_note(r.get("Note") or "") or "Компенсация комиссии"
+        if amt <= 0:
+            continue
+        note = clean_note(r.get("Note") or "") or "Прочий доход"
         cash_payee = (
             bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
         )
+        cash_gain_seen.add((date.date().isoformat(), amt))
         add_group(
             date,
             1,
@@ -1126,7 +1519,7 @@ def build_rows(
                 {
                     "date": date,
                     "type": "Доход",
-                    "cat": CAT_FEE,
+                    "cat": None,
                     "debit": None,
                     "credit": ACCOUNT,
                     "amount": amt,
@@ -1136,6 +1529,123 @@ def build_rows(
                 }
             ],
         )
+    for t in by_type.get("Cash_Gain", []):
+        date = parse_api_date(t["date"])
+        d = date.date().isoformat()
+        amt = money(t.get("totalAmount") or t.get("quantity") or t.get("profit"))
+        if amt <= 0 or (d, amt) in cash_gain_seen:
+            continue
+        add_group(
+            date,
+            1,
+            "",
+            [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": None,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": (
+                        bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+                    ),
+                    "comment": "Прочий доход",
+                }
+            ],
+        )
+
+    # --- STOCK_AS_DIVIDEND: free shares count in UI «Начисления» ---
+    # Not a cash Buy (skipped above); not API Dividend. Book gross valuation
+    # (prefer API totalAmount when the twin Buy exists — price×qty can drift).
+    stock_div_emitted: set[tuple[str, str, float]] = set()
+
+    def emit_stock_as_dividend(
+        date: datetime,
+        ticker: str,
+        price: float,
+        qty: float,
+        amt: float,
+        note: str = "",
+    ) -> None:
+        if amt <= 0 or not ticker:
+            return
+        key = (date.date().isoformat(), ticker, money(qty))
+        if key in stock_div_emitted:
+            return
+        stock_div_emitted.add(key)
+        who = who_for(ticker)
+        cat = CAT_COUPON if is_bond(ticker, asset) else CAT_DIV
+        add_group(
+            date,
+            0,
+            ticker,
+            [
+                {
+                    "date": date,
+                    "type": "Доход",
+                    "cat": cat,
+                    "debit": None,
+                    "credit": ACCOUNT,
+                    "amount": amt,
+                    "amount_in": None,
+                    "payee": who,
+                    "comment": note
+                    or f"{ticker}. Зачисление цб (STOCK_AS_DIVIDEND) {qty:g} шт. × {price:.2f}",
+                }
+            ],
+        )
+
+    for r in csv_idx["by_event"].get("STOCK_AS_DIVIDEND", []):
+        date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
+        ticker = r.get("Symbol") or ""
+        price = money(r.get("Price"))
+        qty = money(r.get("Quantity"))
+        amt = money(price * qty) if price and qty else 0.0
+        # Prefer API Buy twin totalAmount (UI accrual uses the same valuation).
+        for t in by_type.get("Buy", []):
+            if (t.get("ticker") or "") != ticker:
+                continue
+            if str(t.get("date") or "")[:10] != d:
+                continue
+            if money(t.get("quantity")) != qty and money(t.get("price")) != price:
+                continue
+            if t.get("totalAmount") is not None:
+                amt = money(t.get("totalAmount"))
+            break
+        emit_stock_as_dividend(
+            date,
+            ticker,
+            price,
+            qty,
+            amt,
+            clean_note(r.get("Note") or ""),
+        )
+
+    # API-only «Выплата в виде акций» (no CSV row): still accruals, never Buy.
+    for t in api_stock_div_buys:
+        if not is_stock_as_dividend_buy(t):
+            # Already covered via CSV STOCK_AS_DIVIDEND keys / emit above.
+            d = str(t.get("date") or "")[:10]
+            ticker = t.get("ticker") or ""
+            qty = money(t.get("quantity"))
+            if (d, ticker, qty) in stock_div_emitted:
+                continue
+            # CSV-keyed skip without CSV event row — still need accrual line.
+            if not (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, money(t.get("price"))) in stock_div_keys
+                or (d, ticker, money(t.get("totalAmount"))) in stock_div_keys
+            ):
+                continue
+        date = parse_api_date(t["date"])
+        ticker = t.get("ticker") or ""
+        price = money(t.get("price"))
+        qty = money(t.get("quantity"))
+        amt = money(t.get("totalAmount") or price * qty)
+        emit_stock_as_dividend(date, ticker, price, qty, amt)
 
     # --- CSV OTHER_INCOME (РЕПО) not already covered by API РЕПО handling ---
     for r in csv_idx["by_event"].get("OTHER_INCOME", []):
@@ -1171,7 +1681,11 @@ def build_rows(
         )
 
     groups.sort(key=lambda g: (-g[0].toordinal(), g[1], g[2]))
-    return [row for g in groups for row in g[3]], new_payees
+    rows = [row for g in groups for row in g[3]]
+    apply_invest_comment_tags(
+        rows, asset=asset, hname=hname, tag_by_payee=tag_by_payee
+    )
+    return rows, new_payees
 
 
 def write_workbook(
@@ -1328,8 +1842,9 @@ def run(args: argparse.Namespace) -> int:
         )
     csv_rows = load_csv_rows(args.csv)
     csv_idx = index_csv(csv_rows)
-    asset, hname = load_holdings(args.holdings)
+    asset, hname, maturity = load_holdings(args.holdings)
     dzen_payee = load_dzen_payee_hints(args.dzen_backup, ACCOUNT)
+    tag_by_payee = load_counterparty_tags(args.tags_map)
 
     wb_src = openpyxl.load_workbook(args.template)
     ref = wb_src["Справочники"]
@@ -1346,6 +1861,8 @@ def run(args: argparse.Namespace) -> int:
         hname=hname,
         spr_names=spr_names,
         dzen_payee=dzen_payee,
+        maturity=maturity,
+        tag_by_payee=tag_by_payee,
     )
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
@@ -1471,6 +1988,14 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         default=None,
         help="Snowball cashBalance for --auto-dividend-external (optional if summary in cache)",
+    )
+    p.add_argument(
+        "--tags-map",
+        type=Path,
+        default=Path(__file__).resolve().parents[1]
+        / "docs"
+        / "snowball-dzen-counterparty-tags.md",
+        help="Counterparty→#Assets tags markdown; prefixed on invest op comments",
     )
     return run(p.parse_args(argv))
 

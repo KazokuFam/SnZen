@@ -22,7 +22,80 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["SU26229RMFS3"] == "ОФЗ 26229"
     assert COUNTERPARTY_MAP["SU26238RMFS4"].startswith("ОФЗ 26238")
     assert COUNTERPARTY_MAP["RU000A10BK17"].startswith("RU000A10BK17 SIBN")
+    assert COUNTERPARTY_MAP["RU000A10E6D0"] == (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    )
+    assert COUNTERPARTY_MAP["ВУШ БО 001P-05 RU000A10E6D0"] == (
+        "RU000A10E6D0 WUSH купон 18,08 до 19.01.2028 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A106AT1"] == (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    )
+    assert COUNTERPARTY_MAP["Газпром капитал БО-001Р-06 RU000A106AT1"] == (
+        "RU000A106AT1 ГазпромКапитал купон 24,93 до 23.05.2028 4 в год"
+    )
     assert "GMKN" not in COUNTERPARTY_MAP
+    assert COUNTERPARTY_MAP["GLRX"] == "GLRX Глоракс"
+    assert COUNTERPARTY_MAP["SBRB"] == "SBRB"
+    assert COUNTERPARTY_MAP["SBLB"] == "SBLB"
+    assert COUNTERPARTY_MAP["RU000A10ATR2"].startswith("RU000A10ATR2 GLRX купон")
+    assert COUNTERPARTY_MAP["SAFE"] == "SAFE Фонд Консервативный смарт"
+    assert COUNTERPARTY_MAP["БПИФ Первая Консерватив SAFE"] == (
+        "SAFE Фонд Консервативный смарт"
+    )
+    assert COUNTERPARTY_MAP["TRUR"] == "TRUR Вечный портфель"
+    assert COUNTERPARTY_MAP["TRUR ETF ALL-WEATHER RUB"] == "TRUR Вечный портфель"
+    assert COUNTERPARTY_MAP["MSNG"] == "MSNG Мосэнерго"
+    assert COUNTERPARTY_MAP["RU000A10CZB9"] == (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10EA08"] == (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10C6W2"] == "RU000A10C6W2 Абрау"
+    assert COUNTERPARTY_MAP["RU000A10CCG7"] == "RU000A10CCG7 Каршеринг Руссия"
+    assert COUNTERPARTY_MAP["RU000A10CJ92"] == (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10DZK8"] == (
+        "RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10FWA1"] == (
+        "RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год"
+    )
+    assert COUNTERPARTY_MAP["ПР-Лизинг ООО БО 002Р-03"] == (
+        "RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год"
+    )
+
+
+def test_glrx_stock_not_coupon_merchant():
+    """Stocks → GLRX Глоракс; bond ISIN → coupon merchant (Margo)."""
+    spr = [
+        "GLRX Глоракс",
+        "GLRX БО-01",
+        "RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год",
+        "SBRB",
+        "SBLB",
+    ]
+    name, is_new = resolve_counterparty("ГЛОРАКС GLRX", spr, ticker="GLRX")
+    assert name == "GLRX Глоракс"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty("RU000A10ATR2", spr, ticker="RU000A10ATR2")
+    assert name.startswith("RU000A10ATR2 GLRX купон")
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "SBRB ETF RUB Corporate Bond", spr, ticker="SBRB"
+    )
+    assert name == "SBRB"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "БПИФ Первая Долгосроч. гособлиг.", spr, ticker="SBLB"
+    )
+    assert name == "SBLB"
+    assert is_new is False
 
 
 def test_resolve_uses_directory_when_present():
@@ -104,6 +177,53 @@ def test_mrkp_long_english_name():
     assert is_new is True
 
 
+def test_map_not_undone_by_short_directory_label():
+    """«должна быть как» / map must win over short Справочники names."""
+    spr = ["Мясничий", "РЕСО-Лизинг", "ИНАРКТИКА AQUA", "МВ ФИНАНС", "RU000A1006B5"]
+    name, is_new = resolve_counterparty("Мясничий", spr, ticker="RU000A1006B5")
+    assert name == "RU000A1006B5"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty("РЕСО-Лизинг", spr, ticker="RU000A103F68")
+    assert name == "RU000A103F68"
+    assert is_new is True  # bare ISIN not in this spr fixture
+
+    name, is_new = resolve_counterparty("ИНАРКТИКА AQUA", spr, ticker="RU000A107W48")
+    assert name.startswith("RU000A107W48")
+    assert "AQUA" in name
+
+    name, is_new = resolve_counterparty(
+        "Мясничий БО-П03 RU000A1006B5",
+        ["Мясничий"],
+        ticker="RU000A1006B5",
+    )
+    assert name == "RU000A1006B5"
+
+    name, is_new = resolve_counterparty(
+        "ГруппаЧеркизово БО-001Р-07 RU000A1094F2",
+        ["Черкизово"],
+        ticker="RU000A1094F2",
+    )
+    assert name == "RU000A1094F2"
+
+    # «SBMX ETF MOEX Total Return» must not become Московская биржа MOEX.
+    name, is_new = resolve_counterparty(
+        "SBMX ETF MOEX Total Return",
+        ["Московская биржа MOEX", "SBMX"],
+        ticker="SBMX",
+    )
+    assert name == "SBMX"
+    assert is_new is False
+
+    name, is_new = resolve_counterparty(
+        "SBMX ETF MOEX Total Return",
+        ["Московская биржа MOEX"],
+        ticker="SBMX",
+    )
+    assert name == "SBMX"
+    assert is_new is True
+
+
 if __name__ == "__main__":
     test_map_tickers_and_bond_titles()
     test_resolve_uses_directory_when_present()
@@ -113,4 +233,6 @@ if __name__ == "__main__":
     test_payee_for_holdings_english_then_map()
     test_bind_payee_ffr_and_gmkn_unchanged()
     test_mrkp_long_english_name()
+    test_map_not_undone_by_short_directory_label()
     print("ok")
+
