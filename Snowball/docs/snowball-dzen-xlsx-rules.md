@@ -3,6 +3,8 @@
 **Snowball = source of truth.** Dzen проверяется по нему.  
 Жди «Загружай» перед load. Prepare-only до явной команды.
 
+**Period flow:** ask Snowball «выгрузи файл по всем счетам за период `{ДатаНачала}` `{ДатаКонца}`» → build xlsx → load → reconcile.
+
 Копии: Project store `docs/` · Repo `Snowball/docs/` · NAS `/Volumes/nas_amilena2/Активы/Дзен/`.
 
 См. также: [account-map](snowball-dzen-account-map.md) · [теги](snowball-dzen-counterparty-tags.md) · [формат отчёта](snowball-dzen-report-format.md) · [prompts/](prompts/).
@@ -13,10 +15,12 @@
 
 | Правило | Деталь |
 |---|---|
-| SoT | Snowball UI / API (+ synth CSV). Не выдумывать суммы/комменты/переводы |
+| SoT | Snowball period file (all accounts) + API as needed. Не выдумывать суммы/комменты/переводы |
+| Period | `{ДатаНачала}` … `{ДатаКонца}` — export/load/reconcile scoped to this range |
+| Multi-account | Cover **all** accounts in the Snowball period file; map via account-map |
 | Merchants | **Никогда не создавать** на load. Stocks — ticker в имени; bonds — **ISIN** в coupon-format (`RU000… ISSUER купон…`). Нет мерчанта → стоп, сказать Margo |
 | GLRX-like | Один ticker: акции → stock merchant; облигации → ISIN coupon merchant |
-| Account map | После каждого xlsx — строка в `snowball-dzen-account-map.md` |
+| Account map | После каждого xlsx — строки в `snowball-dzen-account-map.md` for every portfolio touched |
 | Tags map | Перед load — refresh `snowball-dzen-counterparty-tags.md` из live Dzen |
 | Pipeline | `Snowball/src/cifra_to_dzen.py` + NAS template → xlsx |
 
@@ -78,11 +82,12 @@ Buy body = price×qty (+ NKD); fee отдельно. Sell body = totalAmount (+ 
 
 ### Prepare checklist
 
-1. Merchants 0 missing (`--forbid-new-payees` если нужно).
-2. Comments: 0 synth «Выплата на 1 цб»; tags then Note.
-3. Amort → Погашение; Начисления = SB (incl. DNA gross).
-4. DNL marked; DNA column filled.
-5. Report path + type table; **wait «Загружай»**.
+1. Snowball ask: «выгрузи файл по всем счетам за период `{ДатаНачала}` `{ДатаКонца}`».
+2. Merchants 0 missing (`--forbid-new-payees` если нужно).
+3. Comments: 0 synth «Выплата на 1 цб»; tags then Note.
+4. Amort → Погашение; Начисления = SB (incl. DNA gross).
+5. DNL marked; DNA column filled; Dzen account per row from account-map.
+6. Report: period, accounts, path + type table; **wait «Загружай»**.
 
 ---
 
@@ -129,4 +134,4 @@ Buy body = price×qty (+ NKD); fee отдельно. Sell body = totalAmount (+ 
 | Load to Dzen | [prompts/snowball-dzen-xlsx-load.md](prompts/snowball-dzen-xlsx-load.md) |
 | Reconcile report | [prompts/snowball-dzen-xlsx-reconcile.md](prompts/snowball-dzen-xlsx-reconcile.md) |
 
-Placeholders: `{PORTFOLIO}` `{PORTFOLIO_ID}` `{DZEN_ACCOUNT}` `{XLSX_PATH}` `{BANK_ACCOUNT}` `{CSV_PATH}` `{TAGS_MAP}`.
+Placeholders: `{ДатаНачала}` `{ДатаКонца}` `{XLSX_PATH}` `{CSV_PATH}` `{BANK_ACCOUNT}` `{TAGS_MAP}` `{DZEN_ACCOUNT}` `{PORTFOLIO}` `{PORTFOLIO_ID}`.

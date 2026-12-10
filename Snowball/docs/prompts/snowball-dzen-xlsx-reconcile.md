@@ -1,18 +1,22 @@
-# Prompt: Snowball ↔ Dzen reconcile report
+# Prompt: Snowball ↔ Dzen reconcile (period file)
 
-Скопируй для сверки после export/load. Формат: `docs/snowball-dzen-report-format.md`. Правила: `docs/snowball-dzen-xlsx-rules.md`.
+Скопируй для сверки после load. Формат: `docs/snowball-dzen-report-format.md`. Правила: `docs/snowball-dzen-xlsx-rules.md`.
+
+SoT = period export from «выгрузи файл по всем счетам за период {ДатаНачала} {ДатаКонца}».
 
 ---
 
 ```
-Reconcile Snowball `{PORTFOLIO}` ↔ Dzen `{DZEN_ACCOUNT}`.
-SoT xlsx: `{XLSX_PATH}`. Bank: `{BANK_ACCOUNT}`.
+Reconcile period `{ДатаНачала}` … `{ДатаКонца}` after load of `{XLSX_PATH}`.
+Snowball ask was: «выгрузи файл по всем счетам за период {ДатаНачала} {ДатаКонца}».
+Accounts: all portfolios in that file ↔ Dzen via `docs/snowball-dzen-account-map.md`.
+Bank: `{BANK_ACCOUNT}` (or per-account from map).
 
 Snowball = source of truth. Use LIVE Dzen (MCP), not stale cache.
 
 Report (Project store docs/):
-1. Header: portfolio, Dzen account, xlsx path, loadable vs DNL counts, merchants created, DNA bank-side status/misses.
-2. Type table exactly:
+1. Header: period, accounts covered, xlsx path, loadable vs DNL counts, merchants created, DNA bank-side status/misses.
+2. Type table (per Dzen account, or combined with account column) exactly:
 
 | Тип | Snowball | Dzen | Δ |
 |---|---:|---:|---:|
@@ -26,18 +30,15 @@ Report (Project store docs/):
 | Перевод | | | |
 | **Σ** | | | |
 
-Δ = Dzen − Snowball. Snowball column = loadable xlsx (exclude DO_NOT_LOAD), unless comparing UI full SB (then explain DNL).
+Δ = Dzen − Snowball. Snowball column = loadable xlsx for the period (exclude DO_NOT_LOAD).
 **Invest Купоны/Дивиденды/НДФЛ must include DNA gross** — do not exclude DNA from invest totals.
-Перевод SoT = cash only — DNA must **not** appear as invest Перевод OUT.
 
-3. Asset-level: per ticker/ISIN qty + buy/sell/div/coupon/fee/ndfl/redeem as Snow/Dzen/Δ.
+3. Asset-level: per ticker/ISIN qty + buy/sell/div/coupon/fee/ndfl/redeem as Snow/Dzen/Δ (scoped to period).
 4. Gaps — every nonzero with rows:
-   | Дата | Тикер | Тип | Сумма | Сторона |
+   | Дата | Тикер | Тип | Сумма | Сторона | Счёт |
    Include DNL ASSET_XFER/CASH_XFER, Dzen-only, DNA misses, wrong merchant duplicates.
-5. Transfers: clarify net vs gross. Dzen «ПЕРЕВОДЫ +X» = IN−OUT. Bridge cash only (SB IN − native OUT + Dzen-only INs). DNA nets are **not** invest OUTs.
-6. DNA check:
-   - Invest accruals still Купоны/Дивиденды (+НДФЛ); invest DNA Перевод OUT count = **0** (revert if found).
-   - Bank `{BANK_ACCOUNT}`: matching incomes are Купоны/Дивиденды (not dual-leg xfer hitting invest); list misses.
+5. Transfers: clarify net vs gross. Dzen «ПЕРЕВОДЫ +X» = IN−OUT. Period-scoped.
+6. DNA check: invest accruals still Купоны/Дивиденды (+НДФЛ); bank-side status per rules; list misses.
 
 Answer first with yes/no on loadable type Δ0 where asked; then tables. No invent; no delete unless Margo asks.
 ```
