@@ -99,3 +99,6 @@ Dzen «ПЕРЕВОДЫ» is still **net** (IN − OUT). No DNA outs.
 
 IRAO DNA miss **61,75**: still no bank convert (correct — never invent).
 
+## DNA bank convert v2 — 2026-12-10 23:21 Europe/Moscow
+
+Converted **152** Tinkoff incomes → Перевод invest→Tinkoff · Σ **21 250.94**. Invest accruals **152/152** kept. Miss: IRAO **61,75**. Transfer net now **199 514.65**. Details: [t-bonds-dna-bank-convert.md](t-bonds-dna-bank-convert.md).
