@@ -1,6 +1,6 @@
 # Export prepare: `Альфа_11348798 (БС)` → Dzen `И_Альфа_БС`
 
-Generated: **2026-12-10 11:34 Europe/Moscow**
+Generated: **2026-12-10 11:54 Europe/Moscow**
 
 **Snowball = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -11,58 +11,23 @@ Generated: **2026-12-10 11:34 Europe/Moscow**
 | portfolioId | `0197e6f9-ee64-7d33-a84e-de84133a3c82` |
 | Dzen account | `И_Альфа_БС (RUR) 30601810800131348798` |
 | Dzen account id | `41b195c4-35c9-4867-a482-93a4a9851c82` |
-| External cash | `Альфа-банк` (`631ece10-8738-4f7e-8b2b-80f86df559da`) |
-| NAS xlsx | **not written** (merchant blockers) |
-| Synth CSV | `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11348798_(БС)_2026-12-10.csv` (52 rows) |
-| API cache | `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-alfa-bs` |
+| External cash | `Альфа-банк` |
+| Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-bs.xlsx` |
+| Ops rows | **59** |
+| Missing payees / new merchants | **0** |
+| Tags refreshed | yes (2026-12-10 11:50 Europe/Moscow; 2304 invest txs / 2066 tagged) |
+| Merchants created | **0** (Margo-created; mapped only) |
 | Snowball cash | **337.82** |
-| Dzen balance | **4 197.88** |
-| Snowball txs | **52** |
 | Dzen live ops | **16** |
-| Missing payees (block load) | **3** (ops) + 4 holdings-only |
-| Merchants created | **0** (never create) |
-| Ready for load | **no** |
-
-## Open payee issues (stop)
-
-Directory is SoT; no merchants created. Export/xlsx stopped until these exist:
-
-| Instrument | Type | Ops in Snowball | Directory status |
-|---|---|---|---|
-| `MSNG` | Stock · МосЭнерго | Buy + Sell | **Missing.** `МосЭнергоСбыт*` is utility, not the issuer. |
-| `RU000A10CZB9` | Bond · ЕвроТранс БО-001Р-08 | Buy + Sell + coupons | **Missing** ISIN coupon-format. `ЕвроТранс EUTR` is stock-only. Maturity 2030-09-07. |
-| `RU000A10EA08` | Bond · Софтлайн 002Р-02 | Buy + coupons (open 2) | **Missing** ISIN coupon-format. Maturity 2028-12-20. |
-
-Holdings-only (0 shares, 0 ops — not load blockers, still absent):
-
-| Instrument | Note |
-|---|---|
-| `MAGN` | ММК — no issuer merchant (`MAGNIT*` = retail) |
-| `UPRO` | Юнипро |
-| `SLEN` | Сахалинэнерго |
-| `RU000A10BVW6` | ЕвроТранс 01 — no ISIN merchant |
-
-## Merchant match (OK — existing only)
-
-| Instrument | Dzen merchant | Created |
-|---|---|---|
-| AFKS | `АФК Система AFKS` | no |
-| AKHT | `AKHT БПИФ Альфа Капитал ИТ Лидеры` | no |
-| AKMP | `AKMP БПИФ Альфа Денежный рынок Плюс` | no |
-| BLNG | `BLNG Белон` | no |
-| CBOM | `CBOM МКБ` | no |
-| IRAO | `Интер РАО IRAO` | no |
-| MAGE | `MAGE` | no |
-| SGZH | `Сегежа SGZH` | no |
-| VTBR | `ВТБ VTBR` | no |
+| Ready for load | **yes** (wait for «Загружай») |
 
 ## Summary by type
 
-Pre-load: Snowball API SoT vs live Dzen `И_Альфа_БС`. Buy = `totalAmount − commission` (NKD kept on bond buy). Coupons vs dividends by `assetType`. NDFL = dividend `quantity − profit` + Tax txs.
+Pre-load: Snowball API SoT vs live Dzen `И_Альфа_БС`. Buy = `totalAmount − commission`. Sell in xlsx = `totalAmount + commission` (gross body; fee separate). Coupons vs dividends by `assetType`.
 
 | Тип | Snowball | Dzen | Δ |
 |---|---:|---:|---:|
-| Актив (продажа) | 165.74 | 94.47 | -71.27 |
+| Актив (продажа) | 165.85 | 94.47 | -71.38 |
 | Актив (покупка) | 5 568.98 | 984.57 | -4 584.41 |
 | Комиссия | 5.57 | 1.17 | -4.40 |
 | Дивиденды | 177.12 | 0.00 | -177.12 |
@@ -70,9 +35,18 @@ Pre-load: Snowball API SoT vs live Dzen `И_Альфа_БС`. Buy = `totalAmount
 | Погашение | 0.00 | 0.00 | 0.00 |
 | НДФЛ | 27.00 | 0.00 | -27.00 |
 | Перевод | 5 000.00 | 5 034.38 | 34.38 |
-| **Σ** | **11 388.35** | **6 114.59** | **-5 273.76** |
+| **Σ** | **11 388.46** | **6 114.59** | **-5 273.87** |
 
-Dzen lags Snowball (partial history). Material notes under gaps.
+Dzen lags Snowball (partial history). Xlsx matches Snowball type totals (sell gross; coupons include two CZB9 rows that had blank price/total).
+
+## Material gaps (Dzen − Snowball)
+
+| Date | Amount | Issue |
+|---|---:|---|
+| 2026-04-20 | 34.38 | Dzen **Перевод** from `Альфа-банк` («Акция в подарок…»); Snowball **Sell BLNG** |
+| 2025-12-03 | 24.98 | Dzen sell payee `CBOM МКБ`; Snowball **Sell MSNG** |
+| 2025-10-28 / 12-03 | 17.32 + 11.97 | Dzen SGZH sells under typo merchant **`SGHZ`** |
+| — | — | No Dzen coupons / IRAO·VTBR divs / NDFL / bond+IRAO buys |
 
 ## Asset-level table
 
@@ -91,28 +65,48 @@ Dzen lags Snowball (partial history). Material notes under gaps.
 | CBOM | 0 | 14.39/0.00/-14.39 | 13.18/13.18/0.00 | — | — | — | — | — |
 | BLNG | 0 | 37.59/0.00/-37.59 | 34.38/0.00/-34.38 | — | — | — | — | — |
 
-## Gaps / live Dzen quirks
+## Merchant match
 
-| Date | Amount | Issue |
-|---|---:|---|
-| 2026-04-20 | 34.38 | Dzen **Перевод** from `Альфа-банк` («Акция в подарок…»); Snowball **Sell BLNG** 34.38 |
-| 2025-12-03 | 24.98 | Dzen sell payee `CBOM МКБ`; Snowball **Sell MSNG** 24.98 |
-| 2025-10-28 / 12-03 | 17.32 + 11.97 | Dzen SGZH sells under typo merchant **`SGHZ`** (not `Сегежа SGZH`) |
-| — | — | No Dzen coupons / IRAO·VTBR divs / NDFL / later buys (bonds, IRAO top-ups) |
+| Instrument | Dzen merchant | Created |
+|---|---|---|
+| MSNG | `MSNG Мосэнерго` | no (Margo) |
+| RU000A10CZB9 | `RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год` | no (Margo) |
+| RU000A10EA08 | `RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год` | no (Margo) |
+| AFKS | `АФК Система AFKS` | no |
+| AKHT | `AKHT БПИФ Альфа Капитал ИТ Лидеры` | no |
+| AKMP | `AKMP БПИФ Альфа Денежный рынок Плюс` | no |
+| BLNG | `BLNG Белон` | no |
+| CBOM | `CBOM МКБ` | no |
+| IRAO | `Интер РАО IRAO` | no |
+| MAGE | `MAGE` | no |
+| SGZH | `Сегежа SGZH` | no |
+| VTBR | `ВТБ VTBR` | no |
+
+## Xlsx composition
+
+| Type / category | n |
+|---|---:|
+| Перевод (cash in from Альфа-банк) | 5 |
+| Инвестиции / Актив (buys) | 15 |
+| Инвестиции / Актив (sells) | 8 |
+| Инвестиции / Комиссия | 5 |
+| Инвестиции / Дивиденды | 2 |
+| Инвестиции / Купоны | 21 |
+| Госуслуги / НДФЛ | 3 |
+| **Σ** | **59** |
 
 ## Ready-for-load checklist
 
 - [x] Snowball portfolio + Dzen account resolved
 - [x] API cache + synth CSV on NAS
-- [x] External cash `Альфа-банк` confirmed
+- [x] Merchants mapped (exact Margo names); **0** new
+- [x] Tags refreshed + invest comments prefixed
+- [x] NAS xlsx written
+- [x] Account-map row appended
 - [x] Type + asset reconcile vs live Dzen
-- [ ] **Merchants for MSNG, RU000A10CZB9, RU000A10EA08** (Margo creates in directory)
-- [ ] Refresh tags map after new merchants
-- [ ] Generate `dzenanalytics-import-2026-12-10-alfa-bs.xlsx`
-- [ ] Append account-map xlsx path / row count
 - [ ] Wait for «Загружай»
 
-## Planned load flags (after payees)
+## Load flags (when approved)
 
 ```text
 python3 src/cifra_to_dzen.py \
@@ -130,6 +124,7 @@ python3 src/cifra_to_dzen.py \
 
 ## Sources
 
-- Template: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-07.xlsx`
+- API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-alfa-bs`
+- Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11348798_(БС)_2026-12-10.csv`
+- Working template (+ directory rows): `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-bs-template.xlsx`
 - Tags: `docs/snowball-dzen-counterparty-tags.md`
-- Account map: `docs/snowball-dzen-account-map.md`

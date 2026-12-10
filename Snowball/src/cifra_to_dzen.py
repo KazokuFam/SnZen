@@ -166,6 +166,22 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "SAFE": "SAFE Фонд Консервативный смарт",
     "БПИФ Первая Консерватив": "SAFE Фонд Консервативный смарт",
     "БПИФ Первая Консерватив SAFE": "SAFE Фонд Консервативный смарт",
+    # Альфа_11348798 (БС): Margo-created merchants 2026-12-10.
+    "MSNG": "MSNG Мосэнерго",
+    "МосЭнерго": "MSNG Мосэнерго",
+    "Мосэнерго": "MSNG Мосэнерго",
+    "RU000A10CZB9": (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    ),
+    "ЕвроТранс БО-001Р-08": (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    ),
+    "RU000A10EA08": (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    ),
+    "Софтлайн 002Р-02": (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    ),
 }
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
@@ -798,6 +814,10 @@ def is_repo_other_accrual(
     if re.search(r"РЕПО", note or "", re.I):
         return True
     if price == 0 and total == 0:
+        # Coupons sometimes land with blank price/total but qty == profit (cash).
+        # Only treat as РЕПО when there is no positive coupon cash signal.
+        if qty > 0 and profit > 0 and abs(qty - profit) < 0.015:
+            return False
         return True
     # After CSV cutoff: tiny totalAmount + commission crumbs, profit ≈ qty − commission.
     if (
@@ -1267,6 +1287,11 @@ def build_rows(
         )
 
     # --- Tax / tax return ---
+    # Payee follows --cash-payee (Cifra default FFR); empty for broker accounts
+    # that are not Freedom Finance (e.g. Альфа_БС).
+    tax_payee = (
+        bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+    )
     for t in by_type.get("Tax", []):
         date = parse_api_date(t["date"])
         profit = money(t.get("profit"))
@@ -1284,7 +1309,7 @@ def build_rows(
                         "credit": None,
                         "amount": abs(profit),
                         "amount_in": None,
-                        "payee": bind_payee("FFR", spr_names, new_payees),
+                        "payee": tax_payee,
                         "comment": "Налоговое удержание",
                     }
                 ],
@@ -1303,7 +1328,7 @@ def build_rows(
                         "credit": ACCOUNT,
                         "amount": profit,
                         "amount_in": None,
-                        "payee": bind_payee("FFR", spr_names, new_payees),
+                        "payee": tax_payee,
                         "comment": "Возврат излишне удержанного НДФЛ за 2025 год"
                         if date.year >= 2025
                         else "Возврат излишне удержанного НДФЛ",

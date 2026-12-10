@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2446** txs, **2232** with leading `#tags` (2026-12-10 01:17 Europe/Moscow). Alfa_БС prepare added tag rows for AKHT/AKMP/CBOM/MAGE + BLNG fix (2026-12-10 11:34 Europe/Moscow).
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2304** txs, **2066** with leading `#tags` (2026-12-10 11:50 Europe/Moscow). Alfa_БС: MSNG / RU000A10CZB9 / RU000A10EA08 merchants (Margo) + AKHT/AKMP/CBOM/MAGE/BLNG tag rows.
 
 ## Rules
 
@@ -81,6 +81,8 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #Сбербанк #RU000A10DS74` | `RU000A10DS74` | RU000A10DS74 Сбербанк купон 12,21 до 03.06.2028 12 в год | 6 |
 | `#Assets #Bonds #СплитФинанс #RU000A10AAQ4` | `RU000A10AAQ4` | RU000A10AAQ4 СплитФинанс купон 10,29 до 27.12.2028 12 в год | 1 |
 | `#Assets #Bonds #СплитФинанс #RU000A10C3F4` | `RU000A10C3F4` | RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год | 28 |
+| `#Assets #Bonds #SOFL #RU000A10EA08` | `RU000A10EA08` | RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год | 0 |
+| `#Assets #Bonds #EUTR #RU000A10CZB9` | `RU000A10CZB9` | RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год | 0 |
 | `#Assets #Bonds #СэтлГрупп #RU000A10C2L4` | `RU000A10C2L4` | RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год | 9 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10CLX3` | `RU000A10CLX3` | RU000A10CLX3 УральскаяСталь купон 15,21 до 15.02.2028 12 в год | 8 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 38 |
@@ -111,6 +113,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 11 |
 | `#Assets #Stocks #MAGE` | `MAGE` | MAGE | 0 |
 | `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 22 |
+| `#Assets #Stocks #MSNG` | `MSNG` | MSNG Мосэнерго | 0 |
 | `#Assets #Stocks #MRKP` | `MRKP` | Россети Центр и Приволжье MRKP | 8 |
 | `#Assets #Stocks #MRKV` | `MRKV` | Россети Волга MRKV | 1 |
 | `#Assets #Stocks #MTSS` | `MTSS` | МТС MTSS | 163 |

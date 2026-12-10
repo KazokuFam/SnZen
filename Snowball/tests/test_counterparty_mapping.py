@@ -43,6 +43,13 @@ def test_map_tickers_and_bond_titles():
     assert COUNTERPARTY_MAP["БПИФ Первая Консерватив SAFE"] == (
         "SAFE Фонд Консервативный смарт"
     )
+    assert COUNTERPARTY_MAP["MSNG"] == "MSNG Мосэнерго"
+    assert COUNTERPARTY_MAP["RU000A10CZB9"] == (
+        "RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год"
+    )
+    assert COUNTERPARTY_MAP["RU000A10EA08"] == (
+        "RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год"
+    )
 
 
 def test_glrx_stock_not_coupon_merchant():

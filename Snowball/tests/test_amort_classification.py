@@ -226,6 +226,21 @@ def test_normal_dividend_not_repo():
     )
 
 
+def test_bond_coupon_blank_price_total_not_repo():
+    """Alfa CZB9 coupons: qty==profit with blank price/total — still coupons."""
+    assert not is_repo_other_accrual(
+        date="2025-12-02",
+        ticker="RU000A10CZB9",
+        price=0.0,
+        qty=17.26,
+        total=0.0,
+        profit=17.26,
+        commission=0.0,
+        note="",
+        repo_keys=set(),
+    )
+
+
 def test_trade_body_keeps_price_precision():
     # SGZH 28.12.2024: 1.236 × 900 = 1112.40 (not money(1.236)×900 = 1116)
     assert trade_body("1,236", 900) == 1112.40
@@ -422,6 +437,7 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_csv_key()
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
+    test_bond_coupon_blank_price_total_not_repo()
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
