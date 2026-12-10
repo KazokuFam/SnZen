@@ -237,25 +237,21 @@ Amounts: Snowball / Dzen / Δ. DNA transfers omitted from per-asset (no merchant
 
 ## Transfer reconcile (Перевод)
 
-Snowball SoT = xlsx loadable Перевод (**35**, Σ **7 267 587.11**) + DNA→Tinkoff (**11**, Σ **5 677.69**).
+See also: [t-iis-transfer-reconcile.md](t-iis-transfer-reconcile.md).
+
+**UI bridge:** Snowball Перевод **7 267 587,11** (cash) vs Dzen ПЕРЕВОДЫ **+7 261 909,42** (**net** IN−OUT). Gap **5 677,69** = DNA bank convert OUT — not a missing cash transfer.
+
+Snowball SoT cash = xlsx loadable Перевод (**35**, Σ **7 267 587.11**, OUT **0**). DNA matched nets (**11**, Σ **5 677.69**) are Dzen OUTs only.
 
 | Metric | Snowball | Dzen | Δ |
 |---|---:|---:|---:|
-| Перевод abs | 7 273 264.80 | 7 273 264.80 | **0.00** |
-| IN | 7 267 587.11 | 7 267 587.11 | **0.00** |
-| OUT | 5 677.69 | 5 677.69 | **0.00** |
+| IN | 7 267 587.11 | 7 267 587.11 | **0.00** |
+| OUT | 0 (+ DNA 5 677.69) | 5 677.69 | **0.00** vs DNA |
+| Net (IN−OUT) | 7 267 587.11 | **7 261 909.42** | −5 677.69 (= DNA) |
+| Abs (IN+OUT) | 7 267 587.11 | 7 273 264.80 | +5 677.69 |
 
-Fingerprint: matched xlsx transfers + DNA converted; Snowball-only **0**; Dzen-only transfer **0**.
+Fingerprint: matched **46**/46 (35 xlsx + 11 DNA); Snowball-only **0**; Dzen-only **0**. DNA misses OZPH **10.60** + MOEX **754.50** not invented.
 
-### Checks
-
-| Check | Result |
-|---|---|
-| Merchants created | **0** |
-| DO_NOT_LOAD posted | **0** |
-| DNA invest accruals kept (gross+НДФЛ) | **yes** |
-| Invented bank Перевод | **0** |
-| OZPH misclass fix | **10** updated → Актив/Комиссия/НДФЛ |
 
 ## Notes
 
