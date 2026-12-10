@@ -628,8 +628,28 @@ def apply_invest_comment_tags(
             row["comment"] = prefix_comment_tags(tags, row.get("comment"))
 
 
+def _remember_note(
+    notes: dict[tuple[str, str, float], str],
+    notes_by_dt: dict[tuple[str, str], list[str]],
+    d: str,
+    sym: str,
+    note: str,
+    *amounts: float,
+) -> None:
+    """Index Snowball Note by (date, symbol, amount) and by (date, symbol)."""
+    if not (note and sym):
+        return
+    for amt in amounts:
+        notes[(d, sym, money(amt))] = note
+    bucket = notes_by_dt.setdefault((d, sym), [])
+    if note not in bucket:
+        bucket.append(note)
+
+
 def index_csv(rows: list[dict]) -> dict:
     notes: dict[tuple[str, str, float], str] = {}
+    # Fallback when API price/qty does not line up with CSV keys (still one Note/day).
+    notes_by_dt: dict[tuple[str, str], list[str]] = {}
     amort_keys: set[tuple[str, str, float]] = set()
     repay_keys: set[tuple[str, str, float]] = set()
     # Sell lots keyed by money-rounded (date, ticker, price, qty) for API matching.
@@ -664,15 +684,12 @@ def index_csv(rows: list[dict]) -> dict:
             exclude_keys[(d, event, sym, money(qty))] = (kind, note)
             exclude_keys[(d, event, sym, money(amt))] = (kind, note)
             if note:
-                notes[(d, sym, price)] = note
-                notes[(d, sym, qty)] = note
-                notes[(d, sym, money(amt))] = note
+                _remember_note(notes, notes_by_dt, d, sym, note, price, qty, amt)
         if sym and re.search(r"РЕПО", note or "", re.I) and event in ("OTHER_INCOME", "DIVIDEND"):
             repo_keys.add((d, sym))
         # Buy/Sell notes (incl. non-transfer) → trade comment after tags.
         if note and sym and event in ("BUY", "SELL"):
-            notes[(d, sym, price)] = note
-            notes[(d, sym, qty)] = note
+            _remember_note(notes, notes_by_dt, d, sym, note, price, qty)
         # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
         if (
             note
@@ -681,8 +698,7 @@ def index_csv(rows: list[dict]) -> dict:
             and not re.search(r"РЕПО", note, re.I)
         ):
             # Dividend/amort CSV: Quantity is cash total, Price is per unit.
-            notes[(d, sym, price)] = note
-            notes[(d, sym, qty)] = note
+            _remember_note(notes, notes_by_dt, d, sym, note, price, qty)
         if event == "AMORTISATION" and sym:
             amort_keys.add((d, sym, price))
             amort_keys.add((d, sym, qty))
@@ -702,6 +718,7 @@ def index_csv(rows: list[dict]) -> dict:
             )
     return {
         "notes": notes,
+        "notes_by_dt": notes_by_dt,
         "amort_keys": amort_keys,
         "repay_keys": repay_keys,
         "sell_lots": sell_lots,
@@ -1074,10 +1091,24 @@ def is_repo_other_accrual(
 
 
 def note_for(csv_idx: dict, date: str, ticker: str, price: float, qty: float) -> str:
+    """Resolve Snowball Примечание for an API op.
+
+    Prefer exact (date, ticker, price|qty) keys; if API cash price/qty does not
+    line up with CSV, fall back to the unique Note for (date, ticker).
+    Never invent text here — empty means tags-only comment.
+    """
     notes = csv_idx["notes"]
-    for key in ((date, ticker, price), (date, ticker, qty)):
+    for key in (
+        (date, ticker, money(price)),
+        (date, ticker, money(qty)),
+        (date, ticker, price),
+        (date, ticker, qty),
+    ):
         if key in notes:
             return notes[key]
+    alts = csv_idx.get("notes_by_dt", {}).get((date, ticker)) or []
+    if len(alts) == 1:
+        return alts[0]
     return ""
 
 

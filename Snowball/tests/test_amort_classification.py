@@ -485,7 +485,15 @@ def test_trade_comment_prefers_snowball_note():
 
 
 def test_dividend_comment_note_only_no_invented_payout():
-    from cifra_to_dzen import CAT_COUPON, CAT_REDEEM, dividend_comment, prefix_comment_tags
+    from cifra_to_dzen import (
+        CAT_COUPON,
+        CAT_REDEEM,
+        apply_invest_comment_tags,
+        dividend_comment,
+        index_csv,
+        note_for,
+        prefix_comment_tags,
+    )
 
     # No Snowball Note → no invented «Выплата на 1 цб…».
     assert (
@@ -497,12 +505,49 @@ def test_dividend_comment_note_only_no_invented_payout():
     tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", None)
     assert tagged == "#Assets #Bonds #ГТЛК #RU000A10CR50"
 
-    note = "09.12.26 выплачены купоны по облигациям ГТЛК 2P-10"
+    # Real Snowball Note kept as-is — even when it itself mentions «на 1 цб».
+    note = (
+        "09.12.26 выплачены купоны по облигациям ГТЛК 2P-10 "
+        "(ISIN RU000A10CR50) 176,50р (13,5р на 1 цб) на банковский счёт"
+    )
     body = dividend_comment(
         "RU000A10CR50", 0.0, 202.5, 176.5, note, CAT_COUPON, "payee"
     )
     assert body == note
-    assert "Выплата на 1 цб" not in (body or "")
+    assert "К зачислению" not in body  # our synthetic marker, not Snowball
+    tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", body)
+    assert tagged == f"#Assets #Bonds #ГТЛК #RU000A10CR50 {note}"
+
+    rows = [
+        {
+            "cat": CAT_COUPON,
+            "payee": "RU000A10CR50 ГТЛК купон",
+            "comment": body,
+        }
+    ]
+    apply_invest_comment_tags(
+        rows,
+        asset={"RU000A10CR50": "Bond"},
+        hname={},
+        tag_by_payee={"RU000A10CR50 ГТЛК купон": "#Assets #Bonds #ГТЛК #RU000A10CR50"},
+    )
+    assert rows[0]["comment"] == f"#Assets #Bonds #ГТЛК #RU000A10CR50 {note}"
+
+    # note_for: CSV Note survives API price=0 vs CSV per-share mismatch via dt fallback.
+    csv_idx = index_csv(
+        [
+            {
+                "Event": "DIVIDEND",
+                "Date": "2026-12-09",
+                "Symbol": "RU000A10CR50",
+                "Price": "13.5",
+                "Quantity": "202.5",
+                "Note": note,
+            }
+        ]
+    )
+    assert note_for(csv_idx, "2026-12-09", "RU000A10CR50", 0.0, 202.5) == note
+    assert note_for(csv_idx, "2026-12-09", "RU000A10CR50", 99.0, 1.0) == note
 
     # Amort without Note: still no invented DRAW / per-share text.
     assert (

@@ -1,6 +1,6 @@
 # Export prepare: `Т_Облигации` → Dzen `И_Т_Облигации`
 
-Generated: **2026-12-10 22:18 Europe/Moscow** (comments: tags + Snowball Note only; no invented «Выплата на 1 цб»)
+Generated: **2026-12-10 22:22 Europe/Moscow** (comments: tags + Snowball Note only; no invented «Выплата на 1 цб»)
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -21,11 +21,10 @@ Generated: **2026-12-10 22:18 Europe/Moscow** (comments: tags + Snowball Note on
 
 ## Fix: comments (same as Т_Акции)
 
-**Комментарий = Dzen tags + Snowball Примечание only.** Never invent payout text.
+**Комментарий = Dzen tags + Snowball Примечание as-is.** Remove only our synthetic «Выплата на 1 цб… / К зачислению…». Never strip a real Note (even if it says «на 1 цб»).
 
-«Выплата на 1 цб 0.00 руб. К зачислению …» was **synthesized** by `dividend_comment()` in `cifra_to_dzen.py` when API/CSV Note was empty (cash-denominated coupons have `price=0`). Not from Snowball. Stopped; tags-only when Note missing.
-
-Example now: `#Assets #Bonds #ГТЛК #RU000A10CR50`
+- Coupons on this portfolio: Snowball Note empty → tags only, e.g. `#Assets #Bonds #ГТЛК #RU000A10CR50`
+- Non-empty Notes (10 CSV rows, mostly DNL): still after tags, e.g. `#Assets #Bonds #SIBN #RU000A1017J5 [DO_NOT_LOAD|ASSET_XFER] Перевод активов`
 
 ## Fix: Амортизация → Погашение
 
