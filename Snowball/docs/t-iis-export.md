@@ -4,7 +4,7 @@ Generated: **2026-12-10 23:59 Europe/Moscow** (comments: tags + Snowball Note on
 
 **Snowball UI = source of truth. Prepare-only — do NOT load until Margo says «Загружай».**
 
-**Blocked for load:** **36** missing Dzen merchants (yellow). Create them in Dzen, then re-run export / load.
+**Merchants (2026-12-11 00:53 Europe/Moscow recheck):** all **36** previously missing now exist in live Dzen (exact/coupon-format names). Tags map refreshed (**137** counterparties / **2909** tagged rows). Re-export with updated `COUNTERPARTY_MAP` before load if yellow cells remain in the current xlsx.
 
 | | |
 |---|---|
@@ -15,56 +15,54 @@ Generated: **2026-12-10 23:59 Europe/Moscow** (comments: tags + Snowball Note on
 | External cash | `Tinkoff` |
 | Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-iis.xlsx` |
 | Ops rows | **1044** (**1044** loadable + **0** `DO_NOT_LOAD`) |
-| Missing payees / new merchants | **36** (yellow; not in live Dzen) |
-| Merchants created | **0** |
+| Missing payees / new merchants | **0** still missing (was 36; all found live 2026-12-11) |
+| Merchants created | **0** (by this agent) |
 | Col «Начисляется на другой счет» | **13** × `Да` (`qty>profit` proxy) |
 | External auto-transfer tickers | **none** (no invented bank Перевод rows) |
-| Ready for load | **no** — wait merchants + «Загружай» |
+| Ready for load | **wait «Загружай»** (re-export recommended so xlsx uses exact live merchant names) |
 
-## Missing merchants (create in Dzen)
+## Formerly missing merchants — now live (exact Dzen names)
 
-Exact proposed names (ticker/ISIN first). Bonds → bare ISIN; custom CNY bonds → `SIBN6P3` / `SIBN6P4` (like `SIBN6P2`); stock → `JETL`.
+Rechecked via `search_merchants` **2026-12-11 00:53 Europe/Moscow** — **36/36 found**, **0** still missing.
 
-| Ticker | Snowball name | Create as |
-|---|---|---|
-| `RU000A106UB7` | Кириллица БО-03 | `RU000A106UB7` |
-| `RU000A108405` | ХРОМОС Инжиниринг БО-01 | `RU000A108405` |
-| `RU000A109KX6` | ВИС ФИНАНС БО-П06 | `RU000A109KX6` |
-| `RU000A10B3Q2` | Биннофарм Групп 001Р-05 | `RU000A10B3Q2` |
-| `RU000A10B3S8` | Аэрофьюэлз-002Р-04 | `RU000A10B3S8` |
-| `RU000A10B4J5` | Полипласт АО П02-БО-03 | `RU000A10B4J5` |
-| `RU000A10B933` | Селигдар 001Р-03 | `RU000A10B933` |
-| `RU000A10B9Q9` | ГЛОРАКС 001Р-04 | `RU000A10B9Q9` |
-| `RU000A10BFG2` | Атомэнергопром АО 001Р-05 | `RU000A10BFG2` |
-| `RU000A10BPF3` | ТГК-14 001Р-07 | `RU000A10BPF3` |
-| `RU000A10BQV8` | Инвест КЦ 001P-01 | `RU000A10BQV8` |
-| `RU000A10BS76` | ВУШ БО 001P-04 | `RU000A10BS76` |
-| `RU000A10BU07` | Полипласт АО П02-БО-06 | `RU000A10BU07` |
-| `RU000A10BW96` | ГК Самолет БО-П18 | `RU000A10BW96` |
-| `RU000A10CH11` | Полипласт АО П02-БО-09 | `RU000A10CH11` |
-| `RU000A10CZA1` | ГК Самолет БО-П20 | `RU000A10CZA1` |
-| `RU000A10DHX9` | ИНАРКТИКА 002Р-04 | `RU000A10DHX9` |
-| `RU000A10DYG9` | Атомэнергопром АО 001Р-10 | `RU000A10DYG9` |
-| `RU000A10DZU7` | А101 БО-001Р-02 | `RU000A10DZU7` |
-| `RU000A10ER66` | ФосАгро БО-02-06 | `RU000A10ER66` |
-| `RU000A10EST2` | Эталон-Финанс 002Р-05 | `RU000A10EST2` |
-| `RU000A10EYX2` | МегаФон БО-002Р-11 | `RU000A10EYX2` |
-| `RU000A10F7R7` | Сбербанк 001Р-SBER56 | `RU000A10F7R7` |
-| `RU000A10FG84` | АЛИУМ01Р1 | `RU000A10FG84` |
-| `RU000A10FGU2` | ВУШ БО 001P-07 | `RU000A10FGU2` |
-| `RU000A10FGX6` | АО Авто Финанс Банк БО-001Р-19 | `RU000A10FGX6` |
-| `RU000A10FMQ8` | ГЛОРАКС 002Р-01 | `RU000A10FMQ8` |
-| `RU000A10FWR5` | ИА ТБ-9 класс А | `RU000A10FWR5` |
-| `RU000A10FZ16` | ДелоПортс ООО БО 001P-05 | `RU000A10FZ16` |
-| `RU000A10FZF3` | СФО ТБ-11 класс А1 | `RU000A10FZF3` |
-| `RU000A10G270` | Первое кол.бюро НАО 001Р-12 | `RU000A10G270` |
-| `RU000A10GN92` | А7 001Р-01 | `RU000A10GN92` |
-| `RU000A10GR15` | ВЭБ.РФ ПБО-002Р-62 | `RU000A10GR15` |
-| `SIBN6P3` | Газпром Нефть 006Р-03 | `SIBN6P3` (or coupon-format like `SIBN6P2 …`) |
-| `SIBN6P4` | Газпром Нефть 006Р-04 | `SIBN6P4` |
-| `JETL` | Джетленд Холдинг | `JETL` |
-
-Also listed in: `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-t-iis.missing-counterparties.txt`
+| Ticker | Live Контрагент |
+|---|---|
+| `JETL` | `JETL` |
+| `RU000A106UB7` | `RU000A106UB7` |
+| `RU000A108405` | `RU000A108405 Хромос` |
+| `RU000A109KX6` | `RU000A109KX6 ВИС КС+3,25 до 22.09.2027 4 в год` |
+| `RU000A10B3Q2` | `RU000A10B3Q2 Биннофарм купон 15,62 до 05.03.2028 12 в год` |
+| `RU000A10B3S8` | `RU000A10B3S8 Аэрофьюэлз купон 61,71 до 19.03.2027 4 в год` |
+| `RU000A10B4J5` | `RU000A10B4J5 Полипласт купон 1,13$ до 11.03.2027 12 в год` |
+| `RU000A10B933` | `RU000A10B933 SELG купон 19,11 до 25.09.2027 12 в год` |
+| `RU000A10B9Q9` | `RU000A10B9Q9 GLRX купон 20,96 до 24.03.2028 12 в год` |
+| `RU000A10BFG2` | `RU000A10BFG2 Атомэнергопром купон 43,13 до 11.04.2030 4 в год` |
+| `RU000A10BPF3` | `RU000A10BPF3 ТГК купон 53,6 до 23.05.2030 4 в год` |
+| `RU000A10BQV8` | `RU000A10BQV8 ИнвестКЦ купон 0,99$ до 19.06.2028 12 в год` |
+| `RU000A10BS76` | `RU000A10BS76 WUSH купон 16,64 до 26.05.2028 12 в год` |
+| `RU000A10BU07` | `RU000A10BU07 Полипласт купон 1,06$ до 07.12.2027 12 в год` |
+| `RU000A10BW96` | `RU000A10BW96 SMLT купон 19,73 до 06.06.2029 12 в год` |
+| `RU000A10CH11` | `RU000A10CH11 Полипласт купон 0,92$ до 07.02.2028 12 в год` |
+| `RU000A10CZA1` | `RU000A10CZA1 SMLT` |
+| `RU000A10DHX9` | `RU000A10DHX9 AQUA купон 12,95 до 03.11.2028 12 в год` |
+| `RU000A10DYG9` | `RU000A10DYG9 Атомэнергопром купон 37,77 до 18.06.2031 4 в год` |
+| `RU000A10DZU7` | `RU000A10DZU7 А101 купон 13,97 до 16.12.2027 12 в год` |
+| `RU000A10ER66` | `RU000A10ER66 PHOR купон 11,3 до 16.04.2029 12 в год` |
+| `RU000A10EST2` | `RU000A10EST2 ЭталонФинанс купон 16,44 до 25.03.2029 12 в год` |
+| `RU000A10EYX2` | `RU000A10EYX2 Мегафон купон КС+1,25 до 11.02.2029 12 в год` |
+| `RU000A10F7R7` | `RU000A10F7R7 Сбербанк купон 11,01 до 16.06.2029 12 в год` |
+| `RU000A10FG84` | `RU000A10FG84 Алиум купон 14,38 до 07.06.2028 12 в год` |
+| `RU000A10FGU2` | `RU000A10FGU2 WUSH купон 18,49 до 05.10.2029 12 в год` |
+| `RU000A10FGX6` | `RU000A10FGX6 АвтоФинансБанк купон 11,67 до 07.06.2029 12 в год` |
+| `RU000A10FMQ8` | `RU000A10FMQ8 GLRX купон 16,03 до 21.12.2029 12 в год` |
+| `RU000A10FWR5` | `RU000A10FWR5 ИП ТБ купон 12,45 до 25.02.2059 12 в год` |
+| `RU000A10FZ16` | `RU000A10FZ16 ДелоПортс купон 14,01 до 12.08.2029 12 в год` |
+| `RU000A10FZF3` | `RU000A10FZF3 СФО ТБ купон 13,36 до 27.03.2035 12 в год` |
+| `RU000A10G270` | `RU000A10G270 ПКБ купон 14,38 до 29.10.2029 12 в год` |
+| `RU000A10GN92` | `RU000A10GN92 А7 купон 14,38 до 16.11.2028 12 в год` |
+| `RU000A10GR15` | `RU000A10GR15 ВЭБ.РФ купон  до 04.06.2030 4 в год` |
+| `SIBN6P3` | `SIBN6P3 SIBN купон 0,6$ до 19.08.2027 12 в год` |
+| `SIBN6P4` | `SIBN6P4 SIBN купон 5,96¥ до 19.02.2027 12 в год` |
 
 ## Mapped to existing live merchants
 
@@ -131,8 +129,10 @@ API `quantity` (gross) > `profit` (net). Gross stays on invest as Дивиден
 - [x] Pipeline `cifra_to_dzen.py` + NAS template
 - [x] Comments: tags then Note; 0 synth «Выплата на 1 цб»
 - [x] SIBN6P3/P4 → Купоны; DNA col 13 Да; НДФЛ 925
-- [ ] Merchants 0 missing — **36** still needed in Dzen
-- [ ] Load — wait Margo merchants + «Загружай»
+- [x] Merchants 0 still missing (36/36 live as of 2026-12-11 00:53)
+- [x] Tags map refreshed (137 cp / 2909 tagged)
+- [ ] Re-export xlsx with exact live merchant names (recommended before load)
+- [ ] Load — wait «Загружай»
 
 ## Sources
 
