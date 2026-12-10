@@ -67,9 +67,25 @@ Excel abs **299 907,98** vs UI ПЕРЕВОДЫ **+299 707,98** gap **200** 
 
 **Every** Excel-only Актив buy/sell vs live Dzen is in the two tables above (7 orange rows). Market buys/sells match Dzen.
 
-## «Начисляется на другой счёт» (UI dotted)
+## «Начисляется на другой счёт» → bank Перевод
 
-**2026-12-10 19:08 Europe/Moscow.** Prior “DNA=False → none” was **wrong**: Dec CSV zeroes `DoNotAdjustCash`/`FeeTax` on accruals; list API has **no** DNA field. Proxy = API `quantity>profit` (UI shows net). **21** ops, Σ net **8 665,66** / tax **1 256** — full table in export doc (incl. GMKN 80,50 / T 65,20 / BTBR 40,10).
+**2026-12-10 19:14 Europe/Moscow.** Sber-style: keep gross Дивиденды (+НДФЛ) on invest; convert matching Tinkoff Дивиденды → Перевод `И_Т_Акции`→`Tinkoff`; preserve comment. Never invent.
+
+| | |
+|---|---|
+| SB nets (21) | Σ **8 665,66** (export doc) |
+| Matched Tinkoff date+net | **21**/21 |
+| Converted | **21** |
+| Misses | **0** |
+
+### Type reconcile after convert
+
+| Тип | Snowball SoT | Dzen | Δ |
+|---|---:|---:|---:|
+| Актив (продажа/покупка) | 34 107,90 / 339 185,76 | same | **0** |
+| Комиссия / Купоны / НДФЛ | 147,35 / 10 588,62 / 2 878 | same | **0** |
+| Дивиденды (gross invest) | 10 079,42 | 10 079,42 | **0** |
+| Перевод abs | 299 907,98+8 665,66 | **308 573,64** | **0** |
 
 ## Historical Dzen-only (at load 18:18 — no longer present)
 

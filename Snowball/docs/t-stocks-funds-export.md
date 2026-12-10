@@ -84,7 +84,8 @@ Checked **2026-12-10 19:08 Europe/Moscow**. Portfolio `019bb881-f5c3-75d4-99c7-d
 | 2026-10-16 | GMKN | 92,50 | **80,50** | 12,00 |
 | **Σ** | | **9 921,66** | **8 665,66** | **1 256,00** |
 
-Other DIVIDEND/COUPON (40): `profit=quantity`, CSV DNA False — no UI-net/tax crumb pattern.  
-CSV `DoNotAdjustCash=True` still only the 12 asset/cash xfer + bal-adj rows (→ orange DO_NOT_LOAD), not these accruals.
+Other DIVIDEND/COUPON (40): `profit=quantity` — no UI-net/tax crumb pattern.
+
+**Convert 19:14:** all **21** nets matched on `Tinkoff` (date+net) → Перевод `И_Т_Акции`→`Tinkoff`; misses **0**. See load doc.
 
 Full narrative: store `docs/t-stocks-funds-export.md`.
