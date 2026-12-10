@@ -37,13 +37,20 @@ CASH_PAYEE = "FFR"
 # Those payouts book gross (quantity / «Всего получено») + НДФЛ, then transfer profit out.
 DIVIDEND_EXTERNAL: dict[str, str] = {}
 YELLOW_FILL = PatternFill(start_color="FFFF00", end_color="FFFF00", fill_type="solid")
+# Asset/cash transfers and balance adjustments: keep in prepare xlsx, skip on load.
+ORANGE_FILL = PatternFill(start_color="F4B183", end_color="F4B183", fill_type="solid")
+DO_NOT_LOAD_NOTE_RE = re.compile(
+    r"перевод\s+актив|перевод\s+в\s+\S+|перевод\s+денег|корректировк",
+    re.I,
+)
 
 # Ops / export name → desired Dzen «Контрагент». Exact key match (ticker, holdings
 # "Name TICKER", bond title, or bare ISIN). GMKN left unmapped (user did not specify).
 COUNTERPARTY_MAP: dict[str, str] = {
     "ALRS": "АЛРОСА ALRS",
-    "ETLN": "Эталон ETLN",
-    "Etalon Group PLC ETLN": "Эталон ETLN",
+    "ETLN": "ETLN Эталон",
+    "Etalon Group PLC ETLN": "ETLN Эталон",
+    "Эталон ETLN": "ETLN Эталон",
     "FFR": "Freedom Finance Cifra",
     "GAZP": "Газпром GAZP",
     "Gazprom GAZP": "Газпром GAZP",
@@ -209,6 +216,56 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "Брусника 002Р-09": (
         "RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год"
     ),
+    # Т_Акции, фонды → И_Т_Акции (existing Dzen merchants only).
+    "MTSS": "МТС MTSS",
+    "Мобильные ТелеСистемы": "МТС MTSS",
+    "MOEX": "Московская биржа MOEX",
+    "Московская Биржа": "Московская биржа MOEX",
+    "IRAO": "Интер РАО IRAO",
+    "Интер РАО": "Интер РАО IRAO",
+    "OBLG": "OBLG БПИФ Российские облигации УК ВИМ",
+    "TMOS": "TMOS",
+    "DOMRF": "ДОМ.РФ DOMRF",
+    "ДОМ.РФ": "ДОМ.РФ DOMRF",
+    "RUAL": "RUAL",
+    "GOLD": "GOLD БПИФ Золото.Биржевой УК ВИМ",
+    "SNGSP": "Сургутнефтегаз SNGSP",
+    "RTKMP": "Ростелеком RTKM RTKMP",
+    "LQDT": "LQDT БПИФ Ликвидность УК ВИМ",
+    "T": "Т-Технологии T",
+    "Т-Технологии": "Т-Технологии T",
+    "MRKV": "Россети Волга MRKV",
+    "LSRG": "Группа ЛСР LSRG",
+    "TRNFP": "Транснефть TRNFP",
+    "VTBR": "ВТБ VTBR",
+    "BTBR": "В2В-РТС BTBR",
+    "В2В-РТС": "В2В-РТС BTBR",
+    "AFKS": "АФК Система AFKS",
+    "TPAY": "TPAY Пассивный доход",
+    "EUTR": "ЕвроТранс EUTR",
+    "WUSH": "ВУШ WUSH",
+    "GLRX": "GLRX Глоракс",
+    # Margo-created 2026-12-10 (exact live Zenmoney names; ticker first).
+    "TATNP": "TATNP Татнефть",
+    "Татнефть ап 3 вып.": "TATNP Татнефть",
+    "Татнефть ап 3 вып. TATNP": "TATNP Татнефть",
+    "MAGN": "MAGN ММК",
+    "Магнитогорск.мет.комб": "MAGN ММК",
+    "Магнитогорск.мет.комб MAGN": "MAGN ММК",
+    "ETLN": "ETLN Эталон",
+    "Эталон Груп": "ETLN Эталон",
+    "Etalon Group PLC ETLN": "ETLN Эталон",
+    "TKVM": "TKVM Квадратные метры",
+    "Квадратные метры": "TKVM Квадратные метры",
+    "Квадратные метры TKVM": "TKVM Квадратные метры",
+    "RU000A1017J5": "RU000A1017J5 SIBN купон 17,83 до 07.12.2029 4 в год",
+    "RU000A1053W3": "RU000A1053W3",
+    "ГЛОРАКС БО-01": "RU000A1053W3",
+    "RU000A10C2L4": "RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год",
+    "Сэтл-Групп ООО БО 002P-06": (
+        "RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год"
+    ),
+    "SU26233RMFS5": "ОФЗ 26233 купон 30,42 до 18.07.2035 2 в год",
 }
 CAT_COUPON = "Инвестиции / Купоны"
 CAT_DIV = "Инвестиции / Дивиденды"
@@ -337,6 +394,51 @@ def clean_note(note: str) -> str:
     if not note:
         return ""
     return note.replace("@*@", '"').replace("\t", " ").strip()
+
+
+def trade_comment(note: str | None, ticker: str | None = None) -> str | None:
+    """Dzen comment body before ``#Assets`` tags (buy/sell/fee).
+
+    Prefer Snowball Примечание. Do **not** fall back to the bare ticker — tags
+    already identify the instrument, and stuffing the ticker occupied the slot
+    where the note should appear after tags.
+    ``ticker`` is accepted for call-site clarity but unused.
+    """
+    del ticker  # reserved; tags carry the instrument id
+    n = clean_note(note or "")
+    return n or None
+
+
+def do_not_load_kind(note: str | None) -> str | None:
+    """Classify Snowball notes that must not load as normal Buy/Sell P&L."""
+    n = clean_note(note or "")
+    if not n or not DO_NOT_LOAD_NOTE_RE.search(n):
+        return None
+    if re.search(r"корректировк", n, re.I):
+        return "BALANCE_ADJ"
+    if re.search(r"перевод\s+денег", n, re.I):
+        return "CASH_XFER"
+    # «Перевод активов», «Перевод в Сбер», … — not market P&L.
+    return "ASSET_XFER"
+
+
+def flag_do_not_load(row: dict, kind: str, note: str | None = None) -> dict:
+    """Mark a prepare-xlsx row for load skip (orange + Проверка column)."""
+    label = {
+        "BALANCE_ADJ": "BALANCE_ADJ",
+        "CASH_XFER": "CASH_XFER",
+        "ASSET_XFER": "ASSET_XFER",
+    }.get(kind, kind or "EXCLUDE")
+    row["check"] = f"DO_NOT_LOAD|{label}"
+    prefix = f"[DO_NOT_LOAD|{label}]"
+    comment = (row.get("comment") or "").strip()
+    note_s = clean_note(note or "")
+    if note_s and note_s not in comment:
+        comment = f"{note_s}. {comment}".strip(" .")
+    if not comment.startswith("[DO_NOT_LOAD"):
+        comment = f"{prefix} {comment}".strip()
+    row["comment"] = comment
+    return row
 
 
 def load_counterparty_tags(path: Path | None) -> dict[str, str]:
@@ -497,6 +599,8 @@ def index_csv(rows: list[dict]) -> dict:
     repo_keys: set[tuple[str, str]] = set()
     # Free shares from dividend: API often labels these Buy; must not debit Актив.
     stock_div_keys: set[tuple[str, str, float]] = set()
+    # (date, EVENT, symbol, qty) → (kind, note) for asset/cash transfers & balance adj.
+    exclude_keys: dict[tuple[str, str, str, float], tuple[str, str]] = {}
     by_event: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         event = r["Event"]
@@ -506,8 +610,29 @@ def index_csv(rows: list[dict]) -> dict:
         price = money(r.get("Price"))
         qty = money(r.get("Quantity"))
         note = clean_note(r.get("Note") or "")
+        kind = do_not_load_kind(note)
+        if kind:
+            amt = money(price * qty) if price and qty and event not in (
+                "CASH_IN",
+                "CASH_OUT",
+                "CASH_GAIN",
+                "CASH_EXPENSE",
+            ) else qty
+            # Cash CSV often stores amount in Quantity with Price=1.
+            if event in ("CASH_IN", "CASH_OUT", "CASH_GAIN", "CASH_EXPENSE"):
+                amt = money(price * qty) if price and abs(price - 1) > 1e-9 else qty
+            exclude_keys[(d, event, sym, money(qty))] = (kind, note)
+            exclude_keys[(d, event, sym, money(amt))] = (kind, note)
+            if note:
+                notes[(d, sym, price)] = note
+                notes[(d, sym, qty)] = note
+                notes[(d, sym, money(amt))] = note
         if sym and re.search(r"РЕПО", note or "", re.I) and event in ("OTHER_INCOME", "DIVIDEND"):
             repo_keys.add((d, sym))
+        # Buy/Sell notes (incl. non-transfer) → trade comment after tags.
+        if note and sym and event in ("BUY", "SELL"):
+            notes[(d, sym, price)] = note
+            notes[(d, sym, qty)] = note
         # Only corporate-action notes (skip OTHER_INCOME / Dividend rows that are РЕПО).
         if (
             note
@@ -542,6 +667,7 @@ def index_csv(rows: list[dict]) -> dict:
         "sell_lots": sell_lots,
         "repo_keys": repo_keys,
         "stock_div_keys": stock_div_keys,
+        "exclude_keys": exclude_keys,
         "by_event": by_event,
     }
 
@@ -745,6 +871,26 @@ def resolve_counterparty(
     # unmapped ops label in Справочники (that is what ignored Margo's names).
     if not hit and mapped is None and ops and ops != candidate:
         hit = match_directory(ops, spr_names)
+
+    def _hit_has_instrument_code(name: str, code: str) -> bool:
+        """Reject АЗС/shop names (e.g. «Татнефть») for ticker TATNP / MAGN vs MAGNIT."""
+        if not code or not name:
+            return False
+        if code in _strong_tokens(name):
+            return True
+        # Whole-token only (avoid MAGN ⊂ MAGNIT).
+        return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9])", name))
+
+    instrument_code = tick if (
+        tick and (ISIN_RE.fullmatch(tick) or re.fullmatch(r"[A-Z]{2,6}", tick))
+    ) else None
+
+    if hit and instrument_code and not _hit_has_instrument_code(hit, instrument_code):
+        # Prefer a ticker/ISIN directory row; otherwise treat as missing merchant.
+        hit = pick_spr_hit(instrument_code, spr_names)
+        if hit and not _hit_has_instrument_code(hit, instrument_code):
+            hit = None
+
     if hit:
         # If map asked for an ISIN / ticker target, do not accept a directory hit
         # that drops it (e.g. «Мясничий» vs «RU000A1006B5», or «…MOEX…» vs «SBMX»).
@@ -758,6 +904,13 @@ def resolve_counterparty(
         return hit, False
     if not candidate:
         return "", False
+    # Keep an explicit map target even when the template directory is stale.
+    if mapped is not None:
+        return mapped, mapped not in set(spr_names)
+    # Prefer bare ticker/ISIN as the proposed name when Russian holdings title
+    # would otherwise invent a gas-station merchant.
+    if instrument_code and instrument_code not in candidate:
+        return instrument_code, True
     return candidate, candidate not in set(spr_names)
 
 
@@ -858,9 +1011,11 @@ def is_repo_other_accrual(
     if re.search(r"РЕПО", note or "", re.I):
         return True
     if price == 0 and total == 0:
-        # Coupons sometimes land with blank price/total but qty == profit (cash).
-        # Only treat as РЕПО when there is no positive coupon cash signal.
-        if qty > 0 and profit > 0 and abs(qty - profit) < 0.015:
+        # Cash-denominated Dividend/coupon rows (qty = «Всего получено»).
+        # qty≈profit → untaxed coupon/div; qty>profit with whole-ruble gap → taxed
+        # dividend/coupon. Neither is РЕПО — real РЕПО is keyed via CSV Note /
+        # OTHER_INCOME (repo_keys) or an explicit «РЕПО» note above.
+        if qty > 0 and profit > 0:
             return False
         return True
     # After CSV cutoff: tiny totalAmount + commission crumbs, profit ≈ qty − commission.
@@ -981,12 +1136,24 @@ def build_rows(
     maturity = maturity or {}
     tag_by_payee = tag_by_payee or {}
     stock_div_keys: set[tuple[str, str, float]] = set(csv_idx.get("stock_div_keys") or ())
+    exclude_keys: dict[tuple[str, str, str, float], tuple[str, str]] = dict(
+        csv_idx.get("exclude_keys") or {}
+    )
 
     def add_group(date: datetime, rank: int, ticker: str, rows: list[dict]) -> None:
         groups.append((date, rank, ticker or "", rows))
 
     def who_for(ticker: str) -> str:
         return payee_for(ticker, spr_names, dzen_payee, hname, new_payees)
+
+    def lookup_exclude(
+        date_s: str, event: str, symbol: str, *amounts: float
+    ) -> tuple[str, str] | None:
+        for amt in amounts:
+            hit = exclude_keys.get((date_s, event, symbol, money(amt)))
+            if hit:
+                return hit
+        return None
 
     # Precompute sibling bond dividend prices by day.
     bond_day_prices: dict[tuple[str, str], list[float]] = defaultdict(list)
@@ -1065,7 +1232,9 @@ def build_rows(
 
         n = shares_of(price, qty)
         gap_cat, gap_amt = (None, 0.0)
-        if n is not None and qty > profit:
+        # Per-share payouts (price>0, shares known) or cash-denominated rows
+        # (price==0: qty=gross, profit=net) → split qty−profit into НДФЛ/fee.
+        if qty > profit and (n is not None or price == 0):
             gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
         if is_bond(ticker, asset):
             cat = classify_bond_income(
@@ -1174,7 +1343,13 @@ def build_rows(
             or (price == 0 and is_bond(ticker, asset))
         )
 
-        if price == 0 and is_bond(ticker, asset):
+        excl = lookup_exclude(d, "SELL", ticker, qty, proceeds, price)
+        if not excl:
+            kind = do_not_load_kind(note)
+            if kind:
+                excl = (kind, note)
+
+        if price == 0 and is_bond(ticker, asset) and not excl:
             # Sample: defaulted bond → token income «Инвестиции / Погашение» / Дефолт.
             add_group(
                 date,
@@ -1196,10 +1371,12 @@ def build_rows(
             )
             continue
 
-        if proceeds <= 0:
+        # Zero-price asset transfers (e.g. SBERP «Перевод в Сбер») must still
+        # appear as DO_NOT_LOAD rows; only skip empty non-transfer sells.
+        if proceeds <= 0 and not excl:
             continue
 
-        if is_repay and price > 0:
+        if is_repay and price > 0 and not excl:
             add_group(
                 date,
                 0,
@@ -1234,27 +1411,29 @@ def build_rows(
                             "amount": comm,
                             "amount_in": None,
                             "payee": who_for(ticker),
-                            "comment": ticker,
+                            "comment": trade_comment(None, ticker),
                         }
                     ],
                 )
             continue
 
         sell_who = who_for(ticker)
-        rows = [
-            {
-                "date": date,
-                "type": "Доход",
-                "cat": CAT_ASSET,
-                "debit": None,
-                "credit": ACCOUNT,
-                "amount": proceeds,
-                "amount_in": None,
-                "payee": sell_who,
-                "comment": ticker,
-            }
-        ]
-        if comm > 0:
+        note_excl = excl[1] if excl else note
+        row = {
+            "date": date,
+            "type": "Доход",
+            "cat": CAT_ASSET,
+            "debit": None,
+            "credit": ACCOUNT,
+            "amount": proceeds if proceeds > 0 else 0.0,
+            "amount_in": None,
+            "payee": sell_who,
+            "comment": trade_comment(note_excl, ticker),
+        }
+        if excl:
+            flag_do_not_load(row, excl[0], note_excl)
+        rows = [row]
+        if comm > 0 and not excl:
             sell_keys.add((d, ticker, comm))
             rows.append(
                 {
@@ -1266,7 +1445,7 @@ def build_rows(
                     "amount": comm,
                     "amount_in": None,
                     "payee": sell_who,
-                    "comment": ticker,
+                    "comment": trade_comment(None, ticker),
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1285,7 +1464,7 @@ def build_rows(
             payee = bind_payee("FFR", spr_names, new_payees)
             comment = "Комиссия Брокера за ведение Брокерского счета клиента"
         elif ticker:
-            payee, comment = who_for(ticker), ticker
+            payee, comment = who_for(ticker), trade_comment(None, ticker)
         else:
             payee, comment = None, "Комиссия"
         add_group(
@@ -1310,25 +1489,24 @@ def build_rows(
     # --- Cash out ---
     for t in by_type.get("Cash_Out", []):
         date = parse_api_date(t["date"])
+        d = date.date().isoformat()
         amt = money(t.get("totalAmount") or t.get("quantity"))
-        add_group(
-            date,
-            2,
-            "RUB",
-            [
-                {
-                    "date": date,
-                    "type": "Перевод",
-                    "cat": None,
-                    "debit": ACCOUNT,
-                    "credit": EXTERNAL_CASH,
-                    "amount": amt,
-                    "amount_in": amt,
-                    "payee": None,
-                    "comment": "Вывод ДС по поручению клиента",
-                }
-            ],
-        )
+        excl = lookup_exclude(d, "CASH_OUT", "RUB", amt, money(t.get("quantity") or 0))
+        comment = "Вывод ДС по поручению клиента"
+        row = {
+            "date": date,
+            "type": "Перевод",
+            "cat": None,
+            "debit": ACCOUNT,
+            "credit": EXTERNAL_CASH,
+            "amount": amt,
+            "amount_in": amt,
+            "payee": None,
+            "comment": comment,
+        }
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 2, "RUB", [row])
 
     # --- Tax / tax return ---
     # Payee follows --cash-payee (Cifra default FFR); empty for broker accounts
@@ -1389,22 +1567,33 @@ def build_rows(
         d = str(t["date"])[:10]
         api_buy_pool[(d, ticker, money(t.get("quantity")))].append(t)
 
-    def emit_buy(date: datetime, ticker: str, amount: float, fee: float) -> None:
+    def emit_buy(
+        date: datetime,
+        ticker: str,
+        amount: float,
+        fee: float,
+        qty: float | None = None,
+        excl: tuple[str, str] | None = None,
+        note: str | None = None,
+    ) -> None:
         who = who_for(ticker)
-        rows = [
-            {
-                "date": date,
-                "type": "Расход",
-                "cat": CAT_ASSET,
-                "debit": ACCOUNT,
-                "credit": None,
-                "amount": amount,
-                "amount_in": None,
-                "payee": who,
-                "comment": None,
-            }
-        ]
-        if fee >= 0.01:
+        note_body = excl[1] if excl else note
+        row = {
+            "date": date,
+            "type": "Расход",
+            "cat": CAT_ASSET,
+            "debit": ACCOUNT,
+            "credit": None,
+            "amount": amount,
+            "amount_in": None,
+            "payee": who,
+            "comment": trade_comment(note_body, ticker),
+        }
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        rows = [row]
+        # Balance/asset-transfer buys are not real fills — skip companion fee rows.
+        if fee >= 0.01 and not excl:
             rows.append(
                 {
                     "date": date,
@@ -1415,7 +1604,7 @@ def build_rows(
                     "amount": fee,
                     "amount_in": None,
                     "payee": who,
-                    "comment": None,
+                    "comment": trade_comment(None, ticker),
                 }
             )
         add_group(date, 0, ticker, rows)
@@ -1446,7 +1635,13 @@ def build_rows(
             fee = money(t.get("commission") or fee)
             if t.get("totalAmount") is not None:
                 amount = money(money(t.get("totalAmount")) - fee)
-        emit_buy(date, ticker, amount, fee)
+        note_r = clean_note(r.get("Note") or "")
+        excl = lookup_exclude(d, "BUY", ticker, qty, amount)
+        if not excl:
+            kind = do_not_load_kind(note_r)
+            if kind:
+                excl = (kind, note_r)
+        emit_buy(date, ticker, amount, fee, qty=qty, excl=excl, note=note_r)
 
     # API-only buys (after CSV cutoff / no CSV row).
     # Skip STOCK_AS_DIVIDEND free shares — Snowball UI excludes them from Buy.
@@ -1468,34 +1663,40 @@ def build_rows(
                 amount = money(money(t.get("totalAmount")) - fee)
             else:
                 amount = trade_body(t.get("price"), t.get("quantity"))
-            emit_buy(date, ticker, amount, fee)
+            excl = lookup_exclude(d, "BUY", ticker, qty, amount, body)
+            note_api = note_for(csv_idx, d, ticker, price, qty)
+            emit_buy(
+                date, ticker, amount, fee, qty=qty, excl=excl, note=note_api
+            )
 
     # --- Cash in from CSV ---
     for r in csv_idx["by_event"].get("CASH_IN", []):
         date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         note = clean_note(r.get("Note") or "") or "Пополнение брокерского счета"
         cash_payee = (
             bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
         )
-        add_group(
-            date,
-            2,
-            "RUB",
-            [
-                {
-                    "date": date,
-                    "type": "Перевод",
-                    "cat": None,
-                    "debit": EXTERNAL_CASH,
-                    "credit": ACCOUNT,
-                    "amount": amt,
-                    "amount_in": None,
-                    "payee": cash_payee,
-                    "comment": note,
-                }
-            ],
-        )
+        row = {
+            "date": date,
+            "type": "Перевод",
+            "cat": None,
+            "debit": EXTERNAL_CASH,
+            "credit": ACCOUNT,
+            "amount": amt,
+            "amount_in": None,
+            "payee": cash_payee,
+            "comment": note,
+        }
+        excl = lookup_exclude(d, "CASH_IN", "RUB", amt, money(r.get("Quantity")))
+        if not excl:
+            kind = do_not_load_kind(note)
+            if kind:
+                excl = (kind, note)
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 2, "RUB", [row])
 
     # --- Cash gain (Snowball UI «Прочий доход»; NOT broker fee) ---
     # Prior mapping to «Инвестиции / Комиссия» inflated fee totals (e.g. +2.32 on
@@ -1503,6 +1704,7 @@ def build_rows(
     cash_gain_seen: set[tuple[str, float]] = set()
     for r in csv_idx["by_event"].get("CASH_GAIN", []):
         date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
         amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
         if amt <= 0:
             continue
@@ -1510,51 +1712,100 @@ def build_rows(
         cash_payee = (
             bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
         )
-        cash_gain_seen.add((date.date().isoformat(), amt))
-        add_group(
-            date,
-            1,
-            "",
-            [
-                {
-                    "date": date,
-                    "type": "Доход",
-                    "cat": None,
-                    "debit": None,
-                    "credit": ACCOUNT,
-                    "amount": amt,
-                    "amount_in": None,
-                    "payee": cash_payee,
-                    "comment": note,
-                }
-            ],
-        )
+        cash_gain_seen.add((d, amt))
+        row = {
+            "date": date,
+            "type": "Доход",
+            "cat": None,
+            "debit": None,
+            "credit": ACCOUNT,
+            "amount": amt,
+            "amount_in": None,
+            "payee": cash_payee,
+            "comment": note,
+        }
+        excl = lookup_exclude(d, "CASH_GAIN", "RUB", amt, money(r.get("Quantity")))
+        if not excl:
+            kind = do_not_load_kind(note)
+            if kind:
+                excl = (kind, note)
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 1, "", [row])
     for t in by_type.get("Cash_Gain", []):
         date = parse_api_date(t["date"])
         d = date.date().isoformat()
         amt = money(t.get("totalAmount") or t.get("quantity") or t.get("profit"))
         if amt <= 0 or (d, amt) in cash_gain_seen:
             continue
-        add_group(
-            date,
-            1,
-            "",
-            [
-                {
-                    "date": date,
-                    "type": "Доход",
-                    "cat": None,
-                    "debit": None,
-                    "credit": ACCOUNT,
-                    "amount": amt,
-                    "amount_in": None,
-                    "payee": (
-                        bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
-                    ),
-                    "comment": "Прочий доход",
-                }
-            ],
-        )
+        row = {
+            "date": date,
+            "type": "Доход",
+            "cat": None,
+            "debit": None,
+            "credit": ACCOUNT,
+            "amount": amt,
+            "amount_in": None,
+            "payee": (
+                bind_payee(CASH_PAYEE, spr_names, new_payees) if CASH_PAYEE else None
+            ),
+            "comment": "Прочий доход",
+        }
+        excl = lookup_exclude(d, "CASH_GAIN", "RUB", amt)
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 1, "", [row])
+
+    # --- Cash expense (transfers / balance adj companions; not broker fee) ---
+    cash_exp_seen: set[tuple[str, float]] = set()
+    for r in csv_idx["by_event"].get("CASH_EXPENSE", []):
+        date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
+        amt = money(money(r.get("Price")) * money(r.get("Quantity")) or r.get("Quantity"))
+        if amt <= 0:
+            continue
+        note = clean_note(r.get("Note") or "") or "Прочий расход"
+        cash_exp_seen.add((d, amt))
+        row = {
+            "date": date,
+            "type": "Расход",
+            "cat": None,
+            "debit": ACCOUNT,
+            "credit": None,
+            "amount": amt,
+            "amount_in": None,
+            "payee": None,
+            "comment": note,
+        }
+        excl = lookup_exclude(d, "CASH_EXPENSE", "RUB", amt, money(r.get("Quantity")))
+        if not excl:
+            kind = do_not_load_kind(note)
+            if kind:
+                excl = (kind, note)
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 1, "", [row])
+    for t in by_type.get("Cash_Expense", []):
+        date = parse_api_date(t["date"])
+        d = date.date().isoformat()
+        amt = money(t.get("totalAmount") or t.get("quantity") or abs(float(t.get("profit") or 0)))
+        if amt <= 0 or (d, amt) in cash_exp_seen:
+            continue
+        row = {
+            "date": date,
+            "type": "Расход",
+            "cat": None,
+            "debit": ACCOUNT,
+            "credit": None,
+            "amount": amt,
+            "amount_in": None,
+            "payee": None,
+            "comment": "Прочий расход",
+        }
+        excl = lookup_exclude(d, "CASH_EXPENSE", "RUB", amt)
+        if excl:
+            flag_do_not_load(row, excl[0], excl[1])
+        add_group(date, 1, "", [row])
 
     # --- STOCK_AS_DIVIDEND: free shares count in UI «Начисления» ---
     # Not a cash Buy (skipped above); not API Dividend. Book gross valuation
@@ -1721,6 +1972,13 @@ def write_workbook(
                 cell.fill = YELLOW_FILL
         if r.get("comment"):
             ws.cell(i, 10, r["comment"])
+        check = r.get("check")
+        if check:
+            cell = ws.cell(i, 11, check)
+            if str(check).startswith("DO_NOT_LOAD"):
+                for col in range(1, 12):
+                    ws.cell(i, col).fill = ORANGE_FILL
+                cell.value = check
     wb.save(out)
     restore_dropdowns(template, out)
 
@@ -1864,12 +2122,31 @@ def run(args: argparse.Namespace) -> int:
         maturity=maturity,
         tag_by_payee=tag_by_payee,
     )
+    # DO_NOT_LOAD rows: keep Snowball instrument/payee text when present for
+    # human review, but never treat them as merchants to create (not loaded).
+    for r in rows:
+        if str(r.get("check") or "").startswith("DO_NOT_LOAD") and r.get("payee") in new_payees:
+            new_payees.discard(r["payee"])
+
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
     print(f"wrote {args.out} rows={len(rows)} account={ACCOUNT!r}")
     emit_missing_counterparties(args.out, new_payees)
     redeem_n = sum(1 for r in rows if r.get("cat") == CAT_REDEEM)
+    skip_n = sum(1 for r in rows if str(r.get("check") or "").startswith("DO_NOT_LOAD"))
     print(f"redeem_rows={redeem_n}")
+    print(f"do_not_load_rows={skip_n}")
+    loadable_new = {
+        r.get("payee")
+        for r in rows
+        if r.get("payee") in new_payees
+        and not str(r.get("check") or "").startswith("DO_NOT_LOAD")
+    }
+    if args.forbid_new_payees and loadable_new:
+        missing = ", ".join(sorted(x for x in loadable_new if x))
+        raise SystemExit(
+            f"forbid-new-payees: missing Dzen merchants (create in Dzen, then retry): {missing}"
+        )
 
     if args.skip_amort_check:
         return 0
@@ -1960,6 +2237,11 @@ def main(argv: list[str] | None = None) -> int:
         "--skip-amort-check",
         action="store_true",
         help="Skip ЦИFРА-only RU000A10C3F4 amortisation spot-check",
+    )
+    p.add_argument(
+        "--forbid-new-payees",
+        action="store_true",
+        help="Exit non-zero if any Контрагент is missing from Dzen Справочники (never create)",
     )
     p.add_argument(
         "--dividend-external",

@@ -242,6 +242,24 @@ def test_bond_coupon_blank_price_total_not_repo():
     )
 
 
+def test_taxed_stock_dividend_blank_price_not_repo():
+    """Т_Акции stock dividends: price=total=0, qty>profit (NDFL) — not РЕПО."""
+    assert not is_repo_other_accrual(
+        date="2025-07-22",
+        ticker="MTSS",
+        price=0.0,
+        qty=700.0,
+        total=0.0,
+        profit=616.0,
+        commission=0.0,
+        note="",
+        repo_keys=set(),
+    )
+    cat, amt = classify_payout_gap(700.0, 616.0, 0.0)
+    assert cat == "Госуслуги  / НДФЛ"
+    assert amt == 84.0
+
+
 def test_stock_as_dividend_buy_c6ye_signature():
     """API Buy with profit==totalAmount is UI «Выплата в виде акций»."""
     assert is_stock_as_dividend_buy(
@@ -435,6 +453,37 @@ def test_apply_invest_comment_tags_fee_and_redeem():
     assert rows[1]["comment"].startswith("#Assets #Bonds #ALRS #RU000A10BJ02 ")
 
 
+def test_trade_comment_prefers_snowball_note():
+    from cifra_to_dzen import (
+        CAT_ASSET,
+        apply_invest_comment_tags,
+        prefix_comment_tags,
+        trade_comment,
+    )
+
+    assert trade_comment("Перевод в Сбер", "SBERP") == "Перевод в Сбер"
+    assert trade_comment("", "SBERP") is None
+    assert trade_comment(None, "IRAO") is None
+    # Tags first; Snowball note stays after tags (not replaced by ticker).
+    body = trade_comment("Перевод активов", "IRAO")
+    tagged = prefix_comment_tags("#Assets #Stocks #IRAO", body)
+    assert tagged == "#Assets #Stocks #IRAO Перевод активов"
+    rows = [
+        {
+            "cat": CAT_ASSET,
+            "payee": "Интер РАО IRAO",
+            "comment": trade_comment("Перевод активов", "IRAO"),
+        }
+    ]
+    apply_invest_comment_tags(
+        rows,
+        asset={"IRAO": "Stock"},
+        hname={},
+        tag_by_payee={"Интер РАО IRAO": "#Assets #Stocks #IRAO"},
+    )
+    assert rows[0]["comment"] == "#Assets #Stocks #IRAO Перевод активов"
+
+
 if __name__ == "__main__":
     test_draw_note_wins()
     test_intr_note_is_coupon()
@@ -453,6 +502,7 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
     test_bond_coupon_blank_price_total_not_repo()
+    test_taxed_stock_dividend_blank_price_not_repo()
     test_stock_as_dividend_buy_c6ye_signature()
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
@@ -463,6 +513,7 @@ if __name__ == "__main__":
     test_bond_maturity_sell_via_holdings_date()
     test_etf_isin_not_treated_as_bond()
     test_apply_invest_comment_tags_fee_and_redeem()
+    test_trade_comment_prefers_snowball_note()
     _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
     _p.mkdir(parents=True, exist_ok=True)
     test_load_api_transactions_splits_mixed_pages(_p)

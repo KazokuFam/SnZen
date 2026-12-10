@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from cifra_to_dzen import (  # noqa: E402
     COUNTERPARTY_MAP,
     bind_payee,
+    do_not_load_kind,
     match_directory,
     payee_for,
     resolve_counterparty,
@@ -116,7 +117,7 @@ def test_resolve_uses_directory_when_present():
 def test_resolve_marks_missing_mapped_name_as_new():
     spr = ["АЛРОСА ALRS"]
     name, is_new = resolve_counterparty("ETLN", spr, ticker="ETLN")
-    assert name == "Эталон ETLN"
+    assert name == "ETLN Эталон"
     assert is_new is True
 
     name, is_new = resolve_counterparty("FFR", spr)
@@ -236,3 +237,22 @@ if __name__ == "__main__":
     test_map_not_undone_by_short_directory_label()
     print("ok")
 
+
+
+def test_do_not_load_note_kinds():
+    assert do_not_load_kind("Перевод активов") == "ASSET_XFER"
+    assert do_not_load_kind("Перевод в Сбер") == "ASSET_XFER"
+    assert do_not_load_kind("Перевод в Альфа") == "ASSET_XFER"
+    assert do_not_load_kind("Перевод денег между счетами") == "CASH_XFER"
+    assert do_not_load_kind("корректировки баланса по этому активу") == "BALANCE_ADJ"
+    assert do_not_load_kind("Пополнение счета") is None
+
+
+def test_ticker_required_in_stock_merchant():
+    spr = ["Татнефть", "MAGNIT GM PENZA 1", "Интер РАО IRAO"]
+    name, is_new = resolve_counterparty("Татнефть ап 3 вып. TATNP", spr, ticker="TATNP")
+    assert is_new
+    assert "TATNP" in name
+    name2, is_new2 = resolve_counterparty("Интер РАО", spr, ticker="IRAO")
+    assert not is_new2
+    assert name2 == "Интер РАО IRAO"

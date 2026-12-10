@@ -18,6 +18,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | Альфа_11348798 (БС) | `0197e6f9-ee64-7d33-a84e-de84133a3c82` | `И_Альфа_БС (RUR) 30601810800131348798` | `dzenanalytics-import-2026-12-10-alfa-bs.xlsx` | 59 | 2026-12-10 12:15 | cash `Альфа-банк`; STOCK_AS_DIVIDEND 152.46→accruals; UI Buy/Accruals Δ=0; wait «Загружай» |
 | Альфа_11375658 (ИИС) | `0197e6fb-32ec-7621-bbc9-5d73cd8072ef` | `И_Альфа_ИИС (RUR) 30601810900131375658` | `dzenanalytics-import-2026-12-10-alfa-iis.xlsx` | 80 | 2026-12-10 12:39 | cash `Альфа-банк`; loaded Δ=0; merchants 0; CJ92 merchant fixed; 2026-12-10 12:58 Europe/Moscow |
 | T_Инвесткопилка | `8c555f9f-ae80-4b9b-872b-4f6640b396c4` | `И_Т_Копилка` | `dzenanalytics-import-2026-12-10-t-investkopilka.xlsx` | 669 | 2026-12-10 13:57 | cash `Tinkoff`; TRUR→`TRUR Вечный портфель`; loaded Δ=0; merchants 0; 2026-12-10 14:50 Europe/Moscow |
+| Т_Акции, фонды | `019bb881-f5c3-75d4-99c7-dc9621d3fa7f` | `И_Т_Акции` | `dzenanalytics-import-2026-12-10-t-stocks-funds.xlsx` | 431 | 2026-12-10 18:12 | loaded; Cash_Out→`И_Т_Облигации`; 21 external div→Tinkoff Перевод Σ8665.66; type Δ0; merchants 0; 2026-12-10 19:14 Europe/Moscow |
 
 ## Related
 
