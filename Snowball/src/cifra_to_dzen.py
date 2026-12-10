@@ -278,9 +278,36 @@ COUNTERPARTY_MAP: dict[str, str] = {
     "UNAC": "UNAC Объединенная авиастроительная корпорация",
     "Об.авиастр.корп.": "UNAC Объединенная авиастроительная корпорация",
     "Об.авиастр.корп. UNAC": "UNAC Объединенная авиастроительная корпорация",
+    # Т_ИИС → И_Т_ИИС: existing live Dzen merchants (2026-12-10).
+    "SU26245RMFS9": "ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год",
+    "ОФЗ-ПД 26245 26/09/35 SU26245RMFS9": (
+        "ОФЗ 26245 купон 59,84 до 26.09.2035 2 в год"
+    ),
+    "SU26252RMFS5": "ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год",
+    "ОФЗ-ПД 26252 12/10/2033 SU26252RMFS5": (
+        "ОФЗ 26252 купон 62,33 до 12.10.2033 2 в год"
+    ),
+    "SU26253RMFS3": "ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год",
+    "ОФЗ-ПД 26253 06/10/2038 SU26253RMFS3": (
+        "ОФЗ 26253 купон 64,82 до 06.10.2038 2 в год"
+    ),
+    "SU26254RMFS1": "ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год",
+    "ОФЗ-ПД 26254 03/10/2040 SU26254RMFS1": (
+        "ОФЗ 26254 купон 64,82 до 03.10.2040 2 в год"
+    ),
+    # Proposed create names (not in live Dzen yet — yellow until Margo creates).
+    "SIBN6P3": "SIBN6P3",
+    "Газпром Нефть 006Р-03": "SIBN6P3",
+    "Газпром Нефть 006Р-03 SIBN6P3": "SIBN6P3",
+    "SIBN6P4": "SIBN6P4",
+    "Газпром Нефть 006Р-04": "SIBN6P4",
+    "Газпром Нефть 006Р-04 SIBN6P4": "SIBN6P4",
+    "JETL": "JETL",
+    "Джетленд Холдинг": "JETL",
+    "Джетленд Холдинг JETL": "JETL",
 }
 # Holdings «Custom» / non-ISIN tickers that are still bonds (coupons, not dividends).
-FORCE_BOND_TICKERS = frozenset({"SIBN6P2"})
+FORCE_BOND_TICKERS = frozenset({"SIBN6P2", "SIBN6P3", "SIBN6P4"})
 COL_EXTERNAL_ACCRUAL = 12
 HEADER_EXTERNAL_ACCRUAL = "Начисляется на другой счет"
 CAT_COUPON = "Инвестиции / Купоны"

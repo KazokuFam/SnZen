@@ -20,6 +20,7 @@ Base folder for xlsx: `/Volumes/nas_amilena2/Активы/Дзен/`
 | T_Инвесткопилка | `8c555f9f-ae80-4b9b-872b-4f6640b396c4` | `И_Т_Копилка` | `dzenanalytics-import-2026-12-10-t-investkopilka.xlsx` | 669 | 2026-12-10 13:57 | cash `Tinkoff`; TRUR→`TRUR Вечный портфель`; loaded Δ=0; merchants 0; 2026-12-10 14:50 Europe/Moscow |
 | Т_Акции, фонды | `019bb881-f5c3-75d4-99c7-dc9621d3fa7f` | `И_Т_Акции` | `dzenanalytics-import-2026-12-10-t-stocks-funds.xlsx` | 431 | 2026-12-10 18:12 | loaded; Cash_Out→`И_Т_Облигации`; 21 external div→Tinkoff Перевод Σ8665.66; type Δ0; merchants 0; 2026-12-10 19:14 Europe/Moscow |
 | Т_Облигации | `019bb886-0c07-7e29-afce-104f42e31def` | `И_Т_Облигации` | `dzenanalytics-import-2026-12-10-t-bonds.xlsx` | 650 | 2026-12-10 22:50 | loaded; DNA bank→xfer **reverted** (152); invest accruals kept; xfer net Δ=+100 only; 2026-12-10 22:50 Europe/Moscow |
+| Т_ИИС | `019b4d04-4a96-7981-84f5-4e9ab6fcfeaf` | `И_Т_ИИС` | `dzenanalytics-import-2026-12-10-t-iis.xlsx` | 1044 | 2026-12-10 23:59 | cash `Tinkoff`; prepare-only; **36** missing merchants (yellow); DNA 13; wait merchants + «Загружай»; 2026-12-10 23:59 Europe/Moscow |
 
 ## Related
 
