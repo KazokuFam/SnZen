@@ -48,8 +48,9 @@ DO_NOT_LOAD_NOTE_RE = re.compile(
 # "Name TICKER", bond title, or bare ISIN). GMKN left unmapped (user did not specify).
 COUNTERPARTY_MAP: dict[str, str] = {
     "ALRS": "АЛРОСА ALRS",
-    "ETLN": "Эталон ETLN",
-    "Etalon Group PLC ETLN": "Эталон ETLN",
+    "ETLN": "ETLN Эталон",
+    "Etalon Group PLC ETLN": "ETLN Эталон",
+    "Эталон ETLN": "ETLN Эталон",
     "FFR": "Freedom Finance Cifra",
     "GAZP": "Газпром GAZP",
     "Gazprom GAZP": "Газпром GAZP",

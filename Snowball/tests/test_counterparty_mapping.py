@@ -117,7 +117,7 @@ def test_resolve_uses_directory_when_present():
 def test_resolve_marks_missing_mapped_name_as_new():
     spr = ["АЛРОСА ALRS"]
     name, is_new = resolve_counterparty("ETLN", spr, ticker="ETLN")
-    assert name == "Эталон ETLN"
+    assert name == "ETLN Эталон"
     assert is_new is True
 
     name, is_new = resolve_counterparty("FFR", spr)
