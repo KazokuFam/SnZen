@@ -519,6 +519,23 @@ def index_csv(rows: list[dict]) -> dict:
     }
 
 
+def is_stock_as_dividend_buy(t: dict) -> bool:
+    """Snowball UI «Выплата в виде акций» / STOCK_AS_DIVIDEND.
+
+    API still types these as ``Buy``, but the UI card puts the valuation in
+    «Начисления» (accruals), not Buy. C6YE signature: commission 0 and
+    ``profit == totalAmount`` (free-share valuation).
+    """
+    commission = money(t.get("commission"))
+    total = money(t.get("totalAmount"))
+    if commission != 0 or total <= 0:
+        return False
+    profit = t.get("profit")
+    if profit is None:
+        return False
+    return abs(money(profit) - total) < 0.015
+
+
 def is_face_maturity(ticker: str, price: float, commission: float, asset: dict[str, str]) -> bool:
     """Bond redemption at par often arrives as Sell @ 1000 with zero commission."""
     return is_bond(ticker, asset) and abs(price - 1000.0) < 1e-9 and commission == 0
@@ -1376,15 +1393,29 @@ def build_rows(
             )
         add_group(date, 0, ticker, rows)
 
+    # Collect «Выплата в виде акций» buys to book under Начисления, never Buy.
+    api_stock_div_buys: list[dict] = []
+
     for r in csv_idx["by_event"].get("BUY", []):
         date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
         ticker = r.get("Symbol") or ""
         qty = money(r.get("Quantity"))
         fee = money(r.get("FeeTax"))
         amount = trade_body(r.get("Price"), r.get("Quantity"), r.get("NKD") or 0)
-        pool = api_buy_pool.get((date.date().isoformat(), ticker, qty))
+        pool = api_buy_pool.get((d, ticker, qty))
         if pool:
             t = pool.pop(0)
+            price = money(t.get("price"))
+            body = money(t.get("totalAmount") or price * qty)
+            if (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, price) in stock_div_keys
+                or (d, ticker, body) in stock_div_keys
+                or is_stock_as_dividend_buy(t)
+            ):
+                api_stock_div_buys.append(t)
+                continue
             fee = money(t.get("commission") or fee)
             if t.get("totalAmount") is not None:
                 amount = money(money(t.get("totalAmount")) - fee)
@@ -1400,7 +1431,9 @@ def build_rows(
                 (d, ticker, qty) in stock_div_keys
                 or (d, ticker, price) in stock_div_keys
                 or (d, ticker, body) in stock_div_keys
+                or is_stock_as_dividend_buy(t)
             ):
+                api_stock_div_buys.append(t)
                 continue
             date = parse_api_date(t["date"])
             fee = money(t.get("commission"))
@@ -1496,16 +1529,25 @@ def build_rows(
             ],
         )
 
-    # --- STOCK_AS_DIVIDEND: free shares count in UI «Начисления» at price×qty ---
-    # Not a cash Buy (skipped above); not API Dividend. Book gross valuation.
-    for r in csv_idx["by_event"].get("STOCK_AS_DIVIDEND", []):
-        date = parse_csv_date(r["Date"])
-        ticker = r.get("Symbol") or ""
-        price = money(r.get("Price"))
-        qty = money(r.get("Quantity"))
-        amt = money(price * qty) if price and qty else 0.0
+    # --- STOCK_AS_DIVIDEND: free shares count in UI «Начисления» ---
+    # Not a cash Buy (skipped above); not API Dividend. Book gross valuation
+    # (prefer API totalAmount when the twin Buy exists — price×qty can drift).
+    stock_div_emitted: set[tuple[str, str, float]] = set()
+
+    def emit_stock_as_dividend(
+        date: datetime,
+        ticker: str,
+        price: float,
+        qty: float,
+        amt: float,
+        note: str = "",
+    ) -> None:
         if amt <= 0 or not ticker:
-            continue
+            return
+        key = (date.date().isoformat(), ticker, money(qty))
+        if key in stock_div_emitted:
+            return
+        stock_div_emitted.add(key)
         who = who_for(ticker)
         cat = CAT_COUPON if is_bond(ticker, asset) else CAT_DIV
         add_group(
@@ -1522,11 +1564,61 @@ def build_rows(
                     "amount": amt,
                     "amount_in": None,
                     "payee": who,
-                    "comment": clean_note(r.get("Note") or "")
+                    "comment": note
                     or f"{ticker}. Зачисление цб (STOCK_AS_DIVIDEND) {qty:g} шт. × {price:.2f}",
                 }
             ],
         )
+
+    for r in csv_idx["by_event"].get("STOCK_AS_DIVIDEND", []):
+        date = parse_csv_date(r["Date"])
+        d = date.date().isoformat()
+        ticker = r.get("Symbol") or ""
+        price = money(r.get("Price"))
+        qty = money(r.get("Quantity"))
+        amt = money(price * qty) if price and qty else 0.0
+        # Prefer API Buy twin totalAmount (UI accrual uses the same valuation).
+        for t in by_type.get("Buy", []):
+            if (t.get("ticker") or "") != ticker:
+                continue
+            if str(t.get("date") or "")[:10] != d:
+                continue
+            if money(t.get("quantity")) != qty and money(t.get("price")) != price:
+                continue
+            if t.get("totalAmount") is not None:
+                amt = money(t.get("totalAmount"))
+            break
+        emit_stock_as_dividend(
+            date,
+            ticker,
+            price,
+            qty,
+            amt,
+            clean_note(r.get("Note") or ""),
+        )
+
+    # API-only «Выплата в виде акций» (no CSV row): still accruals, never Buy.
+    for t in api_stock_div_buys:
+        if not is_stock_as_dividend_buy(t):
+            # Already covered via CSV STOCK_AS_DIVIDEND keys / emit above.
+            d = str(t.get("date") or "")[:10]
+            ticker = t.get("ticker") or ""
+            qty = money(t.get("quantity"))
+            if (d, ticker, qty) in stock_div_emitted:
+                continue
+            # CSV-keyed skip without CSV event row — still need accrual line.
+            if not (
+                (d, ticker, qty) in stock_div_keys
+                or (d, ticker, money(t.get("price"))) in stock_div_keys
+                or (d, ticker, money(t.get("totalAmount"))) in stock_div_keys
+            ):
+                continue
+        date = parse_api_date(t["date"])
+        ticker = t.get("ticker") or ""
+        price = money(t.get("price"))
+        qty = money(t.get("quantity"))
+        amt = money(t.get("totalAmount") or price * qty)
+        emit_stock_as_dividend(date, ticker, price, qty, amt)
 
     # --- CSV OTHER_INCOME (РЕПО) not already covered by API РЕПО handling ---
     for r in csv_idx["by_event"].get("OTHER_INCOME", []):

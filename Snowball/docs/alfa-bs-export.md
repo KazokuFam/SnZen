@@ -1,8 +1,8 @@
 # Export prepare: `Альфа_11348798 (БС)` → Dzen `И_Альфа_БС`
 
-Generated: **2026-12-10 11:54 Europe/Moscow**
+Generated: **2026-12-10 12:15 Europe/Moscow**
 
-**Snowball = source of truth. Prepare-only — do not load until Margo says «Загружай».**
+**Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
 | | |
 |---|---|
@@ -10,121 +10,75 @@ Generated: **2026-12-10 11:54 Europe/Moscow**
 | Snowball portfolio | `Альфа_11348798 (БС)` |
 | portfolioId | `0197e6f9-ee64-7d33-a84e-de84133a3c82` |
 | Dzen account | `И_Альфа_БС (RUR) 30601810800131348798` |
-| Dzen account id | `41b195c4-35c9-4867-a482-93a4a9851c82` |
 | External cash | `Альфа-банк` |
 | Path | `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-bs.xlsx` |
 | Ops rows | **59** |
 | Missing payees / new merchants | **0** |
-| Tags refreshed | yes (2026-12-10 11:50 Europe/Moscow; 2304 invest txs / 2066 tagged) |
-| Merchants created | **0** (Margo-created; mapped only) |
-| Snowball cash | **337.82** |
-| Dzen live ops | **16** |
+| Merchants created | **0** |
 | Ready for load | **yes** (wait for «Загружай») |
 
-## Summary by type
+## Answer: buy gap = «Выплата в виде акций» / STOCK_AS_DIVIDEND
 
-Pre-load: Snowball API SoT vs live Dzen `И_Альфа_БС`. Buy = `totalAmount − commission`. Sell in xlsx = `totalAmount + commission` (gross body; fee separate). Coupons vs dividends by `assetType`.
+**Yes.** File Buy was **152.46** high because seven API `Buy` rows are gift/stock-as-dividend lots. Snowball UI counts them in **Начисления (Accruals)**, not Buy.
 
-| Тип | Snowball | Dzen | Δ |
+| Ticker | Date | Valuation (`totalAmount`) |
+|---|---|---:|
+| SGZH | 2025-07-23 | 22.83 |
+| MAGE | 2025-07-23 | 15.00 |
+| AFKS | 2025-07-23 | 16.34 |
+| CBOM | 2025-07-29 | 14.39 |
+| SGZH | 2025-08-27 | 16.80 |
+| MSNG | 2025-08-27 | 29.51 |
+| BLNG | 2026-01-14 | 37.59 |
+| **Σ** | | **152.46** |
+
+| Card | Before fix | After fix | Snowball UI |
+|---|---:|---:|---:|
+| Buy | 5 568.98 | **5 416.52** | **5 416.52** |
+| Accruals (div+coupon) | 621.06 | **773.52** | **773.52** |
+| Sell | 165.85 | 165.85 | 165.85 |
+| Fee | 5.57 | 5.57 | 5.57 |
+| Tax | 27.00 | 27.00 | 27.00 |
+| Deposit | 5 000.00 | 5 000.00 | 5 000.00 |
+
+NKD on bond buy CZB9 is only **+3.45** inside the paid-buy total — **not** the 152.46 gap.
+
+## Summary by type (xlsx vs live Dzen)
+
+| Тип | Snowball UI / xlsx | Dzen live | Δ |
 |---|---:|---:|---:|
 | Актив (продажа) | 165.85 | 94.47 | -71.38 |
-| Актив (покупка) | 5 568.98 | 984.57 | -4 584.41 |
+| Актив (покупка) | 5 416.52 | 984.57 | -4 431.95 |
 | Комиссия | 5.57 | 1.17 | -4.40 |
-| Дивиденды | 177.12 | 0.00 | -177.12 |
+| Дивиденды | 329.58 | 0.00 | -329.58 |
 | Купоны | 443.94 | 0.00 | -443.94 |
 | Погашение | 0.00 | 0.00 | 0.00 |
 | НДФЛ | 27.00 | 0.00 | -27.00 |
 | Перевод | 5 000.00 | 5 034.38 | 34.38 |
 | **Σ** | **11 388.46** | **6 114.59** | **-5 273.87** |
 
-Dzen lags Snowball (partial history). Xlsx matches Snowball type totals (sell gross; coupons include two CZB9 rows that had blank price/total).
-
-## Material gaps (Dzen − Snowball)
-
-| Date | Amount | Issue |
-|---|---:|---|
-| 2026-04-20 | 34.38 | Dzen **Перевод** from `Альфа-банк` («Акция в подарок…»); Snowball **Sell BLNG** |
-| 2025-12-03 | 24.98 | Dzen sell payee `CBOM МКБ`; Snowball **Sell MSNG** |
-| 2025-10-28 / 12-03 | 17.32 + 11.97 | Dzen SGZH sells under typo merchant **`SGHZ`** |
-| — | — | No Dzen coupons / IRAO·VTBR divs / NDFL / bond+IRAO buys |
-
-## Asset-level table
-
-| Asset | qty | buy S/D/Δ | sell S/D/Δ | div S/D/Δ | coupon S/D/Δ | fee S/D/Δ | ndfl S/D/Δ | redeem S/D/Δ |
-|---|---:|---|---|---|---|---|---|---|
-| RU000A10EA08 | 2 | 2000.00/0.00/-2000.00 | — | — | 288.54/0.00/-288.54 | — | — | — |
-| IRAO | 500 | 1428.50/0.00/-1428.50 | — | 128.57/0.00/-128.57 | — | 4.29/0.00/-4.29 | 17.00/0.00/-17.00 | — |
-| AKHT | 5 | 539.75/539.75/0.00 | — | — | — | — | — | — |
-| VTBR | 5 | 390.00/390.00/0.00 | — | 48.55/0.00/-48.55 | — | 1.17/1.17/0.00 | 6.00/0.00/-6.00 | — |
-| AKMP | 50 | 54.82/54.82/0.00 | — | — | — | — | — | — |
-| RU000A10CZB9 | 0 | 1003.45/0.00/-1003.45 | 36.89/0.00/-36.89 | — | 155.40/0.00/-155.40 | 0.11/0.00/-0.11 | — | — |
-| AFKS | 0 | 16.34/0.00/-16.34 | 12.52/12.52/0.00 | — | — | — | — | — |
-| MAGE | 0 | 15.00/0.00/-15.00 | 14.50/14.50/0.00 | — | — | — | — | — |
-| SGZH | 0 | 39.63/0.00/-39.63 | 29.29/29.29/0.00 | — | — | — | — | — |
-| MSNG | 0 | 29.51/0.00/-29.51 | 24.98/24.98/0.00 | — | — | — | — | — |
-| CBOM | 0 | 14.39/0.00/-14.39 | 13.18/13.18/0.00 | — | — | — | — | — |
-| BLNG | 0 | 37.59/0.00/-37.59 | 34.38/0.00/-34.38 | — | — | — | — | — |
-
-## Merchant match
-
-| Instrument | Dzen merchant | Created |
-|---|---|---|
-| MSNG | `MSNG Мосэнерго` | no (Margo) |
-| RU000A10CZB9 | `RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год` | no (Margo) |
-| RU000A10EA08 | `RU000A10EA08 SOFL купон 16,03 до 20.12.2028 12 в год` | no (Margo) |
-| AFKS | `АФК Система AFKS` | no |
-| AKHT | `AKHT БПИФ Альфа Капитал ИТ Лидеры` | no |
-| AKMP | `AKMP БПИФ Альфа Денежный рынок Плюс` | no |
-| BLNG | `BLNG Белон` | no |
-| CBOM | `CBOM МКБ` | no |
-| IRAO | `Интер РАО IRAO` | no |
-| MAGE | `MAGE` | no |
-| SGZH | `Сегежа SGZH` | no |
-| VTBR | `ВТБ VTBR` | no |
+Дивиденды 329.58 = cash divs 177.12 + STOCK_AS_DIVIDEND 152.46.
 
 ## Xlsx composition
 
 | Type / category | n |
 |---|---:|
 | Перевод (cash in from Альфа-банк) | 5 |
-| Инвестиции / Актив (buys) | 15 |
+| Инвестиции / Актив (buys, paid only) | 8 |
 | Инвестиции / Актив (sells) | 8 |
 | Инвестиции / Комиссия | 5 |
-| Инвестиции / Дивиденды | 2 |
+| Инвестиции / Дивиденды (cash + stock-as-div) | 9 |
 | Инвестиции / Купоны | 21 |
 | Госуслуги / НДФЛ | 3 |
 | **Σ** | **59** |
 
-## Ready-for-load checklist
+## Fix
 
-- [x] Snowball portfolio + Dzen account resolved
-- [x] API cache + synth CSV on NAS
-- [x] Merchants mapped (exact Margo names); **0** new
-- [x] Tags refreshed + invest comments prefixed
-- [x] NAS xlsx written
-- [x] Account-map row appended
-- [x] Type + asset reconcile vs live Dzen
-- [ ] Wait for «Загружай»
-
-## Load flags (when approved)
-
-```text
-python3 src/cifra_to_dzen.py \
-  --csv "/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11348798_(БС)_2026-12-10.csv" \
-  --api-cache ".../agent-tools-alfa-bs" \
-  --holdings ".../agent-tools-alfa-bs/holdings.txt" \
-  --account "И_Альфа_БС (RUR) 30601810800131348798" \
-  --external-cash "Альфа-банк" \
-  --cash-payee "" \
-  --auto-dividend-external "Альфа-банк" \
-  --tags-map docs/snowball-dzen-counterparty-tags.md \
-  --skip-amort-check \
-  --out "/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-bs.xlsx"
-```
+- Synth CSV: gift buys → `STOCK_AS_DIVIDEND` + Note `Выплата в виде акций` (`DoNotAdjustCash=True`)
+- `cifra_to_dzen.py`: skip those from Buy; book under Дивиденды at API `totalAmount`; C6YE `profit==totalAmount` API signature still detected
 
 ## Sources
 
-- API cache: `/Users/martay/.grok/agent-host-daemon/projects/Users-martay-Development-Snowball/agent-tools-alfa-bs`
+- API cache: `…/agent-tools-alfa-bs`
 - Synth CSV: `/Volumes/nas_amilena2/Активы/Snowball/Snowball_Export_Альфа_11348798_(БС)_2026-12-10.csv`
-- Working template (+ directory rows): `/Volumes/nas_amilena2/Активы/Дзен/dzenanalytics-import-2026-12-10-alfa-bs-template.xlsx`
 - Tags: `docs/snowball-dzen-counterparty-tags.md`

@@ -16,6 +16,7 @@ from cifra_to_dzen import (  # noqa: E402
     is_bond_maturity_sell,
     is_face_maturity,
     is_repo_other_accrual,
+    is_stock_as_dividend_buy,
     trade_body,
 )
 
@@ -241,6 +242,20 @@ def test_bond_coupon_blank_price_total_not_repo():
     )
 
 
+def test_stock_as_dividend_buy_c6ye_signature():
+    """API Buy with profit==totalAmount is UI «Выплата в виде акций»."""
+    assert is_stock_as_dividend_buy(
+        {"commission": 0, "totalAmount": 49.28, "profit": 49.28, "price": 6.16, "quantity": 8}
+    )
+    assert not is_stock_as_dividend_buy(
+        {"commission": 0.77, "totalAmount": 256.77, "profit": -23.62}
+    )
+    # Alfa gift buys lack profit==total; classified via CSV STOCK_AS_DIVIDEND.
+    assert not is_stock_as_dividend_buy(
+        {"commission": 0, "totalAmount": 22.83, "price": 1.52, "quantity": 15}
+    )
+
+
 def test_trade_body_keeps_price_precision():
     # SGZH 28.12.2024: 1.236 × 900 = 1112.40 (not money(1.236)×900 = 1116)
     assert trade_body("1,236", 900) == 1112.40
@@ -438,6 +453,7 @@ if __name__ == "__main__":
     test_repo_other_accrual_via_commission_crumb()
     test_normal_dividend_not_repo()
     test_bond_coupon_blank_price_total_not_repo()
+    test_stock_as_dividend_buy_c6ye_signature()
     test_trade_body_keeps_price_precision()
     test_api_buy_prefers_total_amount_not_price_qty()
     test_sell_lots_store_precise_gross()
