@@ -40,7 +40,7 @@ Snowball = xlsx loadable (+ DNA matched nets in Перевод). Δ = Dzen − S
 
 | Δ | Amount | Cause |
 |---|---:|---|
-| Купоны | **+71 740,10** | Dzen-only pre-existing **12** coupon incomes with **no merchant** (Роял капитал + 001Р-01/БО-001Р-07 notes) — not in loadable SoT fingerprints |
+| Купоны | **+71 740,10** | Dzen-only pre-existing **12** coupon incomes with **no merchant** — duplicates of SoT (Роял / Позитив / RU000A1094F2); see coupon gaps |
 | Комиссия | **+214,70** | Dzen-only pre-existing **15** fee expenses with **no merchant** — duplicates of same-day SoT fees (ticker inferred below) |
 
 Buy / sell / div / redeem / NDFL / Перевод: **Δ 0** after OZPH category fix. Fingerprint loadable xlsx non-transfer matched except the pre-existing extras above.
@@ -49,18 +49,18 @@ Buy / sell / div / redeem / NDFL / Перевод: **Δ 0** after OZPH category 
 
 | Дата | Тикер | Тип | Сумма | Сторона |
 |---|---|---|---:|---|
-| 2025-02-17 | (none) | Купоны | 970.32 | Dzen-only — pre-existing no merchant (`e2cbf7fb…`); 001Р-01 52 шт * 17,73 |
-| 2025-01-28 | (none) | Купоны | 551.10 | Dzen-only — pre-existing no merchant (`595ce6bd…`); БО-001Р-07 29 шт * 18,04 |
-| 2025-01-15 | (none) | Купоны | 951.66 | Dzen-only — pre-existing no merchant (`fdd16d38…`); 001Р-01 52 шт * 17,73 |
-| 2025-01-13 | (none) | Купоны | 12 342.00 | Dzen-only — pre-existing no merchant (`b855ee83…`); Роял капитал выпуск 9 329 шт * 37,4 |
-| 2024-11-29 | (none) | Купоны | 523.16 | Dzen-only — pre-existing no merchant (`c7f9d10a…`); БО-001Р-07 29 шт * 18,04 |
-| 2024-11-19 | (none) | Купоны | 886.50 | Dzen-only — pre-existing no merchant (`b5d82ab7…`); 001Р-01 50 шт * 17,73 |
-| 2024-10-30 | (none) | Купоны | 200.76 | Dzen-only — pre-existing no merchant (`316ec118…`); БО-001Р-07 12 шт * 16,73 |
-| 2024-10-10 | (none) | Купоны | 12 304.60 | Dzen-only — pre-existing no merchant (`88be8324…`); Роял капитал выпуск 9 329 шт*37,4 |
-| 2024-07-11 | (none) | Купоны | 12 304.60 | Dzen-only — pre-existing no merchant (`68e36a5d…`); 329 * 37.4 |
-| 2024-04-12 | (none) | Купоны | 11 855.80 | Dzen-only — pre-existing no merchant (`4dd970b9…`); Роял капитал 317*37,4 |
-| 2024-01-11 | (none) | Купоны | 9 424.80 | Dzen-only — pre-existing no merchant (`fc393339…`); Роял капитал |
-| 2023-10-12 | (none) | Купоны | 9 424.80 | Dzen-only — pre-existing no merchant (`d01353ea…`); Роял капитал |
+| 2025-02-17 | RU000A109098 | Купоны | 970.32 | Dzen-only duplicate (no merchant) — Позитив 001Р-01 |
+| 2025-01-28 | RU000A1094F2 | Купоны | 551.10 | Dzen-only duplicate (no merchant) — БО-001Р-07 |
+| 2025-01-15 | RU000A109098 | Купоны | 951.66 | Dzen-only duplicate (no merchant) — Позитив 001Р-01 |
+| 2025-01-13 | RU000A106JC8 | Купоны | 12 342.00 | Dzen-only duplicate (no merchant) — Роял |
+| 2024-11-29 | RU000A1094F2 | Купоны | 523.16 | Dzen-only duplicate (no merchant) — БО-001Р-07 |
+| 2024-11-19 | RU000A109098 | Купоны | 886.50 | Dzen-only duplicate (no merchant) — Позитив 001Р-01 |
+| 2024-10-30 | RU000A1094F2 | Купоны | 200.76 | Dzen-only duplicate (no merchant) — БО-001Р-07 |
+| 2024-10-10 | RU000A106JC8 | Купоны | 12 304.60 | Dzen-only duplicate (no merchant) — Роял |
+| 2024-07-11 | RU000A106JC8 | Купоны | 12 304.60 | Dzen-only duplicate (no merchant) — Роял |
+| 2024-04-12 | RU000A106JC8 | Купоны | 11 855.80 | Dzen-only duplicate (no merchant) — Роял |
+| 2024-01-11 | RU000A106JC8 | Купоны | 9 424.80 | Dzen-only duplicate (no merchant) — Роял |
+| 2023-10-12 | RU000A106JC8 | Купоны | 9 424.80 | Dzen-only duplicate (no merchant) — Роял |
 | 2024-03-15 | RU000A106JC8 | Комиссия | 19.91 | Dzen-only duplicate (no merchant) — twin of SoT Роял fee |
 | 2024-03-05 | SU26233 | Комиссия | 7.56 | Dzen-only duplicate (no merchant) — twin of SoT ОФЗ 26233 fee |
 | 2024-02-21 | LQDT | Комиссия | 0.27 | Dzen-only duplicate (no merchant) |
@@ -109,8 +109,28 @@ Fingerprint: xlsx loadable non-xfer matched; coupon/fee extras = pre-existing; D
 
 ### Dzen-only non-transfer
 
-- Купоны: **12** ops Σ **71 740.10** (no merchant; Роял / 001Р-01 / БО-001Р-07)
+- Купоны: **12** ops Σ **71 740.10** (no merchant; duplicates of SoT — see coupon gaps)
 - Комиссия: **15** ops Σ **214.70** (no merchant; duplicates of SoT — see fee gaps)
+
+### Coupon gaps (Купоны) — full leftover Σ **+71 740.10**
+
+All **12** mismatches are Dzen-only extras (no merchant). Snowball-only coupons: **0**. Ticker inferred from same-day same-amount SoT twin / comment (Роял / Позитив 001Р-01 / БО-001Р-07).
+
+| Дата | Тикер | Сумма |
+|---|---|---:|
+| 2023-10-12 | RU000A106JC8 | 9 424.80 |
+| 2024-01-11 | RU000A106JC8 | 9 424.80 |
+| 2024-04-12 | RU000A106JC8 | 11 855.80 |
+| 2024-07-11 | RU000A106JC8 | 12 304.60 |
+| 2024-10-10 | RU000A106JC8 | 12 304.60 |
+| 2024-10-30 | RU000A1094F2 | 200.76 |
+| 2024-11-19 | RU000A109098 | 886.50 |
+| 2024-11-29 | RU000A1094F2 | 523.16 |
+| 2025-01-13 | RU000A106JC8 | 12 342.00 |
+| 2025-01-15 | RU000A109098 | 951.66 |
+| 2025-01-28 | RU000A1094F2 | 551.10 |
+| 2025-02-17 | RU000A109098 | 970.32 |
+| **Σ** | | **71 740.10** |
 
 ### Fee gaps (Комиссия) — full leftover Σ **+214.70**
 
