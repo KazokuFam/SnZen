@@ -4,7 +4,7 @@ Durable mapping of Dzen investment counterparties to comment hashtags.
 
 **Update when posting/importing Инвестиции ops** (or when a new instrument gets a stable tag line).
 
-Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2322** tagged payee-rows from live (**126** counterparties) (2026-12-10 14:50 Europe/Moscow). T_Инвесткопилка load ensure-row for `TRUR Вечный портфель`.
+Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 2018-01-01…2030-12-31 — **2322** tagged payee-rows from live (**129** counterparties) (2026-12-10 18:17 Europe/Moscow). T_Акции load ensure-rows for TATNP/MAGN/ETLN/TKVM.
 
 ## Rules
 
@@ -15,7 +15,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
    3. issuer camelCase
    4. instrument: ISIN or ticker
 3. Apply to **all** invest ops: buy / sell / coupon / redeem / fee / ndfl / div.
-4. Comment body after tags = Snowball **Примечание** when present (div/coupon notes, transfers, …). Do **not** stuff the bare ticker into that slot — tags already identify the instrument. Empty note → tags only.
+4. Comment body after tags = Snowball **Примечание** when present. Do **not** stuff bare ticker into that slot.
 5. **Never invent merchants.** Match existing Dzen counterparties only.
 
 ## Table
@@ -100,9 +100,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #CBOM` | `CBOM` | CBOM МКБ | 2 |
 | `#Assets #Stocks #DOMRF` | `DOMRF` | ДОМ.РФ DOMRF | 1 |
 | `#Assets #Stocks #ETLN` | `ETLN` | ETLN Эталон | 4 |
-| `#Assets #Stocks #MAGN` | `MAGN` | MAGN ММК | 2 |
-| `#Assets #Stocks #TATNP` | `TATNP` | TATNP Татнефть | 2 |
-| `#Assets #Stocks #TKVM` | `TKVM` | TKVM Квадратные метры | 2 |
 | `#Assets #Stocks #EUTR` | `EUTR` | ЕвроТранс EUTR | 2 |
 | `#Assets #Stocks #FLOT` | `FLOT` | Совкомфлот FLOT | 20 |
 | `#Assets #Stocks #GAZP` | `GAZP` | Газпром GAZP | 42 |
@@ -111,6 +108,7 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #KZOS` | `KZOS` | Казаньоргсинтез KZOS KZOSP | 29 |
 | `#Assets #Stocks #LSRG` | `LSRG` | Группа ЛСР LSRG | 11 |
 | `#Assets #Stocks #MAGE` | `MAGE` | MAGE | 2 |
+| `#Assets #Stocks #MAGN` | `MAGN` | MAGN ММК | 0 |
 | `#Assets #Stocks #MOEX` | `MOEX` | Московская биржа MOEX | 22 |
 | `#Assets #Stocks #MRKP` | `MRKP` | Россети Центр и Приволжье MRKP | 8 |
 | `#Assets #Stocks #MRKV` | `MRKV` | Россети Волга MRKV | 1 |
@@ -126,6 +124,8 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Stocks #SIBN` | `SIBN` | Газпром нефть SIBN | 10 |
 | `#Assets #Stocks #SNGSP` | `SNGSP` | Сургутнефтегаз SNGSP | 1 |
 | `#Assets #Stocks #T` | `T` | Т-Технологии T | 2 |
+| `#Assets #Stocks #TATNP` | `TATNP` | TATNP Татнефть | 0 |
+| `#Assets #Stocks #TKVM` | `TKVM` | TKVM Квадратные метры | 0 |
 | `#Assets #Stocks #TRNFP` | `TRNFP` | Транснефть TRNFP | 1 |
 | `#Assets #Stocks #VTBR` | `VTBR` | ВТБ VTBR | 14 |
 | `#Assets #Stocks #WUSH` | `WUSH` | ВУШ WUSH | 8 |
