@@ -20,6 +20,12 @@
 | Tags map | Перед load — refresh `snowball-dzen-counterparty-tags.md` из live Dzen |
 | Pipeline | `Snowball/src/cifra_to_dzen.py` + NAS template → xlsx |
 
+### DNA (locked)
+
+1. **Invest totals include DNA.** Keep **gross** Купоны/Дивиденды (+НДФЛ) on the invest account. Do **not** exclude DNA from invest type totals. Do **not** create DNA **Перевод OUT** on invest.
+2. **DNA bank handling is AFTER invest load.** First upsert all invest ops (including DNA gross). Only then touch `{BANK_ACCOUNT}`: find matching Доход (date + net). **Never** during invest load turn DNA into invest→bank Перевод OUTs.
+3. Dual-leg Перевод `invest→bank` in Zenmoney always posts an invest OUT — **forbidden for DNA**. Bank-side: keep/restore matching incomes as Купоны/Дивиденды (comments/tags/merchant preserved). No match → miss, do **not** invent.
+
 ---
 
 ## 2. Export (xlsx)
@@ -67,14 +73,14 @@ Buy body = price×qty (+ NKD); fee отдельно. Sell body = totalAmount (+ 
 ### Колонка «Начисляется на другой счет»
 
 - `Да` если API `quantity > profit` (UI «на другой счёт» / dotted). **Не** доверять CSV `DoNotAdjustCash`/`FeeTax` вслепую.
-- На invest: **gross** Купоны/Дивиденды + отдельный НДФЛ.
-- В xlsx **не** писать auto-Перевод DNA на bank, если нет явного `--dividend-external` / match.
+- На invest: **gross** Купоны/Дивиденды + отдельный НДФЛ — **входит в invest totals** (не exclude DNA).
+- В xlsx **не** писать auto-Перевод DNA на bank / invest OUT. DNA bank step is **after** load only.
 
 ### Prepare checklist
 
 1. Merchants 0 missing (`--forbid-new-payees` если нужно).
 2. Comments: 0 synth «Выплата на 1 цб»; tags then Note.
-3. Amort → Погашение; Начисления = SB.
+3. Amort → Погашение; Начисления = SB (incl. DNA gross).
 4. DNL marked; DNA column filled.
 5. Report path + type table; **wait «Загружай»**.
 
@@ -85,12 +91,12 @@ Buy body = price×qty (+ NKD); fee отдельно. Sell body = totalAmount (+ 
 1. Refresh tags map from Dzen.
 2. Skip all `DO_NOT_LOAD` / amt &lt; 0.01.
 3. Exact merchant match only — else block.
-4. Upsert; fingerprint `(date, amount, kind, merchantId, categoryId)` — не плодить дубли при смене merchant (следить за pre-existing wrong merchant).
-5. **DNA bank convert** (после load, отдельно):
-   - Invest accruals **остаются** Купоны/Дивиденды (+НДФЛ) — **никогда** не превращать invest-доход в Перевод.
-   - На **банковском** счёте (`{BANK_ACCOUNT}`): matching Доход (date+net) → mutate in place в Перевод `invest→bank`.
-   - Сохранить comment/tags/merchant.
-   - Нет match / ambiguous → **miss**, не invent.
+4. Upsert **all** invest loadable rows (incl. DNA gross Купоны/Дивиденды + НДФЛ). Fingerprint `(date, amount, kind, merchantId, categoryId)`.
+5. **DNA bank step — only AFTER invest upsert finishes:**
+   - Invest accruals **stay** Купоны/Дивиденды (+НДФЛ). **Never** mutate invest ops into Перевод OUT.
+   - On `{BANK_ACCOUNT}` only: match Доход by date+net; keep as bank Купоны/Дивиденды (or restore if previously dual-leg xfer). Preserve comment/tags/merchant.
+   - **Forbidden:** dual-leg Перевод `invest→{BANK_ACCOUNT}` for DNA (creates invest OUT).
+   - No match / ambiguous → **miss**, не invent.
 
 ---
 
@@ -103,13 +109,15 @@ Buy body = price×qty (+ NKD); fee отдельно. Sell body = totalAmount (+ 
 | Актив (продажа/покупка), Комиссия, Дивиденды, Купоны, Погашение, НДФЛ, Перевод | … | … | … |
 
 - Δ = Dzen − Snowball (loadable SoT; DNL вне SoT для load).
+- **Invest Купоны/Дивиденды/НДФЛ include DNA gross** — do not strip DNA from invest totals.
 - Перевод UI «ПЕРЕВОДЫ +X» = **net** (IN−OUT), не gross column.
-- DNA outs (после bank convert) входят в invest OUT; сравнивать с SB Перевод + DNA nets.
-- Gaps: Дата \| Тикер \| Тип \| Сумма \| Сторона (SB-only DNL / Dzen-only / miss).
+- Invest Перевод SoT = **cash** top-ups/withdrawals only — **not** DNA nets. DNA must not appear as invest OUT.
+- Gaps: Дата \| Тикер \| Тип \| Сумма \| Сторона (SB-only DNL / Dzen-only / DNA miss).
 - Asset-level table по ISIN/ticker.
 
 Типичные SB-only: DNL ASSET_XFER / CASH_XFER / BALANCE_ADJ.  
-Типичные Dzen-only: pre-existing wrong merchant, чужие Cash_Out IN.
+Типичные Dzen-only: pre-existing wrong merchant, чужие Cash_Out IN.  
+Если на invest висят DNA Перевод OUTs — **revert** (bank → Купоны/Дивиденды); report as policy violation fixed.
 
 ---
 
