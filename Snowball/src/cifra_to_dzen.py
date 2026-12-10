@@ -2124,9 +2124,22 @@ def run(args: argparse.Namespace) -> int:
     )
     # DO_NOT_LOAD rows: keep Snowball instrument/payee text when present for
     # human review, but never treat them as merchants to create (not loaded).
+    # Only drop a new payee when it appears on DNL rows and on no loadable row
+    # (shared names like UNAC buy+transfer must still block --forbid-new-payees).
+    loadable_payees = {
+        r.get("payee")
+        for r in rows
+        if r.get("payee")
+        and not str(r.get("check") or "").startswith("DO_NOT_LOAD")
+    }
     for r in rows:
-        if str(r.get("check") or "").startswith("DO_NOT_LOAD") and r.get("payee") in new_payees:
-            new_payees.discard(r["payee"])
+        payee = r.get("payee")
+        if (
+            str(r.get("check") or "").startswith("DO_NOT_LOAD")
+            and payee in new_payees
+            and payee not in loadable_payees
+        ):
+            new_payees.discard(payee)
 
     write_workbook(args.template, args.out, rows, new_payees=new_payees)
 
