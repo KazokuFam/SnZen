@@ -1130,9 +1130,11 @@ def classify_bond_income(
 
 
 def synthetic_draw_comment(payee: str, price: float, fix_date: str | None = None) -> str:
-    """DRAW body after ``#Assets`` tags — no payee/ticker (tags already name it)."""
+    """Legacy DRAW body — kept for callers/tests; export must not invent this.
+
+    Prefer Snowball Note via ``dividend_comment`` / ``trade_comment``.
+    """
     del payee  # call-site compat; tags carry the instrument
-    # Keep DRAW marker so re-classification from comment alone stays robust.
     fix = f" Дата фиксации реестра: {fix_date}." if fix_date else ""
     return (
         f"Тип КД: DRAW Частичное досрочное погашение основного долга."
@@ -1140,25 +1142,15 @@ def synthetic_draw_comment(payee: str, price: float, fix_date: str | None = None
     )
 
 
-def dividend_comment(ticker: str, price: float, qty: float, profit: float, note: str, cat: str, payee: str) -> str:
-    """Coupon/div/amort comment body before tags.
+def dividend_comment(ticker: str, price: float, qty: float, profit: float, note: str, cat: str, payee: str) -> str | None:
+    """Coupon/div/amort comment body before tags = Snowball Note only.
 
-    Prefer Snowball Note. Never prefix with bare ticker/ISIN — same rule as
-    ``trade_comment`` (tags already identify the instrument).
+    Never invent «Выплата на 1 цб…» / DRAW text from price/qty/profit — tags
+    already identify the instrument; empty Note → tags-only comment.
     """
-    del ticker  # reserved; tags carry the instrument id
-    if note:
-        return note
-    if cat == CAT_REDEEM:
-        # Cash-denominated amort (price=0): put cash qty in the DRAW line.
-        return synthetic_draw_comment(payee, price if price > 0 else qty)
-    n = shares_of(price, qty)
-    if n:
-        return (
-            f"Выплата на 1 цб {price:.2f} руб., {n:g} шт. "
-            f"Начислено {qty:.2f}, к зачислению {profit:.2f}"
-        )
-    return f"Выплата на 1 цб {price:.2f} руб. К зачислению {profit:.2f}"
+    del ticker, price, qty, profit, cat, payee  # amounts/class live in columns
+    n = clean_note(note or "")
+    return n or None
 
 
 def restore_dropdowns(template: Path, out: Path) -> None:
@@ -1469,10 +1461,7 @@ def build_rows(
                         "amount": proceeds,
                         "amount_in": None,
                         "payee": who_for(ticker),
-                        "comment": trade_comment(
-                            note or f"Погашение {qty:g} шт. × {price:.2f}",
-                            ticker,
-                        ),
+                        "comment": trade_comment(note, ticker),
                     }
                 ],
             )

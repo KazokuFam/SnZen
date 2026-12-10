@@ -484,29 +484,39 @@ def test_trade_comment_prefers_snowball_note():
     assert rows[0]["comment"] == "#Assets #Stocks #IRAO Перевод активов"
 
 
-def test_dividend_comment_no_ticker_prefix():
+def test_dividend_comment_note_only_no_invented_payout():
     from cifra_to_dzen import CAT_COUPON, CAT_REDEEM, dividend_comment, prefix_comment_tags
 
-    body = dividend_comment(
-        "RU000A10CR50", 0.0, 202.5, 176.5, "", CAT_COUPON, "RU000A10CR50 ГТЛК купон"
+    # No Snowball Note → no invented «Выплата на 1 цб…».
+    assert (
+        dividend_comment(
+            "RU000A10CR50", 0.0, 202.5, 176.5, "", CAT_COUPON, "RU000A10CR50 ГТЛК купон"
+        )
+        is None
     )
-    assert not body.startswith("RU000A10CR50")
-    assert "Выплата" in body
-    tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", body)
-    assert tagged.startswith("#Assets #Bonds #ГТЛК #RU000A10CR50 Выплата")
+    tagged = prefix_comment_tags("#Assets #Bonds #ГТЛК #RU000A10CR50", None)
+    assert tagged == "#Assets #Bonds #ГТЛК #RU000A10CR50"
 
-    draw = dividend_comment(
-        "RU000A10C3F4",
-        0.0,
-        508.02,
-        508.02,
-        "",
-        CAT_REDEEM,
-        "RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год",
+    note = "09.12.26 выплачены купоны по облигациям ГТЛК 2P-10"
+    body = dividend_comment(
+        "RU000A10CR50", 0.0, 202.5, 176.5, note, CAT_COUPON, "payee"
     )
-    assert "DRAW" in draw
-    assert not draw.startswith("RU000A10C3F4")
-    assert "СплитФинанс" not in draw
+    assert body == note
+    assert "Выплата на 1 цб" not in (body or "")
+
+    # Amort without Note: still no invented DRAW / per-share text.
+    assert (
+        dividend_comment(
+            "RU000A10C3F4",
+            0.0,
+            508.02,
+            508.02,
+            "",
+            CAT_REDEEM,
+            "RU000A10C3F4 СплитФинанс купон",
+        )
+        is None
+    )
 
 
 def test_normalize_tag_prefix_strips_duplicate_assets():
@@ -577,7 +587,7 @@ if __name__ == "__main__":
     test_etf_isin_not_treated_as_bond()
     test_apply_invest_comment_tags_fee_and_redeem()
     test_trade_comment_prefers_snowball_note()
-    test_dividend_comment_no_ticker_prefix()
+    test_dividend_comment_note_only_no_invented_payout()
     test_normalize_tag_prefix_strips_duplicate_assets()
     test_same_day_dual_cash_qty_without_prices()
     _p = __import__("pathlib").Path("/tmp/test-cifra-mixed-api-page")
