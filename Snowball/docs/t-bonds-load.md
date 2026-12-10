@@ -157,3 +157,4 @@ Fingerprint: matched **235**/235 · Snowball-only **0** · Dzen-only **1** · wr
 
 No load bug fix applied — counterpart differences are live Dzen account labels vs xlsx `Tinkoff` default; wait for Margo.
 
+See also: [t-bonds-transfer-reconcile.md](t-bonds-transfer-reconcile.md) — net bridge to Dzen **+199 514,65**.
