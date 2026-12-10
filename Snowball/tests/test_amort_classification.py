@@ -518,3 +518,30 @@ if __name__ == "__main__":
     _p.mkdir(parents=True, exist_ok=True)
     test_load_api_transactions_splits_mixed_pages(_p)
     print("ok")
+
+
+def test_same_day_dual_cash_qty_without_prices():
+    """API cash-denominated duals (price=0): larger qty = Амортизация → Погашение."""
+    csv_idx = {"amort_keys": set(), "repay_keys": set(), "notes": {}}
+    amort = classify_bond_income(
+        date="2026-11-30",
+        ticker="RU000A10C3F4",
+        price=0.0,
+        qty=508.02,
+        note="",
+        csv_idx=csv_idx,
+        sibling_prices=[0.0, 0.0],
+        sibling_qtys=[508.02, 64.44],
+    )
+    coupon = classify_bond_income(
+        date="2026-11-30",
+        ticker="RU000A10C3F4",
+        price=0.0,
+        qty=64.44,
+        note="",
+        csv_idx=csv_idx,
+        sibling_prices=[0.0, 0.0],
+        sibling_qtys=[508.02, 64.44],
+    )
+    assert amort == CAT_REDEEM
+    assert coupon == CAT_COUPON

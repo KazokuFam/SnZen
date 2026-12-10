@@ -1066,8 +1066,15 @@ def classify_bond_income(
     note: str,
     csv_idx: dict,
     sibling_prices: list[float],
+    sibling_qtys: list[float] | None = None,
 ) -> str:
-    """Return CAT_REDEEM or CAT_COUPON for a bond cash credit."""
+    """Return CAT_REDEEM or CAT_COUPON for a bond cash credit.
+
+    Same-day dual Dividend rows (coupon + amort): when per-share ``price`` is
+    set, the larger price is amortisation. Cash-denominated API rows often have
+    ``price=0`` and put cash in ``quantity`` — then the larger qty is amort
+    (Snowball UI «Амортизация» → Dzen Погашение).
+    """
     if (date, ticker, price) in csv_idx["amort_keys"] or (date, ticker, qty) in csv_idx["amort_keys"]:
         return CAT_REDEEM
     if DRAW_RE.search(note or ""):
@@ -1080,10 +1087,21 @@ def classify_bond_income(
     if sibling_prices and len(sibling_prices) >= 2:
         hi = max(sibling_prices)
         lo = min(sibling_prices)
-        if hi > lo * 1.5 and abs(price - hi) < 1e-6:
-            return CAT_REDEEM
-        if abs(price - lo) < 1e-6:
-            return CAT_COUPON
+        if hi > 0 and hi > lo * 1.5:
+            if abs(price - hi) < 1e-6:
+                return CAT_REDEEM
+            if abs(price - lo) < 1e-6:
+                return CAT_COUPON
+        # Cash-denominated duals (all prices 0): larger cash qty = amort.
+        qtys = sibling_qtys or []
+        if hi == 0 and len(qtys) >= 2:
+            q_hi = max(qtys)
+            q_lo = min(qtys)
+            if q_hi > q_lo * 1.5:
+                if abs(qty - q_hi) < 1e-6:
+                    return CAT_REDEEM
+                if abs(qty - q_lo) < 1e-6:
+                    return CAT_COUPON
     return CAT_COUPON
 
 
@@ -1101,7 +1119,8 @@ def dividend_comment(ticker: str, price: float, qty: float, profit: float, note:
     if note:
         return note
     if cat == CAT_REDEEM:
-        return synthetic_draw_comment(payee, price)
+        # Cash-denominated amort (price=0): put cash qty in the DRAW line.
+        return synthetic_draw_comment(payee, price if price > 0 else qty)
     n = shares_of(price, qty)
     if n:
         return (
@@ -1173,14 +1192,16 @@ def build_rows(
                 return hit
         return None
 
-    # Precompute sibling bond dividend prices by day.
-    bond_day_prices: dict[tuple[str, str], list[float]] = defaultdict(list)
+    # Precompute sibling bond dividend (price, qty) by day for amort vs coupon.
+    bond_day_siblings: dict[tuple[str, str], list[tuple[float, float]]] = defaultdict(list)
     for t in by_type.get("Dividend", []):
         ticker = t.get("ticker") or ""
         if not is_bond(ticker, asset):
             continue
         d = str(t["date"])[:10]
-        bond_day_prices[(d, ticker)].append(money(t.get("price")))
+        bond_day_siblings[(d, ticker)].append(
+            (money(t.get("price")), money(t.get("quantity")))
+        )
 
     # --- Dividends / coupons / amortisation / РЕПО other-accrual ---
     api_repo_emitted: set[tuple[str, str]] = set()
@@ -1255,6 +1276,7 @@ def build_rows(
         if qty > profit and (n is not None or price == 0):
             gap_cat, gap_amt = classify_payout_gap(qty, profit, commission)
         if is_bond(ticker, asset):
+            sibs = bond_day_siblings.get((d, ticker), [])
             cat = classify_bond_income(
                 date=d,
                 ticker=ticker,
@@ -1262,7 +1284,8 @@ def build_rows(
                 qty=qty,
                 note=note,
                 csv_idx=csv_idx,
-                sibling_prices=bond_day_prices.get((d, ticker), []),
+                sibling_prices=[p for p, _ in sibs],
+                sibling_qtys=[q for _, q in sibs],
             )
         else:
             cat = CAT_DIV
