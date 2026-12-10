@@ -25,7 +25,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #AKRN #RU000A10BGH8` | `RU000A10BGH8` | RU000A10BGH8 AKRN купон 6,53$ до 10.11.2027 12 в год | 33 |
 | `#Assets #Bonds #ALRS #RU000A10BJ02` | `RU000A10BJ02` | RU000A10BJ02 ALRS купон 0,55$ до 24.04.2026 | 23 |
 | `#Assets #Bonds #AQUA #RU000A107W48` | `RU000A107W48` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 28 |
-| `#Assets #Bonds #AQUA #RU000A107W48 #Assets #Stocks #AQUA` | `AQUA` | RU000A107W48 AQUA купон 35,53 до 26.02.2027 4 в год | 2 |
 | `#Assets #Bonds #EUTR #RU000A10CZB9` | `RU000A10CZB9` | RU000A10CZB9 EUTR купон 17,26 до 07.09.2030 12 в год | 15 |
 | `#Assets #Bonds #GLRX #RU000A1053W3` | `RU000A1053W3` | RU000A1053W3 | 12 |
 | `#Assets #Bonds #GLRX #RU000A10ATR2` | `RU000A10ATR2` | RU000A10ATR2 GLRX купон 23,01 до 27.01.2027 12 в год | 9 |
@@ -55,7 +54,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #Брусника #RU000A10EC63` | `RU000A10EC63` | RU000A10EC63 Брусника купон 18,7 до 10.02.2029 12 в год | 43 |
 | `#Assets #Bonds #Брусника #RU000A10FWA1` | `RU000A10FWA1` | RU000A10FWA1 Брусника купон 17,88 до 03.08.2029 12 в год | 4 |
 | `#Assets #Bonds #ВИС #RU000A102952` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 17 |
-| `#Assets #Bonds #ВИС #RU000A102952 #Assets #Bonds #ВИС #RU000A10292` | `RU000A102952` | RU000A102952 ВИС купон 24,93 до 12.10.2027 4 в год | 1 |
 | `#Assets #Bonds #ВИС #RU000A1060Y4` | `RU000A1060Y4` | RU000A1060Y4 ВИС купон 32,16 до 31.03.2026 | 9 |
 | `#Assets #Bonds #ВИС #RU000A106EZ0` | `RU000A106EZ0` | RU000A106EZ0 ВИС купон 34,28 до 25.08.2026 4 р год | 16 |
 | `#Assets #Bonds #ВИС #RU000A107D33` | `RU000A107D33` | RU000A107D33 ВИС купон 47,37 до 09.12.2027 4 в год | 1 |
@@ -74,7 +72,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #ОФЗ #SU26238RMFS4` | `SU26238RMFS4` | ОФЗ 26238 купон 35,4 до 15.05.2041 2 в год | 16 |
 | `#Assets #Bonds #ОФЗ #SU29021RMFS1` | `SU29021RMFS1` | ОФЗ 29021 купон RUONIA до 27.11.2030 4 в год | 17 |
 | `#Assets #Bonds #ОйлРесурс #RU000A10AHU1` | `RU000A10AHU1` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 11 |
-| `#Assets #Bonds #ОйлРесурс #RU000A10AHU1 #Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10AHU1 ОйлРесурс купон 27,12 до 02.12.2029 12 в год | 1 |
 | `#Assets #Bonds #ПР-Лизинг #RU000A10CJ92` | `RU000A10CJ92` | RU000A10CJ92 ПР-Лизинг купон 16,44 до 05.07.2035 12 в год | 18 |
 | `#Assets #Bonds #Полипласт #RU000A10BPN7` | `RU000A10BPN7` | RU000A10BPN7 Полипласт купон 20,96 до 19.05.2027 12 в год | 35 |
 | `#Assets #Bonds #Полипласт #RU000A10DZK8` | `RU000A10DZK8` | RU000A10DZK8 Полипласт купон 15,99 до 16.12.2027 12 в год | 12 |
@@ -88,7 +85,6 @@ Source snapshot: Zenmoney MCP Инвестиции (+НДФЛ) leaf categories, 
 | `#Assets #Bonds #Сбербанк #RU000A10DS74` | `RU000A10DS74` | RU000A10DS74 Сбербанк купон 12,21 до 03.06.2028 12 в год | 6 |
 | `#Assets #Bonds #СплитФинанс #RU000A10AAQ4` | `RU000A10AAQ4` | RU000A10AAQ4 СплитФинанс купон 10,29 до 27.12.2028 12 в год | 1 |
 | `#Assets #Bonds #СплитФинанс #RU000A10C3F4` | `RU000A10C3F4` | RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год | 27 |
-| `#Assets #Bonds #СплитФинанс #RU000A10C3F4 #Assets #Bonds` | `RU000A10C3F4` | RU000A10C3F4 СплитФинанс купон 14,01 до 29.09.2029 12 в год | 1 |
 | `#Assets #Bonds #СэтлГрупп #RU000A10C2L4` | `RU000A10C2L4` | RU000A10C2L4 Сэтл купон 16,03 до 05.02.2027 12 в год | 9 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10CLX3` | `RU000A10CLX3` | RU000A10CLX3 УральскаяСталь купон 15,21 до 15.02.2028 12 в год | 8 |
 | `#Assets #Bonds #УральскаяСталь #RU000A10D2Y6` | `RU000A10D2Y6` | RU000A10D2Y6 УральскаяСталь купон 16,85 до 31.03.2028 12 в год | 25 |

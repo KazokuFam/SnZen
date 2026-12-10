@@ -457,6 +457,22 @@ def flag_do_not_load(row: dict, kind: str, note: str | None = None) -> dict:
     return row
 
 
+def normalize_tag_prefix(tags: str) -> str:
+    """Keep a single ``#Assets …`` run (drop accidental duplicated tag blocks)."""
+    parts = (tags or "").split()
+    if not parts or not parts[0].startswith("#"):
+        return (tags or "").strip()
+    out: list[str] = []
+    assets_seen = 0
+    for p in parts:
+        if p == "#Assets":
+            assets_seen += 1
+            if assets_seen > 1:
+                break
+        out.append(p)
+    return " ".join(out)
+
+
 def load_counterparty_tags(path: Path | None) -> dict[str, str]:
     """Parse ``snowball-dzen-counterparty-tags.md`` → counterparty title → tag prefix."""
     out: dict[str, str] = {}
@@ -468,9 +484,15 @@ def load_counterparty_tags(path: Path | None) -> dict[str, str]:
         parts = [c.strip() for c in line.strip("|").split("|")]
         if len(parts) < 3:
             continue
-        tags = parts[0].strip("`")
+        tags = normalize_tag_prefix(parts[0].strip("`"))
         counterparty = parts[2]
-        if tags.startswith("#") and counterparty:
+        if not (tags.startswith("#") and counterparty):
+            continue
+        # Prefer a clean/shorter prefix when the same merchant appears twice.
+        prev = out.get(counterparty)
+        if prev is None or len(tags) < len(prev) or (
+            "#Assets" in prev[1:] and "#Assets" not in tags[1:]
+        ):
             out[counterparty] = tags
     return out
 
@@ -533,15 +555,17 @@ def tags_for_payee(
     tag_by_payee: dict[str, str],
 ) -> str:
     if payee and payee in tag_by_payee:
-        return tag_by_payee[payee]
+        return normalize_tag_prefix(tag_by_payee[payee])
     # Shared stock merchant: prefer ticker-specific row when present.
     if ticker:
         for cp, tags in tag_by_payee.items():
+            tags = normalize_tag_prefix(tags)
             if tags.endswith(f"#{ticker}") or f"#{ticker}" in tags.split():
                 if ticker in cp or cp == payee:
                     return tags
         # Exact instrument tag ending
         for cp, tags in tag_by_payee.items():
+            tags = normalize_tag_prefix(tags)
             parts = tags.split()
             if parts and parts[-1] == f"#{ticker}":
                 return tags
@@ -1106,16 +1130,23 @@ def classify_bond_income(
 
 
 def synthetic_draw_comment(payee: str, price: float, fix_date: str | None = None) -> str:
-    who = payee or "Эмитент"
+    """DRAW body after ``#Assets`` tags — no payee/ticker (tags already name it)."""
+    del payee  # call-site compat; tags carry the instrument
     # Keep DRAW marker so re-classification from comment alone stays robust.
     fix = f" Дата фиксации реестра: {fix_date}." if fix_date else ""
     return (
-        f'{who}, Тип КД: DRAW Частичное досрочное погашение основного долга.'
+        f"Тип КД: DRAW Частичное досрочное погашение основного долга."
         f"{fix} Размер выплаты на 1 цб (в руб.) - {price:.2f}"
     )
 
 
 def dividend_comment(ticker: str, price: float, qty: float, profit: float, note: str, cat: str, payee: str) -> str:
+    """Coupon/div/amort comment body before tags.
+
+    Prefer Snowball Note. Never prefix with bare ticker/ISIN — same rule as
+    ``trade_comment`` (tags already identify the instrument).
+    """
+    del ticker  # reserved; tags carry the instrument id
     if note:
         return note
     if cat == CAT_REDEEM:
@@ -1124,10 +1155,10 @@ def dividend_comment(ticker: str, price: float, qty: float, profit: float, note:
     n = shares_of(price, qty)
     if n:
         return (
-            f"{ticker}. Выплата на 1 цб {price:.2f} руб., {n:g} шт. "
+            f"Выплата на 1 цб {price:.2f} руб., {n:g} шт. "
             f"Начислено {qty:.2f}, к зачислению {profit:.2f}"
         )
-    return f"{ticker}. Выплата на 1 цб {price:.2f} руб. К зачислению {profit:.2f}"
+    return f"Выплата на 1 цб {price:.2f} руб. К зачислению {profit:.2f}"
 
 
 def restore_dropdowns(template: Path, out: Path) -> None:
@@ -1351,7 +1382,7 @@ def build_rows(
                     "amount": profit,
                     "amount_in": profit,
                     "payee": None,
-                    "comment": f"{ticker}. {payout_label} на другой счёт.{tax_note}",
+                    "comment": f"{payout_label} на другой счёт.{tax_note}",
                     "external_accrual": True,
                 }
             )
@@ -1438,7 +1469,10 @@ def build_rows(
                         "amount": proceeds,
                         "amount_in": None,
                         "payee": who_for(ticker),
-                        "comment": note or f"{ticker}. Погашение {qty:g} шт. × {price:.2f}",
+                        "comment": trade_comment(
+                            note or f"Погашение {qty:g} шт. × {price:.2f}",
+                            ticker,
+                        ),
                     }
                 ],
             )

@@ -1,6 +1,6 @@
 # Export prepare: `Т_Облигации` → Dzen `И_Т_Облигации`
 
-Generated: **2026-12-10 21:13 Europe/Moscow** (amort → Погашение fix)
+Generated: **2026-12-10 21:17 Europe/Moscow** (comments: tags then Note; no ticker stuff)
 
 **Snowball UI = source of truth. Prepare-only — do not load until Margo says «Загружай».**
 
@@ -18,6 +18,12 @@ Generated: **2026-12-10 21:13 Europe/Moscow** (amort → Погашение fix)
 | Col «Начисляется на другой счет» | **153** × `Да` (`qty>profit` proxy) |
 | External auto-transfer tickers | **none** |
 | Ready for load | **yes** — wait «Загружай» |
+
+## Fix: comments (same as Т_Акции)
+
+Tags at start of comment; body = Snowball Note / payout text — **no** bare ticker/ISIN stuffed after tags. Also stripped corrupted duplicate-`#Assets` rows from the tags map.
+
+Example: `#Assets #Bonds #ГТЛК #RU000A10CR50 Выплата на 1 цб 0.00 руб. К зачислению 176.50`
 
 ## Fix: Амортизация → Погашение
 
@@ -83,6 +89,7 @@ Amort rows (6): CFK2 1330.60 / 1213.90 / 1177.70 + C3F4 786.84 / 616.14 / 508.02
 
 - [x] Merchants 0 missing; SIBN → Купоны
 - [x] Амортизация → Погашение; Начисления = SB 44 765.07
+- [x] Comments: tags then Note (no ticker stuff)
 - [x] DO_NOT_LOAD (10); col «Начисляется на другой счет» 153 Да
 - [ ] Load — wait «Загружай»
 
