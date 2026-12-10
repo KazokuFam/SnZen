@@ -158,3 +158,37 @@ Fingerprint: matched **235**/235 · Snowball-only **0** · Dzen-only **1** · wr
 No load bug fix applied — counterpart differences are live Dzen account labels vs xlsx `Tinkoff` default; wait for Margo.
 
 See also: [t-bonds-transfer-reconcile.md](t-bonds-transfer-reconcile.md) — net bridge to Dzen **+199 514,65**.
+
+## DNA convert correction — 2026-12-10 22:53 Europe/Moscow
+
+**Rule:** DNA «на другой счёт» stays on `И_Т_Облигации` as gross Купоны/Дивиденды (+НДФЛ). Do **not** turn those into invest-side Перевод OUTs.
+
+### Audit
+
+| | |
+|---|---|
+| Invest DNA Перевод OUTs we had created | **152** · Σ **21 250,94** |
+| Same tx ids | former Tinkoff incomes converted to `И_Т_Облигации`→`Tinkoff` |
+| Invest accruals at audit | **152/152** still present (gross+НДФЛ untouched) |
+| Fix | **reverted** all 152 → Tinkoff pure `Купоны`/`Дивиденды` income · merchants restored · **0** errors |
+| After fix: DNA xfers on invest | **0** |
+
+### Transfer bridge after fix
+
+Dzen «ПЕРЕВОДЫ» is still **net** (IN − OUT). No DNA outs.
+
+| Component | Amount | in Dzen? | in SB pivot? |
+|---|---:|:---:|:---:|
+| SB / xlsx IN (top-ups) | +280 274,59 | yes | yes |
+| SB native OUT (2025-05-23) | −59 609,00 | yes | yes |
+| DNA outs | 0 | no (reverted) | no |
+| **Comparable net** | **+220 665,59** | — | — |
+| Dzen-only IN from `И_Т_Акции` | +100,00 | yes | no |
+| **Dzen ПЕРЕВОДЫ net** | **+220 765,59** | yes | — |
+
+```
+280 274,59 − 59 609 + 100 = 220 765,59
+```
+
+IRAO DNA miss **61,75**: still no bank convert (correct — never invent).
+
