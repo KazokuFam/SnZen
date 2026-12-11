@@ -16,7 +16,7 @@ Bank for DNA: `{BANK_ACCOUNT}` (per invest account from map when several).
 Hard rules:
 1. Skip all DO_NOT_LOAD rows; never load them. Skip amt < 0.01.
 2. NEVER create Dzen merchants. Exact match only (bonds by ISIN coupon-format; stocks by ticker). Missing → stop.
-3. Before load: refresh Контрагент→теги from live Dzen → `{TAGS_MAP}` (+ repo/NAS copies).
+3. Before load: refresh Контрагент→теги from live Dzen → `{TAGS_MAP}` (+ repo/store copies; never write tags md to NAS Дзен).
 4. Comments already in xlsx: tags + Note; do not re-invent payout text.
 5. Upsert by Dzen account from account-map. Load **all** invest loadable ops first (incl. DNA gross Купоны/Дивиденды + НДФЛ). Invest totals **include** DNA — never strip DNA.
 6. DNA «Начисляется на другой счет»=Да — **only AFTER** invest upsert finishes, on `{BANK_ACCOUNT}` only:

@@ -27,10 +27,10 @@ Paths:
 - Account map: `docs/snowball-dzen-account-map.md` (all portfolios in period)
 - Bank / cash accounts for DNA: `{BANK_ACCOUNT}` (or per-row from account-map)
 - Tags map: `{TAGS_MAP}` (default docs/snowball-dzen-counterparty-tags.md)
-- Project store docs: write export report + sync repo/NAS
+- Project store: write export report under `internal/` (chat-ready summary OK); sync docs store↔repo only — **never** copy md into NAS `Активы/Дзен/` (xlsx only there)
 
 Rules (strict):
-1. Snowball = SoT. Cover **every** account returned for the period; one xlsx (or clearly named set) with correct Dzen счёт per row from account-map.
+1. Snowball = SoT. Cover **every** account returned for the period; **one single xlsx** with correct Dzen счёт per row from account-map.
 2. Pipeline: cifra_to_dzen.py + template (or equivalent), filtered/scoped to `{ДатаНачала}`…`{ДатаКонца}`.
 3. Merchants: NEVER create. Bonds → existing ISIN coupon-format names; stocks → ticker in name. Missing → list and stop (default forbid).
 4. Comment = Dzen tags at start, then Snowball Note as-is. Never invent «Выплата на 1 цб…» / «К зачислению…»; empty Note → tags only.

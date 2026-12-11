@@ -5,7 +5,8 @@
 
 **Period flow:** ask Snowball «выгрузи файл по всем счетам за период `{ДатаНачала}` `{ДатаКонца}`» → build xlsx → load → reconcile.
 
-Копии: Project store `docs/` · Repo `Snowball/docs/` · NAS `/Volumes/nas_amilena2/Активы/Дзен/`.
+Копии docs: Project store `docs/` · Repo `Snowball/docs/` (sync store↔repo only).  
+NAS `/Volumes/nas_amilena2/Активы/Дзен/` = load/upload xlsx only — **no** development md/prompts.
 
 См. также: [account-map](snowball-dzen-account-map.md) · [теги](snowball-dzen-counterparty-tags.md) · [формат отчёта](snowball-dzen-report-format.md) · [prompts/](prompts/).
 
